@@ -18,6 +18,7 @@ const nextConfig = {
     ],
   },
   experimental: {
+    agentUpgrade: "security",
     optimizePackageImports: ["lucide-react", "@radix-ui/react-icons"],
   },
   async redirects() {
