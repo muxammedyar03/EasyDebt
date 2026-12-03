@@ -9,8 +9,6 @@ ENV PATH="$PNPM_HOME:$PATH"
 FROM base AS deps
 COPY package*.json ./
 COPY prisma ./prisma
-COPY scripts ./scripts
-COPY src/lib/migrations ./src/lib/migrations
 
 # Install dependencies
 RUN npm ci --legacy-peer-deps --prefer-offline --no-audit
@@ -18,16 +16,26 @@ RUN npm ci --legacy-peer-deps --prefer-offline --no-audit
 # Generate Prisma Client
 RUN npx prisma generate
 
+# ---- Minimal migration dependencies ----
+FROM base AS migration-deps
+WORKDIR /app
+COPY package-lock.json /tmp/package-lock.json
+COPY prisma/schema.prisma ./prisma/schema.prisma
+RUN set -e; \
+  pkgs=$(node -e 'const lock = require("/tmp/package-lock.json").packages; console.log(["prisma", "@prisma/client", "tsx"].map((pkg) => `${pkg}@${lock["node_modules/" + pkg].version}`).join(" "));'); \
+  npm install --no-save --no-package-lock --prefer-offline --no-audit --no-fund $pkgs; \
+  rm -f /tmp/package-lock.json; \
+  ./node_modules/.bin/prisma generate
+
 # ---- Migration stage (minimal — faqat prisma migrate + custom migrations) ----
 FROM base AS migration
 WORKDIR /app
+COPY --from=migration-deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY prisma ./prisma
 COPY scripts ./scripts
 COPY src/lib/migrations ./src/lib/migrations
 COPY tsconfig.json ./
-# Use the exact lockfile-resolved Prisma/toolchain already installed by deps.
-COPY --from=deps /app/node_modules ./node_modules
 
 # ---- Builder ----
 FROM base AS builder

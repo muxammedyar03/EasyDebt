@@ -115,6 +115,9 @@ jobs:
     timeout-minutes: 45
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
+    concurrency:
+      group: easydebt-production-deploy
+      cancel-in-progress: false
 
     steps:
       - name: Deploy to production server via SSH
@@ -148,7 +151,7 @@ jobs:
               local attempt=1
               while [ "$attempt" -le "$max_attempts" ]; do
                 echo "⬇️  Pull attempt $attempt/$max_attempts: $image"
-                if timeout 1800 docker pull "$image"; then
+                if timeout 300 docker pull "$image"; then
                   echo "✅ Pulled: $image"
                   return 0
                 fi
