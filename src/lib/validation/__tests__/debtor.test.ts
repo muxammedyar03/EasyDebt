@@ -1,7 +1,7 @@
 /**
  * Validation tests for addDebtorSchema (centralized in lib/validation).
  */
-import { addDebtorSchema } from "../debtor";
+import { addDebtorSchema, addDebtorsBatchSchema, createAddDebtorsBatchSchema } from "../debtor";
 
 describe("addDebtorSchema", () => {
   describe("valid", () => {
@@ -82,5 +82,50 @@ describe("addDebtorSchema", () => {
       });
       expect(result.success).toBe(false);
     });
+
+    it("rejects whitespace-only first_name", () => {
+      const result = addDebtorSchema.safeParse({
+        first_name: "   ",
+        last_name: "Doe",
+      });
+      expect(result.success).toBe(false);
+    });
+  });
+});
+
+describe("addDebtorsBatchSchema", () => {
+  it("accepts multiple valid debtors", () => {
+    const result = addDebtorsBatchSchema.safeParse({
+      debtors: [
+        { first_name: "Ali", last_name: "Valiyev", debt_amount: "500 000" },
+        { first_name: "Bek", last_name: "Karimov", phone_number: "+998 90 123 45 67" },
+      ],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.debtors).toHaveLength(2);
+    }
+  });
+
+  it("rejects empty debtors array", () => {
+    const result = addDebtorsBatchSchema.safeParse({ debtors: [] });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects when any debtor in batch is missing last_name", () => {
+    const schema = createAddDebtorsBatchSchema({
+      firstNameRequired: "Введите имя",
+      lastNameRequired: "Введите фамилию",
+    });
+    const result = schema.safeParse({
+      debtors: [
+        { first_name: "Ali", last_name: "Valiyev" },
+        { first_name: "Bek", last_name: "" },
+      ],
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe("Введите фамилию");
+    }
   });
 });

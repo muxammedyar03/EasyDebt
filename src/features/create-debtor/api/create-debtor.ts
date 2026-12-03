@@ -16,16 +16,20 @@ export type CreateDebtorPayload = {
 
 export type CreateDebtorResult = { id: number; external_id: string; first_name: string; last_name: string /* ... */ };
 
-export async function createDebtor(payload: CreateDebtorPayload): Promise<CreateDebtorResult> {
-  const label = `Qarzdor: ${payload.first_name} ${payload.last_name}`;
+export type CreateDebtorsBatchResult = {
+  debtors: CreateDebtorResult[];
+  count: number;
+};
 
-  if (typeof window !== "undefined" && !navigator.onLine) {
-    saveOfflineMutation("debtor", payload as Record<string, unknown>, label);
-    void offlineSyncService.recordOfflineAction("debtor", payload as Record<string, unknown>, label);
-    const offlineId = Date.now();
-    const externalId = `offline-${offlineId}`;
+function queueOfflineDebtor(payload: CreateDebtorPayload, idSeed: number, upsertLocal: boolean): CreateDebtorResult {
+  const label = `Qarzdor: ${payload.first_name} ${payload.last_name}`;
+  saveOfflineMutation("debtor", payload as Record<string, unknown>, label);
+  void offlineSyncService.recordOfflineAction("debtor", payload as Record<string, unknown>, label);
+  const externalId = `offline-${idSeed}`;
+
+  if (upsertLocal) {
     void debtorOfflineRepository.upsertDebtor({
-      id: offlineId,
+      id: idSeed,
       external_id: externalId,
       first_name: payload.first_name,
       last_name: payload.last_name,
@@ -38,8 +42,8 @@ export async function createDebtor(payload: CreateDebtorPayload): Promise<Create
       debts: payload.debt_amount
         ? [
             {
-              id: offlineId + 1,
-              debtor_id: offlineId,
+              id: idSeed + 1,
+              debtor_id: idSeed,
               amount: payload.debt_amount,
               description: payload.debt_description || null,
               created_at: new Date().toISOString(),
@@ -48,13 +52,19 @@ export async function createDebtor(payload: CreateDebtorPayload): Promise<Create
         : [],
       payments: [],
     });
+  }
 
-    return {
-      id: offlineId,
-      external_id: externalId,
-      first_name: payload.first_name,
-      last_name: payload.last_name,
-    };
+  return {
+    id: idSeed,
+    external_id: externalId,
+    first_name: payload.first_name,
+    last_name: payload.last_name,
+  };
+}
+
+export async function createDebtor(payload: CreateDebtorPayload): Promise<CreateDebtorResult> {
+  if (typeof window !== "undefined" && !navigator.onLine) {
+    return queueOfflineDebtor(payload, Date.now(), true);
   }
 
   try {
@@ -72,16 +82,41 @@ export async function createDebtor(payload: CreateDebtorPayload): Promise<Create
     return response.json();
   } catch (err) {
     if (typeof window !== "undefined" && !navigator.onLine) {
-      saveOfflineMutation("debtor", payload as Record<string, unknown>, label);
-      void offlineSyncService.recordOfflineAction("debtor", payload as Record<string, unknown>, label);
-      const offlineId = Date.now();
-      const externalId = `offline-${offlineId}`;
-      return {
-        id: offlineId,
-        external_id: externalId,
-        first_name: payload.first_name,
-        last_name: payload.last_name,
-      };
+      return queueOfflineDebtor(payload, Date.now(), false);
+    }
+    throw err;
+  }
+}
+
+export async function createDebtorsBatch(payloads: CreateDebtorPayload[]): Promise<CreateDebtorsBatchResult> {
+  if (payloads.length === 0) {
+    throw new Error("Kamida bitta qarzdor kiritish shart");
+  }
+
+  if (typeof window !== "undefined" && !navigator.onLine) {
+    const baseId = Date.now();
+    const debtors = payloads.map((payload, idx) => queueOfflineDebtor(payload, baseId + idx * 2, true));
+    return { debtors, count: debtors.length };
+  }
+
+  try {
+    const response = await fetch("/api/debtors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ debtors: payloads }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error((errorData as { error?: string }).error || "Qarzdor qo'shishda xatolik yuz berdi");
+    }
+
+    return response.json();
+  } catch (err) {
+    if (typeof window !== "undefined" && !navigator.onLine) {
+      const baseId = Date.now();
+      const debtors = payloads.map((payload, idx) => queueOfflineDebtor(payload, baseId + idx * 2, false));
+      return { debtors, count: debtors.length };
     }
     throw err;
   }

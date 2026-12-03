@@ -1,3 +1,14 @@
 export { AddDebtorDialog } from "./ui";
-export { addDebtorSchema, type AddDebtorFormData } from "@/lib/validation";
-export { createDebtor, type CreateDebtorPayload, type CreateDebtorResult } from "./api";
+export {
+  addDebtorSchema,
+  addDebtorsBatchSchema,
+  type AddDebtorFormData,
+  type AddDebtorsBatchFormData,
+} from "@/lib/validation";
+export {
+  createDebtor,
+  createDebtorsBatch,
+  type CreateDebtorPayload,
+  type CreateDebtorResult,
+  type CreateDebtorsBatchResult,
+} from "./api";

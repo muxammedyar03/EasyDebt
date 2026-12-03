@@ -8,14 +8,77 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { debtorService } from "@/lib/services/debtor.service";
 
+import type { Prisma } from "@prisma/client";
+
 const createDebtorSchema = z.object({
-  first_name: z.string().min(1),
-  last_name: z.string().min(1),
+  first_name: z.string().trim().min(1),
+  last_name: z.string().trim().min(1),
   phone_number: z.string().nullable().optional(),
   address: z.string().nullable().optional(),
-  debt_amount: z.number().nullable().optional(),
+  debt_amount: z.number().min(0).nullable().optional(),
   debt_description: z.string().nullable().optional(),
 });
+
+const batchCreateDebtorsSchema = z.object({
+  debtors: z.array(createDebtorSchema).min(1).max(100),
+});
+
+const postDebtorBodySchema = z.union([batchCreateDebtorsSchema, createDebtorSchema]);
+
+type CreateDebtorInput = z.infer<typeof createDebtorSchema>;
+
+async function createDebtorInTx(
+  tx: Prisma.TransactionClient,
+  validatedData: CreateDebtorInput,
+  ctx: { clientId: number; userId: number; ipAddress: string; userAgent: string },
+) {
+  const debtor = await tx.debtor.create({
+    data: {
+      first_name: validatedData.first_name,
+      last_name: validatedData.last_name,
+      phone_number: validatedData.phone_number || null,
+      address: validatedData.address || null,
+      total_debt: validatedData.debt_amount || 0,
+      created_by: ctx.userId,
+      client_id: ctx.clientId,
+    },
+  });
+
+  if (validatedData.debt_amount && validatedData.debt_amount > 0) {
+    await tx.debt.create({
+      data: {
+        debtor_id: debtor.id,
+        client_id: ctx.clientId,
+        amount: validatedData.debt_amount,
+        description: validatedData.debt_description || null,
+        created_by: ctx.userId,
+      },
+    });
+  }
+
+  const debtorFullName = `${validatedData.first_name} ${validatedData.last_name}`;
+  await tx.auditLog.create({
+    data: {
+      user_id: ctx.userId,
+      client_id: ctx.clientId,
+      action: "CREATE",
+      entity_type: "DEBTOR",
+      entity_id: debtor.id,
+      new_value: {
+        debtor_id: debtor.id,
+        first_name: validatedData.first_name,
+        last_name: validatedData.last_name,
+        phone_number: validatedData.phone_number,
+        address: validatedData.address,
+      },
+      description: `Yangi qarzdor ${debtorFullName} yaratildi`,
+      ip_address: ctx.ipAddress,
+      user_agent: ctx.userAgent,
+    },
+  });
+
+  return debtor;
+}
 
 /** Map DebtorDomain to API response shape (snake_case) for dashboard client (rowToViewDebtor). */
 function domainToApiRow(domain: {
@@ -85,63 +148,31 @@ export async function POST(request: NextRequest) {
     const clientId = requireClientId(session);
 
     const body = await request.json();
-    const validatedData = createDebtorSchema.parse(body);
+    const parsedBody = postDebtorBodySchema.parse(body);
 
-    // Get userId from session
-    const userId = session.userId;
+    const txContext = {
+      clientId,
+      userId: session.userId,
+      ipAddress: request.headers.get("cf-connecting-ip") || "",
+      userAgent: request.headers.get("user-agent") || "",
+    };
 
-    // Use transaction to create debtor and debt together
-    const result = await prisma.$transaction(async (tx) => {
-      const debtor = await tx.debtor.create({
-        data: {
-          first_name: validatedData.first_name,
-          last_name: validatedData.last_name,
-          phone_number: validatedData.phone_number || null,
-          address: validatedData.address || null,
-          total_debt: validatedData.debt_amount || 0,
-          created_by: userId,
-          client_id: clientId,
-        },
+    if ("debtors" in parsedBody) {
+      const createdDebtors = await prisma.$transaction(async (tx) => {
+        const results = [];
+        for (const item of parsedBody.debtors) {
+          results.push(await createDebtorInTx(tx, item, txContext));
+        }
+        return results;
       });
 
-      // If debt amount is provided, create a debt record
-      if (validatedData.debt_amount && validatedData.debt_amount > 0) {
-        await tx.debt.create({
-          data: {
-            debtor_id: debtor.id,
-            client_id: clientId,
-            amount: validatedData.debt_amount,
-            description: validatedData.debt_description || null,
-            created_by: userId,
-          },
-        });
-      }
+      revalidatePath("/dashboard/debtors");
+      revalidatePath("/dashboard/default");
 
-      const debtorFullName = `${validatedData.first_name} ${validatedData.last_name}`;
-      const description = `Yangi qarzdor ${debtorFullName} yaratildi`;
+      return NextResponse.json({ debtors: createdDebtors, count: createdDebtors.length }, { status: 201 });
+    }
 
-      await tx.auditLog.create({
-        data: {
-          user_id: session.userId,
-          client_id: clientId,
-          action: "CREATE",
-          entity_type: "DEBTOR",
-          entity_id: debtor.id,
-          new_value: {
-            debtor_id: debtor.id,
-            first_name: validatedData.first_name,
-            last_name: validatedData.last_name,
-            phone_number: validatedData.phone_number,
-            address: validatedData.address,
-          },
-          description,
-          ip_address: request.headers.get("cf-connecting-ip") || "",
-          user_agent: request.headers.get("user-agent") || "",
-        },
-      });
-
-      return debtor;
-    });
+    const result = await prisma.$transaction((tx) => createDebtorInTx(tx, parsedBody, txContext));
 
     // Revalidate pages that display debtor data
     revalidatePath("/dashboard/debtors");
