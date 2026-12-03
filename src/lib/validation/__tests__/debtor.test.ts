@@ -1,7 +1,14 @@
 /**
  * Validation tests for addDebtorSchema (centralized in lib/validation).
  */
-import { addDebtorSchema, addDebtorsBatchSchema, createAddDebtorsBatchSchema } from "../debtor";
+import {
+  addDebtorSchema,
+  addDebtorsBatchSchema,
+  addItemizedDebtorSchema,
+  addItemizedDebtorsBatchSchema,
+  createAddDebtorsBatchSchema,
+  createAddItemizedDebtorsBatchSchema,
+} from "../debtor";
 
 describe("addDebtorSchema", () => {
   describe("valid", () => {
@@ -126,6 +133,53 @@ describe("addDebtorsBatchSchema", () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues[0]?.message).toBe("Введите фамилию");
+    }
+  });
+});
+
+describe("addItemizedDebtorSchema & addItemizedDebtorsBatchSchema", () => {
+  it("accepts multiple itemized debt entries", () => {
+    const result = addItemizedDebtorSchema.safeParse({
+      first_name: "Ali",
+      last_name: "Valiyev",
+      debts: [
+        { description: "armatura", amount: "100 000" },
+        { description: "kraska temir uchun", amount: "50 000" },
+        { description: "balgarka uchun keramik tosh 2-ta", amount: "80 000" },
+      ],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("allows leaving a debt row completely empty", () => {
+    const result = addItemizedDebtorsBatchSchema.safeParse({
+      debtors: [
+        {
+          first_name: "Ali",
+          last_name: "Valiyev",
+          debts: [{ description: "", amount: "" }],
+        },
+      ],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a debt row that has a description without a positive amount", () => {
+    const schema = createAddItemizedDebtorsBatchSchema({
+      debtAmountRequired: "Qarz summasini kiriting",
+    });
+    const result = schema.safeParse({
+      debtors: [
+        {
+          first_name: "Ali",
+          last_name: "Valiyev",
+          debts: [{ description: "armatura", amount: "" }],
+        },
+      ],
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe("Qarz summasini kiriting");
     }
   });
 });

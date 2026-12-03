@@ -5,6 +5,11 @@ import { debtorOfflineRepository } from "@/entities/debtor/api/debtor-offline.re
 /**
  * Client-side API: create debtor (and optional initial debt) via POST /api/debtors.
  */
+export type CreateDebtorDebtItemPayload = {
+  amount: number;
+  description?: string | null;
+};
+
 export type CreateDebtorPayload = {
   first_name: string;
   last_name: string;
@@ -12,6 +17,7 @@ export type CreateDebtorPayload = {
   address?: string | null;
   debt_amount?: number | null;
   debt_description?: string | null;
+  debts?: CreateDebtorDebtItemPayload[];
 };
 
 export type CreateDebtorResult = { id: number; external_id: string; first_name: string; last_name: string /* ... */ };
@@ -28,6 +34,29 @@ function queueOfflineDebtor(payload: CreateDebtorPayload, idSeed: number, upsert
   const externalId = `offline-${idSeed}`;
 
   if (upsertLocal) {
+    const nowIso = new Date().toISOString();
+    const offlineDebts =
+      payload.debts && payload.debts.length > 0
+        ? payload.debts.map((item, idx) => ({
+            id: idSeed + 1 + idx,
+            debtor_id: idSeed,
+            amount: item.amount,
+            description: item.description || null,
+            created_at: nowIso,
+          }))
+        : payload.debt_amount
+          ? [
+              {
+                id: idSeed + 1,
+                debtor_id: idSeed,
+                amount: payload.debt_amount,
+                description: payload.debt_description || null,
+                created_at: nowIso,
+              },
+            ]
+          : [];
+    const totalDebt = offlineDebts.reduce((sum, item) => sum + item.amount, 0);
+
     void debtorOfflineRepository.upsertDebtor({
       id: idSeed,
       external_id: externalId,
@@ -35,21 +64,11 @@ function queueOfflineDebtor(payload: CreateDebtorPayload, idSeed: number, upsert
       last_name: payload.last_name,
       phone_number: payload.phone_number || null,
       address: payload.address || null,
-      total_debt: payload.debt_amount || 0,
+      total_debt: totalDebt,
       is_overdue: false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      debts: payload.debt_amount
-        ? [
-            {
-              id: idSeed + 1,
-              debtor_id: idSeed,
-              amount: payload.debt_amount,
-              description: payload.debt_description || null,
-              created_at: new Date().toISOString(),
-            },
-          ]
-        : [],
+      created_at: nowIso,
+      updated_at: nowIso,
+      debts: offlineDebts,
       payments: [],
     });
   }
@@ -95,7 +114,7 @@ export async function createDebtorsBatch(payloads: CreateDebtorPayload[]): Promi
 
   if (typeof window !== "undefined" && !navigator.onLine) {
     const baseId = Date.now();
-    const debtors = payloads.map((payload, idx) => queueOfflineDebtor(payload, baseId + idx * 2, true));
+    const debtors = payloads.map((payload, idx) => queueOfflineDebtor(payload, baseId + idx * 1000, true));
     return { debtors, count: debtors.length };
   }
 
@@ -115,7 +134,7 @@ export async function createDebtorsBatch(payloads: CreateDebtorPayload[]): Promi
   } catch (err) {
     if (typeof window !== "undefined" && !navigator.onLine) {
       const baseId = Date.now();
-      const debtors = payloads.map((payload, idx) => queueOfflineDebtor(payload, baseId + idx * 2, false));
+      const debtors = payloads.map((payload, idx) => queueOfflineDebtor(payload, baseId + idx * 1000, false));
       return { debtors, count: debtors.length };
     }
     throw err;

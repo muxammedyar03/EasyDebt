@@ -9,6 +9,7 @@ import { paymentReminderService } from "@/lib/services/payment-reminder.service"
 import { domainToViewDebtor } from "@/lib/mappers";
 import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
+import { settingsRepository } from "@/entities/settings/api";
 import { redirect } from "next/navigation";
 import { RecentActions } from "./_components/recent-actions";
 
@@ -26,12 +27,13 @@ export default async function Page() {
   const clientId = requireClientId(session);
   const canViewAudit = await hasPermission(session, "audit.view");
 
-  const [debtorsRaw, stats, debtLimit, chartData, remindersMap] = await Promise.all([
+  const [debtorsRaw, stats, debtLimit, chartData, remindersMap, debtorEntryMode] = await Promise.all([
     debtorService.findMany(clientId, undefined, { page: 1, limit: DASHBOARD_DEFAULT_DEBTOR_LIMIT }),
     debtorService.getStats(clientId),
     debtService.debtLimit(clientId),
     paymentService.getPaymentsChartData(clientId),
     paymentReminderService.getActiveRemindersByDebtor(clientId),
+    settingsRepository.getDebtorEntryMode(clientId),
   ]);
 
   // Convert DebtorDomain[] to DebtorView[] and add reminder info
@@ -52,7 +54,7 @@ export default async function Page() {
   return (
     <div className={canViewAudit ? "grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]" : ""}>
       <div className="@container/main flex min-w-0 flex-col gap-4 md:gap-6">
-        <DataTable data={debtorViews} debtLimit={debtLimit} />
+        <DataTable data={debtorViews} debtLimit={debtLimit} debtorEntryMode={debtorEntryMode} />
 
         {/* Statistics Cards */}
         <SectionCards stats={stats} />

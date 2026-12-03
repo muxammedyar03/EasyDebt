@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { hasPermission } from "@/lib/security/permission-access";
 import { isPermissionKey, PERMISSION_KEYS } from "@/lib/security/permission-catalog";
+import { settingsRepository } from "@/entities/settings/api";
+import { DEBTOR_ENTRY_MODES, DEBTOR_ENTRY_MODE_SETTING_KEY, DEFAULT_DEBTOR_ENTRY_MODE } from "@/lib/debtor-entry-mode";
 
 const updateSchema = z
   .object({
@@ -13,10 +16,13 @@ const updateSchema = z
     userId: z.number().int().positive().optional(),
     changes: z
       .array(z.object({ key: z.string(), enabled: z.boolean() }))
-      .min(1)
-      .max(PERMISSION_KEYS.length),
+      .max(PERMISSION_KEYS.length)
+      .optional()
+      .default([]),
+    debtorEntryMode: z.enum(DEBTOR_ENTRY_MODES).optional(),
   })
-  .strict();
+  .strict()
+  .refine((data) => data.changes.length > 0 || data.debtorEntryMode !== undefined, "Kamida bitta o‘zgarish kerak");
 
 export async function GET(request: NextRequest) {
   const session = await getSession();
@@ -31,7 +37,7 @@ export async function GET(request: NextRequest) {
   )
     return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
 
-  const [clients, users, platform, client, user] = await Promise.all([
+  const [clients, users, platform, client, user, debtorEntryMode] = await Promise.all([
     session.role === "SUPER_ADMIN"
       ? prisma.client.findMany({
           select: { id: true, name: true, slug: true, is_active: true },
@@ -52,6 +58,7 @@ export async function GET(request: NextRequest) {
       where: { client_id: selected, user: { role: { not: "SUPER_ADMIN" } } },
       select: { key: true, enabled: true, user_id: true },
     }),
+    settingsRepository.getDebtorEntryMode(selected),
   ]);
   return NextResponse.json({
     clients,
@@ -60,6 +67,7 @@ export async function GET(request: NextRequest) {
     platform,
     client,
     user,
+    debtorEntryMode,
     canManage:
       session.role === "SUPER_ADMIN" ||
       (session.role === "ADMIN" && (await hasPermission(session, "permissions.manage"))),
@@ -77,9 +85,10 @@ export async function PATCH(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Noto‘g‘ri ma’lumot" }, { status: 400 });
   }
-  const { scope, changes, userId } = parsed;
+  const { scope, changes, userId, debtorEntryMode } = parsed;
   const clientId = parsed.clientId ?? session.clientId;
   if (
+    (debtorEntryMode !== undefined && scope !== "client") ||
     (scope !== "user" && userId != null) ||
     (scope === "user" && userId == null) ||
     (scope !== "platform" && (!Number.isSafeInteger(clientId) || clientId < 1)) ||
@@ -163,9 +172,36 @@ export async function PATCH(request: NextRequest) {
             },
           });
         }
+        if (debtorEntryMode !== undefined && scope === "client") {
+          const beforeSetting = await settingsRepository.findByKey(clientId, DEBTOR_ENTRY_MODE_SETTING_KEY, tx);
+          const updatedSetting = await settingsRepository.upsert(
+            clientId,
+            DEBTOR_ENTRY_MODE_SETTING_KEY,
+            debtorEntryMode,
+            tx,
+          );
+          await tx.auditLog.create({
+            data: {
+              client_id: clientId,
+              user_id: session.userId,
+              action: "UPDATE",
+              entity_type: "SETTINGS",
+              entity_id: updatedSetting.id,
+              description: `client ${DEBTOR_ENTRY_MODE_SETTING_KEY}`,
+              old_value: {
+                key: DEBTOR_ENTRY_MODE_SETTING_KEY,
+                value: beforeSetting?.value ?? DEFAULT_DEBTOR_ENTRY_MODE,
+              },
+              new_value: { key: DEBTOR_ENTRY_MODE_SETTING_KEY, value: debtorEntryMode },
+            },
+          });
+        }
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+    if (debtorEntryMode !== undefined) {
+      revalidatePath("/dashboard/default");
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof Error && ["SHOP_UNAVAILABLE", "USER_UNAVAILABLE", "PARENT_DENIED"].includes(error.message))

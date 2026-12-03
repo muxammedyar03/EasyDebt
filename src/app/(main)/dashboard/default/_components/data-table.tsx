@@ -9,10 +9,12 @@ import { DataTableView } from "./data-table.view";
 import { DebtorView } from "@/types/view";
 import { rowToViewDebtor } from "@/lib/mappers/debtor.mapper";
 import { invalidateRecentAuditActions } from "@/features/audit-log";
+import type { DebtorEntryMode } from "@/lib/debtor-entry-mode";
 
 type DataTableContainerProps = {
   data: DebtorView[];
   debtLimit: number;
+  debtorEntryMode?: DebtorEntryMode;
 };
 
 type ApiDebtorRow = {
@@ -50,7 +52,7 @@ function parseDebtorsFromApi(json: ApiDebtorRow[], debtLimit: number): DebtorVie
  * - Handles delete actions
  * - Builds table columns with business callbacks
  */
-export function DataTable({ data: initialData, debtLimit }: DataTableContainerProps) {
+export function DataTable({ data: initialData, debtLimit, debtorEntryMode = "standard" }: DataTableContainerProps) {
   const queryClient = useQueryClient();
   const [data, setData] = React.useState<DebtorView[]>(() => initialData);
   const [search, setSearch] = React.useState("");
@@ -194,6 +196,7 @@ export function DataTable({ data: initialData, debtLimit }: DataTableContainerPr
       search={search}
       onSearchChange={setSearch}
       searchLoading={searchLoading}
+      debtorEntryMode={debtorEntryMode}
     />
   );
 }

@@ -1,10 +1,17 @@
 export {
   addDebtorSchema,
   addDebtorsBatchSchema,
+  addItemizedDebtorSchema,
+  addItemizedDebtorsBatchSchema,
   createAddDebtorSchema,
   createAddDebtorsBatchSchema,
+  createAddItemizedDebtorSchema,
+  createAddItemizedDebtorsBatchSchema,
+  createDebtorDebtItemSchema,
   type AddDebtorFormData,
   type AddDebtorsBatchFormData,
+  type AddItemizedDebtorFormData,
+  type AddItemizedDebtorsBatchFormData,
   type DebtorValidationMessages,
 } from "./debtor";
 export { addDebtSchema, type AddDebtFormData } from "./debt";

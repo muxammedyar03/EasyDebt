@@ -115,4 +115,31 @@ describe("createDebtorsBatch", () => {
     });
     await expect(createDebtorsBatch([successPayload])).rejects.toThrow("Ma'lumotlar noto'g'ri kiritilgan");
   });
+
+  it("sends itemized debts array in batch payload", async () => {
+    const itemizedPayload = {
+      first_name: "Ali",
+      last_name: "Valiyev",
+      debts: [
+        { description: "armatura", amount: 100000 },
+        { description: "kraska", amount: 50000 },
+      ],
+    };
+    const batchResponse = {
+      debtors: [{ id: 10, external_id: "ext-10", first_name: "Ali", last_name: "Valiyev" }],
+      count: 1,
+    };
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(batchResponse),
+    });
+
+    const result = await createDebtorsBatch([itemizedPayload]);
+    expect(result).toEqual(batchResponse);
+    expect(globalThis.fetch).toHaveBeenCalledWith("/api/debtors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ debtors: [itemizedPayload] }),
+    });
+  });
 });

@@ -10,6 +10,11 @@ import { debtorService } from "@/lib/services/debtor.service";
 
 import type { Prisma } from "@prisma/client";
 
+const createDebtorDebtItemSchema = z.object({
+  amount: z.number().positive(),
+  description: z.string().nullable().optional(),
+});
+
 const createDebtorSchema = z.object({
   first_name: z.string().trim().min(1),
   last_name: z.string().trim().min(1),
@@ -17,6 +22,7 @@ const createDebtorSchema = z.object({
   address: z.string().nullable().optional(),
   debt_amount: z.number().min(0).nullable().optional(),
   debt_description: z.string().nullable().optional(),
+  debts: z.array(createDebtorDebtItemSchema).max(100).optional(),
 });
 
 const batchCreateDebtorsSchema = z.object({
@@ -32,25 +38,41 @@ async function createDebtorInTx(
   validatedData: CreateDebtorInput,
   ctx: { clientId: number; userId: number; ipAddress: string; userAgent: string },
 ) {
+  const normalizedDebts =
+    validatedData.debts && validatedData.debts.length > 0
+      ? validatedData.debts.map((item) => ({
+          amount: item.amount,
+          description: item.description?.trim() || null,
+        }))
+      : validatedData.debt_amount && validatedData.debt_amount > 0
+        ? [
+            {
+              amount: validatedData.debt_amount,
+              description: validatedData.debt_description?.trim() || null,
+            },
+          ]
+        : [];
+  const totalDebt = normalizedDebts.reduce((sum, item) => sum + item.amount, 0);
+
   const debtor = await tx.debtor.create({
     data: {
       first_name: validatedData.first_name,
       last_name: validatedData.last_name,
       phone_number: validatedData.phone_number || null,
       address: validatedData.address || null,
-      total_debt: validatedData.debt_amount || 0,
+      total_debt: totalDebt,
       created_by: ctx.userId,
       client_id: ctx.clientId,
     },
   });
 
-  if (validatedData.debt_amount && validatedData.debt_amount > 0) {
+  for (const debtItem of normalizedDebts) {
     await tx.debt.create({
       data: {
         debtor_id: debtor.id,
         client_id: ctx.clientId,
-        amount: validatedData.debt_amount,
-        description: validatedData.debt_description || null,
+        amount: debtItem.amount,
+        description: debtItem.description,
         created_by: ctx.userId,
       },
     });
@@ -70,6 +92,8 @@ async function createDebtorInTx(
         last_name: validatedData.last_name,
         phone_number: validatedData.phone_number,
         address: validatedData.address,
+        total_debt: totalDebt,
+        debts_count: normalizedDebts.length,
       },
       description: `Yangi qarzdor ${debtorFullName} yaratildi`,
       ip_address: ctx.ipAddress,

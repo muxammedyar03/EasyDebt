@@ -16,6 +16,7 @@ import { QuickAddPayment } from "@/features/make-payment/ui";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useDashboardDebtorsTable } from "./use-dashboard-debtors-table";
 import { DebtorView } from "@/types/view";
+import type { DebtorEntryMode } from "@/lib/debtor-entry-mode";
 import { useTranslations } from "next-intl";
 
 const SEARCH_DEBOUNCE_MS = 120;
@@ -68,6 +69,7 @@ type DataTableViewProps = {
   search?: string;
   onSearchChange?: (value: string) => void;
   searchLoading?: boolean;
+  debtorEntryMode?: DebtorEntryMode;
 };
 
 /**
@@ -88,6 +90,7 @@ export function DataTableView({
   search: controlledSearch,
   onSearchChange,
   searchLoading = false,
+  debtorEntryMode = "standard",
 }: DataTableViewProps) {
   const isMobile = useIsMobile();
   const { table, state, handlers, filteredData } = useDashboardDebtorsTable({
@@ -175,6 +178,7 @@ export function DataTableView({
       <AddDebtorDialog
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
+        debtorEntryMode={debtorEntryMode}
         onSuccess={() => {
           void onRefresh();
         }}

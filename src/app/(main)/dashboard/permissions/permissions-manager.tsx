@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Expand, Loader2, Search, ShieldCheck } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Expand, Loader2, Search, ShieldCheck } from "lucide-react";
 import { effectivePermission, PERMISSION_GROUPS, type PermissionKey } from "@/lib/security/permission-catalog";
+import type { DebtorEntryMode } from "@/lib/debtor-entry-mode";
 
 type Override = { key: string; enabled: boolean; user_id?: number };
 type Shop = { id: number; name: string; slug: string; is_active: boolean };
@@ -21,9 +22,28 @@ type Data = {
   platform: Override[];
   client: Override[];
   user: Override[];
+  debtorEntryMode: DebtorEntryMode;
   canManage: boolean;
   canManageClient: boolean;
 };
+
+const DEBTOR_ENTRY_MODE_OPTIONS: readonly {
+  value: DebtorEntryMode;
+  title: string;
+  description: string;
+}[] = [
+  {
+    value: "standard",
+    title: "1-usul — Standart (umumiy qarz)",
+    description: "Bir nechta qarzdor kiritish: ism, familiya, telefon, manzil hamda bitta umumiy qarz summasi va izoh.",
+  },
+  {
+    value: "itemized",
+    title: "2-usul — Batafsil (bir nechta qarzlar)",
+    description:
+      "Bir nechta qarzdor kiritish va har bir qarzdor uchun bir nechta alohida qarzlar (izoh va summa, + tugmasi bilan).",
+  },
+];
 type Scope = "platform" | "client" | "user";
 type CatalogPage = (typeof PERMISSION_GROUPS)[number]["pages"][number];
 const allPages = PERMISSION_GROUPS.flatMap<CatalogPage>((group) => group.pages);
@@ -109,6 +129,28 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scope, clientId: data.selectedClientId, userId: userId ?? undefined, changes }),
+      });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || "Saqlashda xatolik");
+      }
+      setRevision((value) => value + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Saqlashda xatolik");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveDebtorEntryMode = async (mode: DebtorEntryMode) => {
+    if (!editable || busy || !data || scope !== "client" || data.debtorEntryMode === mode) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/permissions", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scope: "client", clientId: data.selectedClientId, debtorEntryMode: mode }),
       });
       if (!response.ok) {
         const result = await response.json();
@@ -236,6 +278,51 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
                 disabled={(key) => !editableKey(key)}
                 onSave={save}
               />
+              <section className="space-y-3 rounded-xl border p-4">
+                <div>
+                  <h2 className="font-semibold">Qarzdor qo‘shish usuli</h2>
+                  <p className="text-muted-foreground text-sm">
+                    Bu magazin uchun &ldquo;Qarzdor qo‘shish&rdquo; modalida qaysi ko‘rinishdagi forma chiqishini
+                    tanlang.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Qarzdor qo‘shish usuli">
+                  {DEBTOR_ENTRY_MODE_OPTIONS.map((option) => {
+                    const active = (data.debtorEntryMode ?? "standard") === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        disabled={!editable || busy}
+                        onClick={() => void saveDebtorEntryMode(option.value)}
+                        className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                          active
+                            ? "border-blue-600 bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/40"
+                            : "hover:border-blue-400"
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border ${
+                            active
+                              ? "border-blue-600 bg-blue-600 text-white"
+                              : "border-muted-foreground/40 bg-background"
+                          }`}
+                        >
+                          {active && <Check className="size-3.5" aria-hidden="true" />}
+                        </span>
+                        <span className="space-y-1">
+                          <strong className="block text-sm font-semibold">{option.title}</strong>
+                          <span className="text-muted-foreground block text-xs leading-relaxed">
+                            {option.description}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
             </>
           )}
           {scope === "user" && (
