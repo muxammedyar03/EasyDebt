@@ -13,12 +13,7 @@ const CACHE_VERSION = "easydebt-v2.3";
 const CACHE_STATIC = `easydebt-static-${CACHE_VERSION}`;
 const CACHE_PAGES = `easydebt-pages-${CACHE_VERSION}`;
 
-const PRECACHE_ASSETS = [
-  "/favicon.ico",
-  "/images/edebt2.png",
-  "/images/easydebt.png",
-  "/dashboard/default",
-];
+const PRECACHE_ASSETS = ["/favicon.ico", "/images/edebt2.png", "/images/easydebt.png", "/dashboard/default"];
 
 const PRECACHE_PAGES = [
   "/dashboard/default",
@@ -81,28 +76,31 @@ self.addEventListener("install", (event) => {
 // Activate event - Clean old caches and pre-cache navigation pages in background
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_STATIC && key !== CACHE_PAGES) {
-            return caches.delete(key);
-          }
-        }),
-      );
-    }).then(async () => {
-      await self.clients.claim();
-      // Pre-cache navigation routes in the background
-      const pagesCache = await caches.open(CACHE_PAGES);
-      for (const path of PRECACHE_PAGES) {
-        fetch(path)
-          .then((res) => {
-            if (res && res.status === 200) {
-              pagesCache.put(path, res.clone());
+    caches
+      .keys()
+      .then((keys) => {
+        return Promise.all(
+          keys.map((key) => {
+            if (key !== CACHE_STATIC && key !== CACHE_PAGES) {
+              return caches.delete(key);
             }
-          })
-          .catch(() => {});
-      }
-    }),
+          }),
+        );
+      })
+      .then(async () => {
+        await self.clients.claim();
+        // Pre-cache navigation routes in the background
+        const pagesCache = await caches.open(CACHE_PAGES);
+        for (const path of PRECACHE_PAGES) {
+          fetch(path)
+            .then((res) => {
+              if (res && res.status === 200) {
+                pagesCache.put(path, res.clone());
+              }
+            })
+            .catch(() => {});
+        }
+      }),
   );
 });
 
@@ -371,18 +369,16 @@ self.addEventListener("notificationclick", (event) => {
   const urlToOpen = notificationData.url || "/dashboard/notifications";
 
   event.waitUntil(
-    self.clients
-      .matchAll({ type: "window", includeUncontrolled: true })
-      .then((clientList) => {
-        for (const client of clientList) {
-          if (client.url === urlToOpen && "focus" in client) {
-            return client.focus();
-          }
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url === urlToOpen && "focus" in client) {
+          return client.focus();
         }
-        if (self.clients.openWindow) {
-          return self.clients.openWindow(urlToOpen);
-        }
-      }),
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(urlToOpen);
+      }
+    }),
   );
 });
 

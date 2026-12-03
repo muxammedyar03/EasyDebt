@@ -32,13 +32,7 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "nsis", "deb", "appimage"],
-    "icon": [
-      "icons/32x32.png",
-      "icons/128x128.png",
-      "icons/128x128@2x.png",
-      "icons/icon.icns",
-      "icons/icon.ico"
-    ],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "category": "Finance",
     "shortDescription": "EasyDebt Offline-First Debt Management System",
     "longDescription": "EasyDebt Desktop — do'kon va korxonalar uchun offlayn ishlovchi hamda bulutli server bilan sinxronlanuvchi qarzlar va to'lovlar boshqaruv dasturi."
@@ -46,9 +40,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDEyODNFMjM5ODE2M0E1MDkKUldRSnBXT0JPZUtERW9UTHVqZVdKRzFlVXRVYU5rWk5EMFhraTZ5RDJQSmorTjA5Ykdub1FIaEQK",
-      "endpoints": [
-        "https://github.com/muxammedyar03/EasyDebt/releases/latest/download/latest.json"
-      ]
+      "endpoints": ["https://github.com/muxammedyar03/EasyDebt/releases/latest/download/latest.json"]
     }
   }
 }
