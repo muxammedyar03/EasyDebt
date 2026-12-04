@@ -15,13 +15,14 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
 import { DebtorCard } from "@/components/mobile/debtor-card";
+import { ForceDeleteDebtorsDialog, type ForceDeleteTarget } from "@/components/debtors/force-delete-debtors-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { QuickAddDebt } from "@/features/create-debt/ui";
 import { QuickAddPayment } from "@/features/make-payment/ui";
 import { invalidateRecentAuditActions } from "@/features/audit-log";
 import { useDataTableInstance } from "@/hooks/use-data-table-instance";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { bulkDeleteDebtors, deleteDebtorById, exportDebtorsListToExcel } from "@/lib/debtors";
+import { bulkDeleteDebtors, deleteDebtorById, exportDebtorsListToExcel, shouldPromptForceDelete } from "@/lib/debtors";
 import type { DebtorView } from "@/types/view";
 
 import { createDashboardColumns } from "../../default/_components/columns";
@@ -37,6 +38,7 @@ interface DebtorsTableProps {
   totalPages: number;
   currentPage: number;
   debtLimit: number;
+  isSuperAdmin?: boolean;
 }
 
 const selectColumn: ColumnDef<DebtorView> = {
@@ -63,7 +65,7 @@ const selectColumn: ColumnDef<DebtorView> = {
   enableHiding: false,
 };
 
-export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit }: DebtorsTableProps) {
+export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSuperAdmin = false }: DebtorsTableProps) {
   const translate = useTranslations();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -82,6 +84,7 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit }: De
   }>({ open: false, debtorId: 0, debtorName: "", totalDebt: 0 });
   const [exportDialog, setExportDialog] = React.useState(false);
   const [importDialog, setImportDialog] = React.useState(false);
+  const [forceDeleteTarget, setForceDeleteTarget] = React.useState<ForceDeleteTarget | null>(null);
 
   const refresh = React.useCallback(() => {
     void invalidateRecentAuditActions(queryClient);
@@ -89,8 +92,8 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit }: De
   }, [queryClient, router]);
 
   const columns = React.useMemo(
-    () => [selectColumn, ...createDashboardColumns({ debtLimit, onDataChange: refresh })],
-    [debtLimit, refresh],
+    () => [selectColumn, ...createDashboardColumns({ debtLimit, onDataChange: refresh, isSuperAdmin })],
+    [debtLimit, isSuperAdmin, refresh],
   );
 
   const table = useDataTableInstance({
@@ -114,27 +117,50 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit }: De
     if (selectedIds.length === 0) return;
     if (!confirm(translate("debtorsPage.confirmBulkDelete", { count: selectedIds.length }))) return;
     try {
-      const ok = await bulkDeleteDebtors(selectedIds);
-      if (ok) {
+      const result = await bulkDeleteDebtors(selectedIds);
+      if (result.ok) {
+        toast.success(translate("debtorsPage.bulkDeleteSuccess"));
         table.resetRowSelection();
         refresh();
+        return;
       }
+      if (shouldPromptForceDelete(result, isSuperAdmin)) {
+        setForceDeleteTarget({ ids: selectedIds, counts: result.counts });
+        return;
+      }
+      toast.error(result.error || translate("dashboard.deleteError"));
     } catch (error) {
       console.error("Error deleting debtors:", error);
+      toast.error(translate("dashboard.deleteError"));
     }
-  }, [selectedIds, refresh, translate, table]);
+  }, [isSuperAdmin, selectedIds, refresh, translate, table]);
 
   const handleDelete = React.useCallback(
     async (id: number) => {
       if (!confirm(translate("debtorsPage.confirmDelete"))) return;
       try {
-        const ok = await deleteDebtorById(id);
-        if (ok) refresh();
+        const result = await deleteDebtorById(id);
+        if (result.ok) {
+          toast.success(translate("dashboard.deleteSuccess"));
+          refresh();
+          return;
+        }
+        if (shouldPromptForceDelete(result, isSuperAdmin)) {
+          const target = debtors.find((d) => d.id === id);
+          setForceDeleteTarget({
+            ids: [id],
+            subjectLabel: target ? `${target.firstName} ${target.lastName}`.trim() : undefined,
+            counts: result.counts,
+          });
+          return;
+        }
+        toast.error(result.error || translate("dashboard.deleteError"));
       } catch (error) {
         console.error("Error deleting debtor:", error);
+        toast.error(translate("dashboard.deleteError"));
       }
     },
-    [refresh, translate],
+    [debtors, isSuperAdmin, refresh, translate],
   );
 
   const handleExcelExport = React.useCallback(async () => {
@@ -261,6 +287,16 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit }: De
 
       <ExportImportDialog open={exportDialog} onOpenChange={setExportDialog} mode="export" />
       <ExportImportDialog open={importDialog} onOpenChange={setImportDialog} mode="import" />
+      <ForceDeleteDebtorsDialog
+        target={forceDeleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setForceDeleteTarget(null);
+        }}
+        onSuccess={() => {
+          table.resetRowSelection();
+          refresh();
+        }}
+      />
     </>
   );
 }

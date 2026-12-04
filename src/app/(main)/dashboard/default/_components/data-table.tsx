@@ -1,20 +1,26 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import { createDashboardColumns } from "./columns";
 import { DataTableView } from "./data-table.view";
+import { ForceDeleteDebtorsDialog, type ForceDeleteTarget } from "@/components/debtors/force-delete-debtors-dialog";
+import { deleteDebtorById, shouldPromptForceDelete } from "@/lib/debtors";
 import { DebtorView } from "@/types/view";
 import { rowToViewDebtor } from "@/lib/mappers/debtor.mapper";
 import { invalidateRecentAuditActions } from "@/features/audit-log";
 import type { DebtorEntryMode } from "@/lib/debtor-entry-mode";
+import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 type DataTableContainerProps = {
   data: DebtorView[];
   debtLimit: number;
   debtorEntryMode?: DebtorEntryMode;
+  isSuperAdmin?: boolean;
 };
 
 type ApiDebtorRow = {
@@ -52,11 +58,19 @@ function parseDebtorsFromApi(json: ApiDebtorRow[], debtLimit: number): DebtorVie
  * - Handles delete actions
  * - Builds table columns with business callbacks
  */
-export function DataTable({ data: initialData, debtLimit, debtorEntryMode = "standard" }: DataTableContainerProps) {
+export function DataTable({
+  data: initialData,
+  debtLimit,
+  debtorEntryMode = "standard",
+  isSuperAdmin = false,
+}: DataTableContainerProps) {
+  const tDashboard = useTranslations("dashboard");
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [data, setData] = React.useState<DebtorView[]>(() => initialData);
   const [search, setSearch] = React.useState("");
   const [searchResults, setSearchResults] = React.useState<DebtorView[] | null>(null);
+  const [forceDeleteTarget, setForceDeleteTarget] = React.useState<ForceDeleteTarget | null>(null);
 
   React.useEffect(() => {
     if (!search.trim()) setData(initialData);
@@ -106,8 +120,7 @@ export function DataTable({ data: initialData, debtLimit, debtorEntryMode = "sta
         const parsed = await fetchDebtors(search);
         setSearchResults(parsed);
       } else {
-        const parsed = await fetchDebtors();
-        setData(parsed);
+        router.refresh();
         setSearchResults(null);
       }
     } catch (error) {
@@ -115,7 +128,7 @@ export function DataTable({ data: initialData, debtLimit, debtorEntryMode = "sta
     } finally {
       await invalidateRecentAuditActions(queryClient);
     }
-  }, [fetchDebtors, queryClient, search]);
+  }, [fetchDebtors, queryClient, router, search]);
 
   const [searchLoading, setSearchLoading] = React.useState(false);
   React.useEffect(() => {
@@ -151,21 +164,30 @@ export function DataTable({ data: initialData, debtLimit, debtorEntryMode = "sta
       if (!confirm("Rostdan ham o'chirmoqchimisiz?")) return;
 
       try {
-        const response = await fetch(`/api/debtors/${debtorId}`, {
-          method: "DELETE",
-        });
+        const result = await deleteDebtorById(debtorId);
 
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error || "Qarzdorni o'chirishda xatolik yuz berdi");
+        if (!result.ok) {
+          if (shouldPromptForceDelete(result, isSuperAdmin)) {
+            const target = displayedData.find((d) => d.id === debtorId);
+            setForceDeleteTarget({
+              ids: [debtorId],
+              subjectLabel: target ? `${target.firstName} ${target.lastName}`.trim() : undefined,
+              counts: result.counts,
+            });
+            return;
+          }
+          toast.error(result.error || tDashboard("deleteError"));
+          return;
         }
 
+        toast.success(tDashboard("deleteSuccess"));
         await refreshDebtors();
       } catch (error) {
         console.error("Error deleting debtor:", error);
+        toast.error(tDashboard("deleteError"));
       }
     },
-    [refreshDebtors],
+    [displayedData, isSuperAdmin, refreshDebtors, tDashboard],
   );
 
   const handleReorder = React.useCallback(
@@ -181,22 +203,32 @@ export function DataTable({ data: initialData, debtLimit, debtorEntryMode = "sta
       createDashboardColumns({
         onDataChange: refreshDebtors,
         debtLimit,
+        isSuperAdmin,
       }),
-    [refreshDebtors, debtLimit],
+    [refreshDebtors, debtLimit, isSuperAdmin],
   );
 
   return (
-    <DataTableView
-      data={displayedData}
-      debtLimit={debtLimit}
-      columns={columns}
-      onReorder={handleReorder}
-      onDeleteDebtor={handleDeleteDebtor}
-      onRefresh={refreshDebtors}
-      search={search}
-      onSearchChange={setSearch}
-      searchLoading={searchLoading}
-      debtorEntryMode={debtorEntryMode}
-    />
+    <>
+      <DataTableView
+        data={displayedData}
+        debtLimit={debtLimit}
+        columns={columns}
+        onReorder={handleReorder}
+        onDeleteDebtor={handleDeleteDebtor}
+        onRefresh={refreshDebtors}
+        search={search}
+        onSearchChange={setSearch}
+        searchLoading={searchLoading}
+        debtorEntryMode={debtorEntryMode}
+      />
+      <ForceDeleteDebtorsDialog
+        target={forceDeleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setForceDeleteTarget(null);
+        }}
+        onSuccess={refreshDebtors}
+      />
+    </>
   );
 }

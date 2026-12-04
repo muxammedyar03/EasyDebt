@@ -7,7 +7,13 @@ it.each(["USER", "unknown"])("denies sensitive actions for %s", (role) => {
   const session = { userId: 1, username: "u", clientId: 1, role };
   expect(can(session, "settings.manage")).toBe(false);
   expect(can(session, "records.delete")).toBe(false);
+  expect(can(session, "records.force_delete")).toBe(false);
   expect(can(session, "tenant.backup")).toBe(false);
+});
+it("grants records.force_delete only to SUPER_ADMIN, not ADMIN", () => {
+  expect(can({ userId: 1, username: "a", clientId: 1, role: "ADMIN" }, "records.delete")).toBe(true);
+  expect(can({ userId: 1, username: "a", clientId: 1, role: "ADMIN" }, "records.force_delete")).toBe(false);
+  expect(can({ userId: 2, username: "s", clientId: 1, role: "SUPER_ADMIN" }, "records.force_delete")).toBe(true);
 });
 it("retries serialization conflicts, not arbitrary failures", async () => {
   const conflict = new Prisma.PrismaClientKnownRequestError("conflict", { code: "P2034", clientVersion: "5" });

@@ -1,5 +1,11 @@
 import { hasPermission } from "@/lib/security/permission-access";
-import { deleteEmptyRecords, RecordDeletionError } from "@/lib/security/delete-records";
+import {
+  deleteEmptyRecords,
+  forceDeleteDebtors,
+  recordDeletionErrorResponse,
+  RecordDeletionError,
+  verifyForceDeleteActor,
+} from "@/lib/security/delete-records";
 import { can } from "@/lib/security/permissions";
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
@@ -93,6 +99,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 }
 
+const deleteDebtorBodySchema = z.object({
+  force: z.boolean().optional().default(false),
+  password: z.string().max(4096).optional(),
+});
+
 // DELETE debtor
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -112,12 +123,29 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       return NextResponse.json({ error: "Noto'g'ri ID" }, { status: 400 });
     }
 
+    let force = false;
+    let password: string | undefined;
+    const rawBody = await request.text();
+    if (rawBody.trim()) {
+      const parsedBody = deleteDebtorBodySchema.parse(JSON.parse(rawBody));
+      force = parsedBody.force;
+      password = parsedBody.password;
+    }
+
+    if (force) {
+      await verifyForceDeleteActor(session, password);
+    }
+
     const debtor = await debtorService.findById(clientId, debtorId, false);
     if (!debtor) {
       return NextResponse.json({ error: "Qarzdor topilmadi" }, { status: 404 });
     }
 
-    await deleteEmptyRecords("debtor", clientId, [debtorId], session.userId);
+    if (force) {
+      await forceDeleteDebtors(clientId, [debtorId], session.userId);
+    } else {
+      await deleteEmptyRecords("debtor", clientId, [debtorId], session.userId);
+    }
 
     revalidatePath("/dashboard/debtors");
     revalidatePath("/dashboard/default");
@@ -125,8 +153,13 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     return NextResponse.json({ message: "Qarzdor o'chirildi" });
   } catch (error) {
-    if (error instanceof RecordDeletionError)
-      return NextResponse.json({ error: error.message }, { status: error.status });
+    if (error instanceof z.ZodError || error instanceof SyntaxError) {
+      return NextResponse.json({ error: "Ma'lumotlar noto'g'ri kiritilgan" }, { status: 400 });
+    }
+    if (error instanceof RecordDeletionError) {
+      const { body, status } = recordDeletionErrorResponse(error);
+      return NextResponse.json(body, { status });
+    }
     console.error("Error deleting debtor:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }

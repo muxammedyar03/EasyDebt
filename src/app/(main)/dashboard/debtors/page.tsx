@@ -98,6 +98,7 @@ export default async function DebtorsPage({
           totalPages={debtorsFromService.totalPages}
           currentPage={debtorsFromService.page}
           debtLimit={debtLimit}
+          isSuperAdmin={session.role === "SUPER_ADMIN"}
         />
       </div>
       {canViewAudit && (

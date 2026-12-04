@@ -54,7 +54,12 @@ export default async function Page() {
   return (
     <div className={canViewAudit ? "grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]" : ""}>
       <div className="@container/main flex min-w-0 flex-col gap-4 md:gap-6">
-        <DataTable data={debtorViews} debtLimit={debtLimit} debtorEntryMode={debtorEntryMode} />
+        <DataTable
+          data={debtorViews}
+          debtLimit={debtLimit}
+          debtorEntryMode={debtorEntryMode}
+          isSuperAdmin={session.role === "SUPER_ADMIN"}
+        />
 
         {/* Statistics Cards */}
         <SectionCards stats={stats} />

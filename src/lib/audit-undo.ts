@@ -228,6 +228,37 @@ function sameFields(current: object, expected: object): boolean {
   return Object.keys(expected).every((key) => Reflect.get(current, key) === Reflect.get(expected, key));
 }
 
+function normalizeEmptyText(value: unknown): string | null {
+  return typeof value === "string" && value !== "" ? value : null;
+}
+
+function sameDebtorFields(current: DebtorFields, expected: DebtorFields, action: string): boolean {
+  if (action !== "CREATE") return sameFields(current, expected);
+  return (
+    current.first_name === expected.first_name &&
+    current.last_name === expected.last_name &&
+    normalizeEmptyText(current.phone_number) === normalizeEmptyText(expected.phone_number) &&
+    normalizeEmptyText(current.address) === normalizeEmptyText(expected.address)
+  );
+}
+
+function initialDebtorDebtState(value: Prisma.JsonValue | null): { debtsCount: number; totalDebt: Prisma.Decimal } {
+  const row = record(value);
+  const debtsCount =
+    typeof row?.debts_count === "number" && Number.isInteger(row.debts_count) && row.debts_count >= 0
+      ? row.debts_count
+      : 0;
+  try {
+    const totalDebt =
+      typeof row?.total_debt === "number" || typeof row?.total_debt === "string"
+        ? new Prisma.Decimal(row.total_debt)
+        : new Prisma.Decimal(0);
+    return { debtsCount, totalDebt: totalDebt.isFinite() && totalDebt.gte(0) ? totalDebt : new Prisma.Decimal(0) };
+  } catch {
+    return { debtsCount: 0, totalDebt: new Prisma.Decimal(0) };
+  }
+}
+
 function sameCompanyDebt(
   current: { company_id: number; amount: Prisma.Decimal; note: string | null; items: Prisma.JsonValue | null },
   expected: CompanyDebtFields,
@@ -442,7 +473,7 @@ export async function undoAuditAction(
     if (locked.length !== 1) throw new AuditUndoError("Qarzdor mavjud emas");
     const current = await tx.debtor.findFirst({ where: { id: targetId, client_id: clientId } });
     const expected = fields(log.new_value)!;
-    if (!current || !sameFields(current, expected))
+    if (!current || !sameDebtorFields(current, expected, log.action))
       throw new AuditUndoError("Ma’lumot keyin o‘zgargan; ortga qaytarish mumkin emas");
 
     if (log.action === "UPDATE") {
@@ -451,13 +482,41 @@ export async function undoAuditAction(
         data: fields(log.old_value)!,
       });
     } else {
+      const initial = initialDebtorDebtState(log.new_value);
       const [debts, payments, reminders] = await Promise.all([
         tx.debt.count({ where: { debtor_id: targetId, client_id: clientId } }),
         tx.payment.count({ where: { debtor_id: targetId, client_id: clientId } }),
         tx.paymentReminder.count({ where: { debtor_id: targetId, client_id: clientId } }),
       ]);
-      if (debts || payments || reminders || current.total_debt.toNumber() !== 0)
+      const rawTotalDebt = current.total_debt as Prisma.Decimal | { toNumber(): number };
+      const currentTotalDebt = Prisma.Decimal.isDecimal(rawTotalDebt)
+        ? rawTotalDebt
+        : new Prisma.Decimal(rawTotalDebt.toNumber());
+      if (
+        payments > 0 ||
+        reminders > 0 ||
+        debts !== initial.debtsCount ||
+        !currentTotalDebt.equals(initial.totalDebt)
+      ) {
         throw new AuditUndoError("Qarzdorda qarz, to‘lov yoki eslatma bor; yaratishni bekor qilib bo‘lmaydi");
+      }
+      if (initial.debtsCount > 0) {
+        const [debtAgg, reversals] = await Promise.all([
+          tx.debt.aggregate({
+            where: { debtor_id: targetId, client_id: clientId },
+            _sum: { amount: true },
+          }),
+          tx.debt.count({
+            where: { debtor_id: targetId, client_id: clientId, reverses_debt_id: { not: null } },
+          }),
+        ]);
+        const sum = debtAgg._sum.amount ?? new Prisma.Decimal(0);
+        if (reversals > 0 || !sum.equals(initial.totalDebt)) {
+          throw new AuditUndoError("Qarzdorda qarz, to‘lov yoki eslatma bor; yaratishni bekor qilib bo‘lmaydi");
+        }
+        await tx.debt.deleteMany({ where: { debtor_id: targetId, client_id: clientId } });
+        await tx.notification.deleteMany({ where: { debtor_id: targetId, client_id: clientId } });
+      }
       await tx.debtor.delete({ where: { id: targetId, client_id: clientId } });
     }
 

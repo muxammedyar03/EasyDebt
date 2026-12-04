@@ -84,6 +84,9 @@ describe("undo transaction", () => {
   const remove = jest.fn();
   const createAudit = jest.fn();
   const debtCount = jest.fn();
+  const debtAggregate = jest.fn();
+  const debtDeleteMany = jest.fn();
+  const notificationDeleteMany = jest.fn();
   const paymentCount = jest.fn();
   const reminderCount = jest.fn();
   const findUser = jest.fn();
@@ -107,6 +110,9 @@ describe("undo transaction", () => {
     locked.mockResolvedValue([{ id: 31 }]);
     findDebtor.mockResolvedValue({ id: 31, client_id: 4, ...newFields, total_debt: { toNumber: () => 0 } });
     debtCount.mockResolvedValue(0);
+    debtAggregate.mockResolvedValue({ _sum: { amount: new Prisma.Decimal(0) } });
+    debtDeleteMany.mockResolvedValue({ count: 0 });
+    notificationDeleteMany.mockResolvedValue({ count: 0 });
     paymentCount.mockResolvedValue(0);
     reminderCount.mockResolvedValue(0);
     createAudit.mockResolvedValue({ id: 52 });
@@ -139,7 +145,8 @@ describe("undo transaction", () => {
         create: createAudit,
       },
       debtor: { findFirst: findDebtor, update, delete: remove },
-      debt: { count: debtCount },
+      debt: { count: debtCount, aggregate: debtAggregate, deleteMany: debtDeleteMany },
+      notification: { deleteMany: notificationDeleteMany },
       payment: { count: paymentCount },
       paymentReminder: { count: reminderCount },
       $queryRaw: locked,
@@ -178,10 +185,63 @@ describe("undo transaction", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it("never removes a debtor with financial history", async () => {
+  it("never removes a debtor with financial history added after creation", async () => {
     findLog.mockResolvedValueOnce(log({ action: "CREATE", old_value: null }));
     debtCount.mockResolvedValueOnce(1);
     await expect(undoAuditAction(4, 11, 51, "ADMIN", now)).rejects.toThrow(/qarz, to‘lov/);
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("undoes creating a debtor together with its unchanged initial debts", async () => {
+    findLog.mockResolvedValueOnce(
+      log({
+        action: "CREATE",
+        old_value: null,
+        new_value: {
+          debtor_id: 31,
+          ...newFields,
+          phone_number: "",
+          address: "",
+          total_debt: 150000,
+          debts_count: 2,
+        },
+      }),
+    );
+    findDebtor.mockResolvedValueOnce({
+      id: 31,
+      client_id: 4,
+      ...newFields,
+      phone_number: null,
+      address: null,
+      total_debt: new Prisma.Decimal(150000),
+    });
+    debtCount.mockResolvedValueOnce(2).mockResolvedValueOnce(0);
+    debtAggregate.mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal(150000) } });
+
+    await expect(undoAuditAction(4, 11, 51, "ADMIN", now)).resolves.toEqual({ id: 52 });
+    expect(debtDeleteMany).toHaveBeenCalledWith({ where: { debtor_id: 31, client_id: 4 } });
+    expect(notificationDeleteMany).toHaveBeenCalledWith({ where: { debtor_id: 31, client_id: 4 } });
+    expect(remove).toHaveBeenCalledWith({ where: { id: 31, client_id: 4 } });
+  });
+
+  it("refuses undo for debtor created with initial debts if extra debt or payment was added later", async () => {
+    findLog.mockResolvedValueOnce(
+      log({
+        action: "CREATE",
+        old_value: null,
+        new_value: { debtor_id: 31, ...newFields, total_debt: 150000, debts_count: 1 },
+      }),
+    );
+    findDebtor.mockResolvedValueOnce({
+      id: 31,
+      client_id: 4,
+      ...newFields,
+      total_debt: new Prisma.Decimal(200000),
+    });
+    debtCount.mockResolvedValueOnce(2);
+
+    await expect(undoAuditAction(4, 11, 51, "ADMIN", now)).rejects.toThrow(/qarz, to‘lov/);
+    expect(debtDeleteMany).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
   });
 

@@ -353,8 +353,22 @@
     "totalDebt": "Ja'mi qarz",
     "totalPayments": "Ja'mi tolovlar",
     "confirmBulkDelete": "{count} ta qarzdorni o'chirmoqchimisiz?",
+    "bulkDeleteSuccess": "Tanlangan qarzdorlar muvaffaqiyatli o'chirildi",
     "confirmDelete": "Qarzdorni o'chirmoqchimisiz?",
     "exportSuccess": "{count} ta qarzdor Excel fayliga yuklandi"
+  },
+  "forceDeleteDebtor": {
+    "title": "Tarixi bor qarzdorni majburiy o'chirish",
+    "singleDescription": "{name} qarzdorda qarz, to'lov yoki eslatma tarixi mavjud. Majburiy o'chirish qarzdor va unga bog'liq barcha yozuvlarni butunlay o'chiradi.",
+    "bulkDescription": "Tanlangan {count} ta qarzdorlar ichida qarz, to'lov yoki eslatma tarixi bor yozuvlar mavjud. Majburiy o'chirish barcha bog'liq ma'lumotlarni butunlay o'chiradi.",
+    "warningTitle": "Diqqat! Bu amalni ortga qaytarib bo'lmaydi.",
+    "countsSummary": "Bog'liq yozuvlar: {debts} ta qarz, {payments} ta to'lov, {reminders} ta eslatma.",
+    "confirmCheckbox": "Ha, barcha qarz, to'lov va eslatma tarixi bilan birga butunlay o'chirishga roziman",
+    "passwordLabel": "SUPER_ADMIN paroli",
+    "passwordPlaceholder": "Joriy parolingizni kiriting",
+    "confirmAction": "Butunlay o'chirish",
+    "deleting": "O'chirilmoqda...",
+    "success": "Qarzdor va barcha bog'liq tarix o'chirildi"
   },
   "customers": {
     "title": "Mijozlar Reytingi",

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { createHash } from "crypto";
 
 /** Shared PostgreSQL fixed window, atomic across application instances. */
-export async function takeSensitiveAttempt(userId: number, scope: "pin" | "backup"): Promise<boolean> {
+export async function takeSensitiveAttempt(userId: number, scope: "pin" | "backup" | "delete"): Promise<boolean> {
   const key = createHash("sha256").update(`${scope}:${userId}`).digest("hex");
   const rows = await prisma.$queryRaw<Array<{ attempts: number }>>`
     INSERT INTO security_rate_limits (key, window_start, attempts)

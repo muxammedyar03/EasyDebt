@@ -22,6 +22,8 @@ import { DataTableColumnHeader } from "../../../../../components/data-table/data
 import { AddDebtDialog } from "@/features/create-debt/ui";
 import { AddPaymentDialog } from "@/features/make-payment/ui";
 import { EditDebtorDialog } from "./edit-debtor-dialog";
+import { ForceDeleteDebtorsDialog, type ForceDeleteTarget } from "@/components/debtors/force-delete-debtors-dialog";
+import { deleteDebtorById, shouldPromptForceDelete } from "@/lib/debtors";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { DebtorView } from "@/types/view";
@@ -36,6 +38,7 @@ import {
 interface ColumnsContext {
   onDataChange?: () => void;
   debtLimit?: number;
+  isSuperAdmin?: boolean;
 }
 
 function TranslatedColumnHeader({
@@ -287,6 +290,7 @@ const DropdownActionsCell = ({ row, context }: { row: Row<DebtorView>; context?:
   const tCommon = useTranslations("common");
   const [editDialogOpen, setEditDialogOpen] = React.useState(false);
   const [isDeleting, setIsDeleting] = React.useState(false);
+  const [forceDeleteTarget, setForceDeleteTarget] = React.useState<ForceDeleteTarget | null>(null);
 
   const debtorView: DebtorView = {
     id: row.original.id,
@@ -333,13 +337,18 @@ const DropdownActionsCell = ({ row, context }: { row: Row<DebtorView>; context?:
 
     setIsDeleting(true);
     try {
-      const response = await fetch(`/api/debtors/${row.original.id}`, {
-        method: "DELETE",
-      });
+      const result = await deleteDebtorById(row.original.id);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || t("deleteError"));
+      if (!result.ok) {
+        if (shouldPromptForceDelete(result, context?.isSuperAdmin)) {
+          setForceDeleteTarget({
+            ids: [row.original.id],
+            subjectLabel: name.trim(),
+            counts: result.counts,
+          });
+          return;
+        }
+        throw new Error(result.error || t("deleteError"));
       }
 
       toast.success(t("deleteSuccess"));
@@ -399,6 +408,14 @@ const DropdownActionsCell = ({ row, context }: { row: Row<DebtorView>; context?:
         onOpenChange={setEditDialogOpen}
         debtor={debtorView}
         onSuccess={context?.onDataChange}
+      />
+
+      <ForceDeleteDebtorsDialog
+        target={forceDeleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setForceDeleteTarget(null);
+        }}
+        onSuccess={() => context?.onDataChange?.()}
       />
     </>
   );
