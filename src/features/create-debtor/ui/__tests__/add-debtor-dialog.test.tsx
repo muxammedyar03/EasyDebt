@@ -24,6 +24,7 @@ jest.mock("../../api", () => ({
 describe("AddDebtorDialog modes", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.sessionStorage.clear();
     (createDebtor as jest.Mock).mockResolvedValue({ id: 1, external_id: "ext-1" });
     (createDebtorsBatch as jest.Mock).mockResolvedValue({ debtors: [], count: 2 });
   });
@@ -65,6 +66,88 @@ describe("AddDebtorDialog modes", () => {
           { amount: 50000, description: "kraska temir uchun" },
         ],
       });
+    });
+
+    await waitFor(() => {
+      expect(window.sessionStorage.getItem("easydebt:add-debtor-draft:default:itemized")).toBeNull();
+    });
+  });
+
+  it("saves standard draft to sessionStorage when accidentally closed and restores on reopen", async () => {
+    const onOpenChange = jest.fn();
+    const { unmount } = render(
+      <AddDebtorDialog open onOpenChange={onOpenChange} debtorEntryMode="standard" clientId={10} />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("debtor.firstName"), { target: { value: "Sardor" } });
+    fireEvent.change(screen.getByPlaceholderText("debtor.lastName"), { target: { value: "Karimov" } });
+    fireEvent.change(screen.getByPlaceholderText("0"), { target: { value: "125000" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    await waitFor(() => {
+      expect(window.sessionStorage.getItem("easydebt:add-debtor-draft:10:standard")).toContain("Sardor");
+    });
+
+    unmount();
+
+    render(<AddDebtorDialog open onOpenChange={jest.fn()} debtorEntryMode="standard" clientId={10} />);
+
+    await waitFor(() => {
+      expect((screen.getByPlaceholderText("debtor.firstName") as HTMLInputElement).value).toBe("Sardor");
+      expect((screen.getByPlaceholderText("debtor.lastName") as HTMLInputElement).value).toBe("Karimov");
+      expect((screen.getByPlaceholderText("0") as HTMLInputElement).value).toBe("125 000");
+    });
+  });
+
+  it("saves itemized draft with multiple debt rows to sessionStorage and isolates per clientId", async () => {
+    const { unmount } = render(
+      <AddDebtorDialog open onOpenChange={jest.fn()} debtorEntryMode="itemized" clientId={1} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "debtor.addDebtItem" }));
+    fireEvent.change(screen.getByPlaceholderText("debtor.firstName"), { target: { value: "Dilshod" } });
+    fireEvent.change(screen.getByLabelText("debtor.debtItemNoteLabel:1"), { target: { value: "sement" } });
+    fireEvent.change(screen.getAllByPlaceholderText("0")[0], { target: { value: "75000" } });
+    fireEvent.change(screen.getByLabelText("debtor.debtItemNoteLabel:2"), { target: { value: "g'isht" } });
+    fireEvent.change(screen.getAllByPlaceholderText("0")[1], { target: { value: "25000" } });
+
+    await waitFor(() => {
+      expect(window.sessionStorage.getItem("easydebt:add-debtor-draft:1:itemized")).toContain("sement");
+    });
+
+    unmount();
+
+    // Different tenant must not see client 1's draft
+    const otherTenant = render(
+      <AddDebtorDialog open onOpenChange={jest.fn()} debtorEntryMode="itemized" clientId={2} />,
+    );
+    expect((screen.getByPlaceholderText("debtor.firstName") as HTMLInputElement).value).toBe("");
+    otherTenant.unmount();
+
+    // Original tenant restores both debt rows
+    render(<AddDebtorDialog open onOpenChange={jest.fn()} debtorEntryMode="itemized" clientId={1} />);
+    await waitFor(() => {
+      expect((screen.getByPlaceholderText("debtor.firstName") as HTMLInputElement).value).toBe("Dilshod");
+      expect((screen.getByLabelText("debtor.debtItemNoteLabel:1") as HTMLInputElement).value).toBe("sement");
+      expect((screen.getByLabelText("debtor.debtItemNoteLabel:2") as HTMLInputElement).value).toBe("g'isht");
+    });
+  });
+
+  it("clears sessionStorage draft when reset button is clicked", async () => {
+    render(<AddDebtorDialog open onOpenChange={jest.fn()} debtorEntryMode="standard" clientId={5} />);
+
+    fireEvent.change(screen.getByPlaceholderText("debtor.firstName"), { target: { value: "Aziz" } });
+    await waitFor(() => {
+      expect(window.sessionStorage.getItem("easydebt:add-debtor-draft:5:standard")).toContain("Aziz");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "debtor.resetForm" }));
+
+    await waitFor(() => {
+      expect((screen.getByPlaceholderText("debtor.firstName") as HTMLInputElement).value).toBe("");
+      expect(window.sessionStorage.getItem("easydebt:add-debtor-draft:5:standard")).toBeNull();
     });
   });
 });

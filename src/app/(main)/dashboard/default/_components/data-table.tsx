@@ -20,6 +20,7 @@ type DataTableContainerProps = {
   data: DebtorView[];
   debtLimit: number;
   debtorEntryMode?: DebtorEntryMode;
+  clientId?: number;
   isSuperAdmin?: boolean;
 };
 
@@ -62,6 +63,7 @@ export function DataTable({
   data: initialData,
   debtLimit,
   debtorEntryMode = "standard",
+  clientId,
   isSuperAdmin = false,
 }: DataTableContainerProps) {
   const tDashboard = useTranslations("dashboard");
@@ -221,6 +223,7 @@ export function DataTable({
         onSearchChange={setSearch}
         searchLoading={searchLoading}
         debtorEntryMode={debtorEntryMode}
+        clientId={clientId}
       />
       <ForceDeleteDebtorsDialog
         target={forceDeleteTarget}

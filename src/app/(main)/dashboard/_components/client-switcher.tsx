@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { Loader2, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -25,7 +24,6 @@ type ClientSwitcherProps = {
 
 export function ClientSwitcher({ role, currentClient, clients, className }: ClientSwitcherProps) {
   const t = useTranslations("clients");
-  const router = useRouter();
   const [switching, setSwitching] = React.useState(false);
   const isSuperAdmin = role === "SUPER_ADMIN";
 
@@ -37,7 +35,7 @@ export function ClientSwitcher({ role, currentClient, clients, className }: Clie
     return (
       <div
         className={cn(
-          "border-border bg-muted/40 flex h-9 max-w-[200px] items-center gap-2 rounded-md border px-3 text-sm",
+          "border-border bg-muted/40 flex h-10 max-w-[140px] min-w-0 items-center gap-2 rounded-md border px-2.5 text-sm sm:max-w-[200px] sm:px-3",
           className,
         )}
         title={currentClient?.name}
@@ -68,7 +66,6 @@ export function ClientSwitcher({ role, currentClient, clients, className }: Clie
       } else {
         toast.success(t("switchSuccess", { name: data.client?.name ?? "" }));
       }
-      router.refresh();
       window.location.assign("/dashboard/default");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("switchError"));
@@ -77,17 +74,21 @@ export function ClientSwitcher({ role, currentClient, clients, className }: Clie
   };
 
   return (
-    <div className={cn("flex !h-9 items-center gap-2", className)}>
+    <div className={cn("flex h-10 min-w-0 flex-1 items-center gap-2 sm:flex-none", className)}>
       <Select
         value={currentClient ? String(currentClient.id) : undefined}
         onValueChange={handleChange}
         disabled={switching || clients.length === 0}
       >
-        <SelectTrigger className="!h-9 w-32 sm:w-44">
+        <SelectTrigger
+          className="!h-10 w-full max-w-[140px] sm:w-44 sm:max-w-none"
+          aria-label={t("selectPlaceholder")}
+          title={currentClient?.name}
+        >
           {switching ? (
-            <span className="flex items-center gap-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {t("switching")}
+            <span className="flex min-w-0 items-center gap-2 text-sm">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+              <span className="truncate">{t("switching")}</span>
             </span>
           ) : (
             <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -96,9 +97,14 @@ export function ClientSwitcher({ role, currentClient, clients, className }: Clie
             </div>
           )}
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent align="end">
           {clients.map((client) => (
-            <SelectItem key={client.id} value={String(client.id)} className="!h-10">
+            <SelectItem
+              key={client.id}
+              value={String(client.id)}
+              disabled={!client.is_active && client.id !== currentClient?.id}
+              className="!h-10"
+            >
               <span className="flex items-center gap-2 p-2">
                 <span className="truncate">{client.name}</span>
                 {!client.is_active && <span className="text-muted-foreground text-xs">({t("inactive")})</span>}

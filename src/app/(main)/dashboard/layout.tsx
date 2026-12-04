@@ -24,6 +24,7 @@ import { getDashboardLayoutData } from "@/lib/dashboard-layout";
 import { getEffectivePermissionKeys } from "@/lib/security/permission-access";
 
 import { AccountSwitcher } from "./_components/sidebar/account-switcher";
+import { ClientSwitcher } from "./_components/client-switcher";
 import { NotificationsDropdown } from "./_components/notifications-dropdown";
 import { DesktopSyncBar } from "./_components/desktop-sync-bar";
 import HeaderLockButton from "../_components/HeaderLockButton.client";
@@ -42,7 +43,16 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
     getPreference<NavbarStyle>("navbar_style", NAVBAR_STYLE_VALUES, "scroll"),
   ]);
 
-  const { session, debtLimit, overdueDays, activeUser: formattedActiveUser, notifications } = layoutData;
+  const {
+    session,
+    debtLimit,
+    overdueDays,
+    activeUser: formattedActiveUser,
+    notifications,
+    unreadCount,
+    currentClient,
+    clients,
+  } = layoutData;
   if (!session) {
     redirect("/auth/login?reason=session_expired");
   }
@@ -65,15 +75,16 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
             "data-[navbar-style=sticky]:bg-background/50 data-[navbar-style=sticky]:sticky data-[navbar-style=sticky]:top-0 data-[navbar-style=sticky]:z-50 data-[navbar-style=sticky]:overflow-hidden data-[navbar-style=sticky]:rounded-t-[inherit] data-[navbar-style=sticky]:backdrop-blur-md",
           )}
         >
-          <div className="flex w-full items-center justify-between px-4 lg:px-6">
-            <div className="flex items-center gap-1 lg:gap-2">
+          <div className="flex w-full items-center justify-between gap-2 px-3 sm:px-4 lg:px-6">
+            <div className="flex shrink-0 items-center gap-1 lg:gap-2">
               <SidebarTrigger className="md:-ml-4" />
               <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-6" />
               <DesktopSyncBar />
             </div>
-            <div className="flex items-center gap-2">
-              <NotificationsDropdown notifications={notifications} />
-              <div>{session?.userId && <HeaderLockButton />}</div>
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <ClientSwitcher role={session.role} currentClient={currentClient} clients={clients} />
+              <NotificationsDropdown notifications={notifications} unreadCount={unreadCount} />
+              <div className="shrink-0">{session?.userId && <HeaderLockButton />}</div>
               <LanguageSwitcher className="hidden h-10 lg:inline-flex" />
               <ThemeSwitcher />
               <AccountSwitcher activeUser={formattedActiveUser} debtLimit={debtLimit} overdueDays={overdueDays} />

@@ -70,6 +70,7 @@ type DataTableViewProps = {
   onSearchChange?: (value: string) => void;
   searchLoading?: boolean;
   debtorEntryMode?: DebtorEntryMode;
+  clientId?: number;
 };
 
 /**
@@ -91,6 +92,7 @@ export function DataTableView({
   onSearchChange,
   searchLoading = false,
   debtorEntryMode = "standard",
+  clientId,
 }: DataTableViewProps) {
   const isMobile = useIsMobile();
   const { table, state, handlers, filteredData } = useDashboardDebtorsTable({
@@ -179,6 +181,7 @@ export function DataTableView({
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         debtorEntryMode={debtorEntryMode}
+        clientId={clientId}
         onSuccess={() => {
           void onRefresh();
         }}

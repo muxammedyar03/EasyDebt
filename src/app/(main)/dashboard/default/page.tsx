@@ -58,6 +58,7 @@ export default async function Page() {
           data={debtorViews}
           debtLimit={debtLimit}
           debtorEntryMode={debtorEntryMode}
+          clientId={clientId}
           isSuperAdmin={session.role === "SUPER_ADMIN"}
         />
 
