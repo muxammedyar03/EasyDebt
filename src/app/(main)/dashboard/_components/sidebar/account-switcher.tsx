@@ -21,9 +21,11 @@ export function AccountSwitcher({
   debtLimit,
   activeUser,
   overdueDays,
+  storeName,
 }: {
   readonly debtLimit: number;
   readonly overdueDays: number;
+  readonly storeName: string;
   readonly activeUser: {
     readonly id: string;
     readonly name: string;
@@ -107,6 +109,7 @@ export function AccountSwitcher({
         onOpenChange={setSettingsOpen}
         initialDebtLimit={debtLimit}
         initialOverdueDays={overdueDays}
+        initialStoreName={storeName}
       />
     </DropdownMenu>
   );

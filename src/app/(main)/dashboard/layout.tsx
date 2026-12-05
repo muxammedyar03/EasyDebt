@@ -22,6 +22,7 @@ import {
 } from "@/types/preferences/layout";
 import { getDashboardLayoutData } from "@/lib/dashboard-layout";
 import { getEffectivePermissionKeys } from "@/lib/security/permission-access";
+import { ReceiptSettingsProvider } from "@/features/receipt-printer/model/receipt-settings-context";
 
 import { AccountSwitcher } from "./_components/sidebar/account-switcher";
 import { ClientSwitcher } from "./_components/client-switcher";
@@ -47,6 +48,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
     session,
     debtLimit,
     overdueDays,
+    storeName,
     activeUser: formattedActiveUser,
     notifications,
     unreadCount,
@@ -57,43 +59,52 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
     redirect("/auth/login?reason=session_expired");
   }
   const allowedPermissions = await getEffectivePermissionKeys(session);
+  const receiptStoreName = storeName || currentClient?.name || "";
+  const autoPrintAfterPayment = allowedPermissions.includes("receipts.auto-print");
 
   return (
-    <SidebarProviderWithWidth defaultOpenFromCookie={defaultOpen}>
-      <AppSidebar variant={sidebarVariant} collapsible={sidebarCollapsible} allowedPermissions={allowedPermissions} />
-      <SidebarInset
-        data-content-layout={contentLayout}
-        className={cn(
-          "data-[content-layout=centered]:!mx-auto data-[content-layout=centered]:max-w-screen-2xl",
-          "max-[113rem]:peer-data-[variant=inset]:!mr-2 min-[101rem]:peer-data-[variant=inset]:peer-data-[state=collapsed]:!mr-auto",
-        )}
-      >
-        <header
-          data-navbar-style={navbarStyle}
+    <ReceiptSettingsProvider storeName={receiptStoreName} autoPrintAfterPayment={autoPrintAfterPayment}>
+      <SidebarProviderWithWidth defaultOpenFromCookie={defaultOpen}>
+        <AppSidebar variant={sidebarVariant} collapsible={sidebarCollapsible} allowedPermissions={allowedPermissions} />
+        <SidebarInset
+          data-content-layout={contentLayout}
           className={cn(
-            "flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12",
-            "data-[navbar-style=sticky]:bg-background/50 data-[navbar-style=sticky]:sticky data-[navbar-style=sticky]:top-0 data-[navbar-style=sticky]:z-50 data-[navbar-style=sticky]:overflow-hidden data-[navbar-style=sticky]:rounded-t-[inherit] data-[navbar-style=sticky]:backdrop-blur-md",
+            "data-[content-layout=centered]:!mx-auto data-[content-layout=centered]:max-w-screen-2xl",
+            "max-[113rem]:peer-data-[variant=inset]:!mr-2 min-[101rem]:peer-data-[variant=inset]:peer-data-[state=collapsed]:!mr-auto",
           )}
         >
-          <div className="flex w-full items-center justify-between gap-2 px-3 sm:px-4 lg:px-6">
-            <div className="flex shrink-0 items-center gap-1 lg:gap-2">
-              <SidebarTrigger className="md:-ml-4" />
-              <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-6" />
-              <DesktopSyncBar />
+          <header
+            data-navbar-style={navbarStyle}
+            className={cn(
+              "flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12",
+              "data-[navbar-style=sticky]:bg-background/50 data-[navbar-style=sticky]:sticky data-[navbar-style=sticky]:top-0 data-[navbar-style=sticky]:z-50 data-[navbar-style=sticky]:overflow-hidden data-[navbar-style=sticky]:rounded-t-[inherit] data-[navbar-style=sticky]:backdrop-blur-md",
+            )}
+          >
+            <div className="flex w-full items-center justify-between gap-2 px-3 sm:px-4 lg:px-6">
+              <div className="flex shrink-0 items-center gap-1 lg:gap-2">
+                <SidebarTrigger className="md:-ml-4" />
+                <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-6" />
+                <DesktopSyncBar />
+              </div>
+              <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                <ClientSwitcher role={session.role} currentClient={currentClient} clients={clients} />
+                <NotificationsDropdown notifications={notifications} unreadCount={unreadCount} />
+                <div className="shrink-0">{session?.userId && <HeaderLockButton />}</div>
+                <LanguageSwitcher className="hidden h-10 lg:inline-flex" />
+                <ThemeSwitcher />
+                <AccountSwitcher
+                  activeUser={formattedActiveUser}
+                  debtLimit={debtLimit}
+                  overdueDays={overdueDays}
+                  storeName={storeName}
+                />
+              </div>
             </div>
-            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <ClientSwitcher role={session.role} currentClient={currentClient} clients={clients} />
-              <NotificationsDropdown notifications={notifications} unreadCount={unreadCount} />
-              <div className="shrink-0">{session?.userId && <HeaderLockButton />}</div>
-              <LanguageSwitcher className="hidden h-10 lg:inline-flex" />
-              <ThemeSwitcher />
-              <AccountSwitcher activeUser={formattedActiveUser} debtLimit={debtLimit} overdueDays={overdueDays} />
-            </div>
-          </div>
-        </header>
-        <div className="h-full p-4 xl:p-6">{children}</div>
-        {session?.userId ? <PinGate userId={session.userId} pinLength={4} /> : null}
-      </SidebarInset>
-    </SidebarProviderWithWidth>
+          </header>
+          <div className="h-full p-4 xl:p-6">{children}</div>
+          {session?.userId ? <PinGate userId={session.userId} pinLength={4} /> : null}
+        </SidebarInset>
+      </SidebarProviderWithWidth>
+    </ReceiptSettingsProvider>
   );
 }

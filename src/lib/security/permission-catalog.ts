@@ -32,6 +32,7 @@ export const PERMISSION_GROUPS = [
           { key: "payments.create", label: "To‘lov qo‘shish" },
           { key: "payments.edit", label: "To‘lovni o‘zgartirish" },
           { key: "payments.delete", label: "To‘lovni o‘chirish" },
+          { key: "receipts.auto-print", label: "To‘lovdan keyin chekni avtomatik chiqarish" },
           { key: "debtors.export", label: "Eksport" },
           { key: "debtors.import", label: "Import" },
           { key: "debtors.share", label: "Qarzdor havolasini ulashish" },

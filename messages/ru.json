@@ -698,7 +698,10 @@
     "overdueDays": "Дней просрочки (дни)",
     "currentOverdue": "Текущий срок: {days} дн.",
     "noChanges": "Нет изменений",
-    "savedCount": "Сохранено настроек: {count}"
+    "savedCount": "Сохранено настроек: {count}",
+    "storeName": "Название магазина (для чека)",
+    "storeNamePlaceholder": "Например: Feat Market",
+    "storeNameHint": "Это название печатается в заголовке чеков. Если пусто, используется название магазина."
   },
   "company": {
     "addTitle": "Новая компания",

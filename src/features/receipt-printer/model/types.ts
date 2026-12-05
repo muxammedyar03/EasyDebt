@@ -7,11 +7,16 @@
 
 export type ReceiptType = "DEBT" | "PAYMENT";
 
+/** Chek sarlavhasi uchun standart nom (magazin nomi kiritilmagan bo'lsa). */
+export const DEFAULT_RECEIPT_STORE_NAME = "EasyDebt";
+
 /**
  * Yakka tranzaksiya chek ma'lumotlari
  * (Qarz qo'shilganda yoki to'lov qabul qilinganda)
  */
 export interface SingleReceiptData {
+  /** Chek sarlavhasidagi magazin nomi */
+  storeName?: string;
   type: ReceiptType;
   docNumber: string | number;
   date: Date;
@@ -30,6 +35,8 @@ export interface SingleReceiptData {
  * (Butun tarix — debtor detail page dan)
  */
 export interface TimelineReceiptData {
+  /** Chek sarlavhasidagi magazin nomi */
+  storeName?: string;
   debtorName: string;
   debtorPhone: string | null;
   debtorAddress: string | null;

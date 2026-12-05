@@ -37,6 +37,8 @@ export type DashboardLayoutData = {
   session: Awaited<ReturnType<typeof getSession>>;
   debtLimit: number;
   overdueDays: number;
+  /** Raw store_name setting; empty when not configured. */
+  storeName: string;
   activeUser: DashboardLayoutUser;
   notifications: DashboardLayoutNotification[];
   unreadCount: number;
@@ -62,9 +64,10 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
 
   const isSuperAdmin = session?.role === "SUPER_ADMIN";
 
-  const [debtLimit, overdueDays, user, currentClient, clients] = await Promise.all([
+  const [debtLimit, overdueDays, storeName, user, currentClient, clients] = await Promise.all([
     clientId ? settingsRepository.getDebtLimit(clientId) : Promise.resolve(2_000_000),
     clientId ? settingsRepository.getOverdueDays(clientId) : Promise.resolve(45),
+    clientId ? settingsRepository.getStoreName(clientId) : Promise.resolve(""),
     session
       ? prisma.user.findUnique({
           where: { id: session.userId },
@@ -97,6 +100,7 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
       session,
       debtLimit,
       overdueDays,
+      storeName,
       activeUser: DEFAULT_ACTIVE_USER,
       notifications: [],
       unreadCount: 0,
@@ -146,6 +150,7 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
     session,
     debtLimit,
     overdueDays,
+    storeName,
     activeUser,
     notifications,
     unreadCount,

@@ -51,8 +51,10 @@ export async function POST(request: NextRequest) {
         ? z.coerce.date().parse(validatedData.created_at)
         : undefined;
 
+    // SUPER_ADMIN may act inside a switched tenant (validated by getSession), so their own
+    // user row belongs to a different client_id. Everyone else must belong to the tenant.
     const user = await prisma.user.findFirst({
-      where: { id: userId, client_id: clientId },
+      where: session.role === "SUPER_ADMIN" ? { id: userId } : { id: userId, client_id: clientId },
       select: { first_name: true, last_name: true, username: true },
     });
     if (!user) return NextResponse.json({ error: "Foydalanuvchi topilmadi" }, { status: 401 });

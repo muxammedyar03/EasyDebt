@@ -698,7 +698,10 @@
     "overdueDays": "Muddati o'tish kuni (kun)",
     "currentOverdue": "Joriy muddat: {days} kun",
     "noChanges": "Hech qanday o'zgarish yo'q",
-    "savedCount": "{count} ta sozlama saqlandi"
+    "savedCount": "{count} ta sozlama saqlandi",
+    "storeName": "Magazin nomi (chek uchun)",
+    "storeNamePlaceholder": "Masalan: Feat Market",
+    "storeNameHint": "Bu nom to'lov va qarz cheklarining sarlavhasida chiqadi. Bo'sh qolsa, magazin nomi ishlatiladi."
   },
   "company": {
     "addTitle": "Yangi kompaniya",

@@ -29,7 +29,22 @@ export function formatReceiptDate(date: Date): string {
  * To'lov turini o'zbek tiliga tarjima qilish
  */
 import { APP_CONFIG } from "@/config/app-config";
-import type { SingleReceiptData, TimelineReceiptData } from "../model/types";
+import { DEFAULT_RECEIPT_STORE_NAME, type SingleReceiptData, type TimelineReceiptData } from "../model/types";
+
+/** Kiritilgan magazin nomi, bo'lmasa standart nom. */
+export function resolveReceiptStoreName(storeName?: string | null): string {
+  return storeName?.trim() || DEFAULT_RECEIPT_STORE_NAME;
+}
+
+/** Foydalanuvchi kiritgan matnni HTML ga xavfsiz qo'yish. */
+export function escapeReceiptHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 /**
  * To'lov turini o'zbek tiliga tarjima qilish
@@ -57,7 +72,7 @@ export function generateSingleReceiptHtml(data: SingleReceiptData): string {
   return `
     <div class="receipt">
       <div class="receipt-header">
-        <h1 class="receipt-app-name">FEAT MARKET</h1>
+        <h1 class="receipt-app-name">${escapeReceiptHtml(resolveReceiptStoreName(data.storeName))}</h1>
         <div class="receipt-divider">─── ✦ ───</div>
       </div>
       <div class="receipt-section">
@@ -169,7 +184,7 @@ export function generateTimelineReceiptHtml(data: TimelineReceiptData): string {
   return `
     <div class="receipt">
       <div class="receipt-header">
-        <h1 class="receipt-app-name">FEAT MARKET</h1>
+        <h1 class="receipt-app-name">${escapeReceiptHtml(resolveReceiptStoreName(data.storeName))}</h1>
         <div class="receipt-divider">─── ✦ ───</div>
         <h2 class="receipt-type">HISOBOT</h2>
       </div>

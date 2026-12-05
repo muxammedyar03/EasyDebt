@@ -27,6 +27,7 @@ import {
   TimelineReceiptTemplate,
   PrintConfirmDialog,
   printReceipt,
+  useReceiptSettings,
   type SingleReceiptData,
   type TimelineReceiptData,
 } from "@/features/receipt-printer";
@@ -75,6 +76,7 @@ function DebtorDetailContent({
   const [singleReceiptData, setSingleReceiptData] = React.useState<SingleReceiptData | null>(null);
   const [timelineReceiptData, setTimelineReceiptData] = React.useState<TimelineReceiptData | null>(null);
   const [pendingReceiptData, setPendingReceiptData] = React.useState<SingleReceiptData | null>(null);
+  const { storeName, autoPrintAfterPayment } = useReceiptSettings();
 
   const reminder = usePaymentReminder({
     debtorId: debtor?.id ?? 0,
@@ -89,8 +91,9 @@ function DebtorDetailContent({
       }
 
       // Agar receipt info mavjud bo'lsa va turi to'lov bo'lsa — chek dialog ko'rsat
-      if (receiptInfo && receiptInfo.type === "PAYMENT") {
+      if (autoPrintAfterPayment && receiptInfo && receiptInfo.type === "PAYMENT") {
         const receiptData: SingleReceiptData = {
+          storeName,
           type: receiptInfo.type,
           docNumber: receiptInfo.docNumber,
           date: new Date(),
@@ -107,7 +110,7 @@ function DebtorDetailContent({
         setPrintConfirmOpen(true);
       }
     },
-    [queryClient, debtor?.id],
+    [queryClient, debtor?.id, storeName, autoPrintAfterPayment],
   );
 
   const handleReminderSuccess = React.useCallback(async () => {
@@ -156,6 +159,7 @@ function DebtorDetailContent({
       : null;
 
     const data: TimelineReceiptData = {
+      storeName,
       debtorName: `${debtor.firstName} ${debtor.lastName}`,
       debtorPhone: debtor.phoneNumber,
       debtorAddress: debtor.address,
@@ -175,14 +179,18 @@ function DebtorDetailContent({
     setSingleReceiptData(null);
     setTimelineReceiptData(data);
     printReceipt(data);
-  }, [debtor, detail.timeline, detail.stats, user]);
+  }, [debtor, detail.timeline, detail.stats, user, storeName]);
 
   // ─── Single Receipt Print (from history tables) ─────────────
-  const handlePrintSingleReceipt = React.useCallback((receiptData: SingleReceiptData) => {
-    setTimelineReceiptData(null);
-    setSingleReceiptData(receiptData);
-    printReceipt(receiptData);
-  }, []);
+  const handlePrintSingleReceipt = React.useCallback(
+    (receiptData: SingleReceiptData) => {
+      const data = { ...receiptData, storeName };
+      setTimelineReceiptData(null);
+      setSingleReceiptData(data);
+      printReceipt(data);
+    },
+    [storeName],
+  );
 
   // ─── Print Confirm Handler (after debt/payment creation) ────
   const handlePrintConfirm = React.useCallback(() => {

@@ -35,6 +35,15 @@ describe("permission catalog", () => {
     expect(effectivePermission("ADMIN", "payments.create", true, true, false)).toBe(false);
   });
 
+  it("keeps receipt auto-print on by default and lets a shop or user turn it off", () => {
+    expect(permissionParentKey("receipts.auto-print")).toBe("debtors.view");
+    expect(effectivePermission("USER", "receipts.auto-print", undefined, undefined, undefined)).toBe(true);
+    expect(effectivePermission("ADMIN", "receipts.auto-print", undefined, undefined, undefined)).toBe(true);
+    expect(effectivePermission("ADMIN", "receipts.auto-print", undefined, false, undefined)).toBe(false);
+    expect(effectivePermission("USER", "receipts.auto-print", undefined, undefined, false)).toBe(false);
+    expect(effectivePermission("USER", "receipts.auto-print", undefined, false, true)).toBe(false);
+  });
+
   it("reserves platform-only features for a superadmin", () => {
     expect(effectivePermission("USER", "tenant.backup", true, true, true)).toBe(false);
     expect(effectivePermission("ADMIN", "clients.view", true, true, true)).toBe(false);
