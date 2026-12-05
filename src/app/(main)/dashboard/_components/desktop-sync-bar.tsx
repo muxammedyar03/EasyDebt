@@ -203,7 +203,7 @@ export function DesktopSyncBar() {
         : "Onlayn, sinxron";
 
   return (
-    <div className="bg-card border-border flex items-center gap-1.5 rounded-lg border p-1">
+    <div className="bg-card border-border hidden items-center gap-1.5 rounded-lg border p-1 lg:flex">
       <div
         className="relative flex size-7 shrink-0 items-center justify-center rounded-lg"
         role="status"

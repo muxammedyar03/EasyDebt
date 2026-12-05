@@ -84,7 +84,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               <ClientSwitcher role={session.role} currentClient={currentClient} clients={clients} />
               <NotificationsDropdown notifications={notifications} unreadCount={unreadCount} />
-              <div className="shrink-0">{session?.userId && <HeaderLockButton />}</div>
+              <div className="hidden shrink-0 lg:block">{session?.userId && <HeaderLockButton />}</div>
               <LanguageSwitcher className="hidden h-10 lg:inline-flex" />
               <ThemeSwitcher />
               <AccountSwitcher activeUser={formattedActiveUser} debtLimit={debtLimit} overdueDays={overdueDays} />
