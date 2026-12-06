@@ -104,7 +104,7 @@ export function ChartAreaInteractive({ chartData }: ChartAreaInteractiveProps) {
             <SelectTrigger
               className="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
-              aria-label="Select a value"
+              aria-label={t("chartRange")}
             >
               <SelectValue placeholder={t("last3Months")} />
             </SelectTrigger>
@@ -121,30 +121,16 @@ export function ChartAreaInteractive({ chartData }: ChartAreaInteractiveProps) {
             </SelectContent>
           </Select>
         </CardAction>
-        <CardTitle>
-          <Button variant="outline" size="sm" onClick={() => router.push("/dashboard/reports")}>
-            {t("viewAll")} <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </CardTitle>
       </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+      <CardContent className="space-y-3 px-2 pt-4 sm:px-6 sm:pt-4">
+        <div className="flex justify-end">
+          <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/reports")}>
+            {t("viewAll")} <ArrowRight className="ml-2 size-4" />
+          </Button>
+        </div>
+        <ChartContainer config={chartConfig} className="aspect-auto h-[280px] w-full">
           <AreaChart data={filteredData}>
-            <defs>
-              <linearGradient id="fillCash" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-cash)" stopOpacity={1.0} />
-                <stop offset="95%" stopColor="var(--color-cash)" stopOpacity={0.1} />
-              </linearGradient>
-              <linearGradient id="fillCard" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-card)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-card)" stopOpacity={0.1} />
-              </linearGradient>
-              <linearGradient id="fillClick" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-click)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-click)" stopOpacity={0.1} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
             <XAxis
               dataKey="date"
               tickLine={false}
@@ -174,9 +160,30 @@ export function ChartAreaInteractive({ chartData }: ChartAreaInteractiveProps) {
                 />
               }
             />
-            <Area dataKey="cash" type="natural" fill="url(#fillCash)" stroke="var(--color-cash)" stackId="a" />
-            <Area dataKey="card" type="natural" fill="url(#fillCard)" stroke="var(--color-card)" stackId="a" />
-            <Area dataKey="click" type="natural" fill="url(#fillClick)" stroke="var(--color-click)" stackId="a" />
+            <Area
+              dataKey="cash"
+              type="natural"
+              fill="var(--color-cash)"
+              fillOpacity={0.12}
+              stroke="var(--color-cash)"
+              stackId="a"
+            />
+            <Area
+              dataKey="card"
+              type="natural"
+              fill="var(--color-card)"
+              fillOpacity={0.06}
+              stroke="var(--color-card)"
+              stackId="a"
+            />
+            <Area
+              dataKey="click"
+              type="natural"
+              fill="var(--color-click)"
+              fillOpacity={0.06}
+              stroke="var(--color-click)"
+              stackId="a"
+            />
           </AreaChart>
         </ChartContainer>
       </CardContent>

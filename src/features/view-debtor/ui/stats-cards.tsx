@@ -8,6 +8,7 @@ import type { ViewDebtorValue } from "../model";
 
 export interface ViewStatsCardsProps {
   value: ViewDebtorValue;
+  variant?: "dashboard" | "public";
 }
 
 const RATING_LABEL_KEYS = {
@@ -17,82 +18,97 @@ const RATING_LABEL_KEYS = {
   "A'lo": "excellent",
 } as const;
 
-export function ViewStatsCards({ value }: ViewStatsCardsProps) {
+export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProps) {
   const { debtor, stats, rating, firstDebtDate, daysSinceFirstDebt } = value;
   const t = useTranslations("stats");
   const tRating = useTranslations("rating");
   const tCommon = useTranslations("common");
   const ratingLabelKey = RATING_LABEL_KEYS[rating.label] ?? "good";
+  const dashboardStyle = variant === "dashboard";
+  const iconClass = dashboardStyle ? "size-4 text-muted-foreground" : "size-4 text-indigo-500";
+  const cardSurface = dashboardStyle ? "border-border bg-card shadow-none" : "";
+  const amountClass = dashboardStyle ? "text-2xl font-semibold tabular-nums text-foreground" : "text-2xl font-bold";
 
   return (
-    <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-4">
-      <Card className="col-span-full gap-1 py-4 xl:col-span-2">
+    <div className={`grid gap-3 md:grid-cols-3 xl:grid-cols-4 ${dashboardStyle ? "md:gap-4" : ""}`}>
+      <Card className={`col-span-full gap-1 py-4 xl:col-span-2 ${cardSurface}`}>
         <CardHeader className="flex items-center justify-between">
           <CardTitle>{t("info")}</CardTitle>
-          <FileText className="h-5 w-5 text-indigo-500" />
+          <FileText className={iconClass} />
         </CardHeader>
-        <CardContent className="space-y-1 pt-2">
-          <div className="flex justify-between">
+        <CardContent className="space-y-2 pt-2">
+          <div className="flex items-start justify-between gap-4">
             <span className="text-muted-foreground">{t("address")}</span>
-            <span>{debtor.address || "—"}</span>
+            <span className="text-right">{debtor.address || "—"}</span>
           </div>
-          <div className="flex justify-between">
+          <div className="flex items-start justify-between gap-4">
             <span className="text-muted-foreground">{t("debtorAddedAt")}</span>
-            <span>{formatDateUz(new Date(debtor.createdAt))}</span>
+            <span className="text-right tabular-nums">{formatDateUz(new Date(debtor.createdAt))}</span>
           </div>
         </CardContent>
       </Card>
-      <Card className="col-span-full gap-1 py-4 xl:col-span-2">
+
+      <Card className={`col-span-full gap-1 py-4 xl:col-span-2 ${cardSurface}`}>
         <CardHeader className="flex items-center justify-between">
           <CardTitle>{t("extra")}</CardTitle>
-          <Calendar1Icon className="h-5 w-5 text-indigo-500" />
+          <Calendar1Icon className={iconClass} />
         </CardHeader>
-        <CardContent className="flex items-center justify-between pt-2">
-          <div className="text-muted-foreground text-base">{t("firstDebt")}</div>
-          <div className="text-base font-semibold">{formatDateUz(firstDebtDate)}</div>
-        </CardContent>
-        <CardContent className="flex items-center justify-between">
-          <div className="text-muted-foreground text-base">{t("daysSinceFirstDebt")}</div>
-          <div className="text-base font-semibold">
-            {daysSinceFirstDebt} {tCommon("days")}
+        <CardContent className="space-y-2 pt-2">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-muted-foreground">{t("firstDebt")}</span>
+            <span className="font-medium tabular-nums">{formatDateUz(firstDebtDate)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-muted-foreground">{t("daysSinceFirstDebt")}</span>
+            <span className="font-medium tabular-nums">
+              {daysSinceFirstDebt} {tCommon("days")}
+            </span>
           </div>
         </CardContent>
       </Card>
-      <Card className="gap-1 py-4 xl:gap-2">
+
+      <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
         <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
           <CardTitle className="text-sm font-medium">{t("totalDebt")}</CardTitle>
-          <BadgeDollarSign className="h-5 w-5 text-indigo-500" />
+          <BadgeDollarSign className={iconClass} />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrencyUzs(stats.totalDebtAdded || 0)}</div>
+          <div className={`${amountClass} break-words`}>{formatCurrencyUzs(stats.totalDebtAdded || 0)}</div>
         </CardContent>
       </Card>
-      <Card className="gap-1 py-4 xl:gap-2">
+
+      <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
         <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
           <CardTitle className="text-sm font-medium">{t("totalPaid")}</CardTitle>
-          <HandCoinsIcon className="h-5 w-5 text-indigo-500" />
+          <HandCoinsIcon className={iconClass} />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-green-600">{formatCurrencyUzs(stats.totalPaid)}</div>
+          <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-green-600"}`}>
+            {formatCurrencyUzs(stats.totalPaid)}
+          </div>
         </CardContent>
       </Card>
-      <Card className="gap-1 py-4 xl:gap-2">
+
+      <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
         <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
           <CardTitle className="text-sm font-medium">{t("remaining")}</CardTitle>
-          <Banknote className="h-6 w-6 text-indigo-500" />
+          <Banknote className={iconClass} />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-red-600">{formatCurrencyUzs(stats.remaining)}</div>
+          <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-red-600"}`}>
+            {formatCurrencyUzs(stats.remaining)}
+          </div>
         </CardContent>
       </Card>
-      <Card className="col-span-full gap-1 py-4 xl:col-span-1">
+
+      <Card className={`col-span-full gap-1 py-4 xl:col-span-1 ${cardSurface}`}>
         <CardHeader className="flex items-center justify-between">
           <CardTitle>{t("rating")}</CardTitle>
-          <ChartNoAxesCombined className="h-5 w-5 text-indigo-500" />
+          <ChartNoAxesCombined className={iconClass} />
         </CardHeader>
         <CardContent className="space-y-1 pt-2">
           <div className={`text-xl font-semibold ${rating.color}`}>{tRating(ratingLabelKey)}</div>
-          <div className="text-muted-foreground text-xs">{t("avgDays", { score: rating.score })}</div>
+          <div className="text-muted-foreground text-xs tabular-nums">{t("avgDays", { score: rating.score })}</div>
         </CardContent>
       </Card>
     </div>

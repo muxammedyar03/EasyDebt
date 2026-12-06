@@ -20,6 +20,7 @@
     "soon": "Скоро",
     "openMenu": "Открыть меню",
     "actions": "Действия",
+    "view": "Просмотреть",
     "date": "Дата",
     "amount": "Сумма",
     "note": "Комментарий",
@@ -211,6 +212,8 @@
     "timelineEmpty": "Пока нет истории",
     "debtAdded": "Добавлен долг: +{amount} сум",
     "paymentMade": "Платёж: -{amount} сум",
+    "debtAddedLabel": "Долг добавлен",
+    "paymentMadeLabel": "Платёж принят",
     "notFound": "Должник не найден",
     "noPhone": "Номер телефона отсутствует",
     "shareProfile": "Поделиться профилем",
@@ -288,7 +291,12 @@
     "last30Days": "Последние 30 дней",
     "last7Days": "Последние 7 дней",
     "viewAll": "Смотреть все",
-    "searchPlaceholder": "Имя, телефон или адрес..."
+    "searchPlaceholder": "Имя, телефон или адрес...",
+    "title": "Должники",
+    "description": "Учёт долгов и платежей в одном месте",
+    "mobileSearchHint": "Введите имя, телефон или адрес, чтобы найти должника",
+    "searchNoResults": "Подходящих должников не найдено",
+    "chartRange": "Период"
   },
   "myDebts": {
     "title": "Мои долги",

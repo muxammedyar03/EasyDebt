@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { DataTable as DataTableNew } from "../../../../../components/data-table/data-table";
@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { DebtorCard } from "@/components/mobile/debtor-card";
 import { QuickAddDebt } from "@/features/create-debt/ui";
 import { QuickAddPayment } from "@/features/make-payment/ui";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useDashboardDebtorsTable } from "./use-dashboard-debtors-table";
 import { DebtorView } from "@/types/view";
 import type { DebtorEntryMode } from "@/lib/debtor-entry-mode";
@@ -45,7 +44,7 @@ function SearchInput({
     <div className="relative w-full xl:w-1/2">
       <Input
         type="text"
-        className="border-border h-9 w-full bg-white pr-10 text-sm"
+        className="border-border bg-background h-9 w-full pr-10 text-sm"
         placeholder={translate("searchPlaceholder")}
         value={local}
         onChange={(e) => setLocal(e.target.value)}
@@ -94,7 +93,9 @@ export function DataTableView({
   debtorEntryMode = "standard",
   clientId,
 }: DataTableViewProps) {
-  const isMobile = useIsMobile();
+  const tHome = useTranslations("home");
+  const tCommon = useTranslations("common");
+  const tDebtor = useTranslations("debtor");
   const { table, state, handlers, filteredData } = useDashboardDebtorsTable({
     data,
     columns,
@@ -117,34 +118,39 @@ export function DataTableView({
   const { handleAddDebt, handleAddPayment, handleDelete } = handlers;
 
   return (
-    <div
-      className={`bg-card flex flex-col gap-y-4 rounded-xl p-4 shadow-sm ${isMobile ? "bg-card dark:bg-card rounded-xl border px-2 pb-4" : ""}`}
-    >
-      <div className="mt-6 mb-3 flex items-center gap-2 md:m-0">
+    <div className="bg-card flex flex-col gap-4 rounded-xl border p-4 sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {onSearchChange ? (
           <SearchInput value={controlledSearch ?? ""} onChange={onSearchChange} loading={searchLoading} />
         ) : (
           <div className="relative w-full xl:w-1/2">
             <Input
               type="text"
-              className="border-border h-9 w-full bg-white pr-10 text-sm"
-              placeholder="Ism, telefon va manzil bo'yicha qidirish..."
+              className="border-border bg-background h-9 w-full pr-10 text-sm"
+              placeholder={tHome("searchPlaceholder")}
               disabled
             />
           </div>
         )}
         <DataTableViewOptions table={table} />
-        <Button variant="outline" size="sm" className="h-9 w-9 lg:w-auto" onClick={() => setIsDialogOpen(true)}>
-          <Plus />
-          <span className="hidden lg:inline">Qarzdor qo&apos;shish</span>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 w-9 shrink-0 sm:w-auto"
+          onClick={() => setIsDialogOpen(true)}
+          aria-label={tDebtor("addTitle")}
+        >
+          <Plus className="size-4" />
+          <span className="hidden sm:inline">{tDebtor("addTitle")}</span>
         </Button>
       </div>
 
-      {/* Mobile Card View: faqat qidiruv bo'lganda ro'yxat ko'rsatilsin */}
       <div className="grid gap-4 md:hidden">
         {(controlledSearch ?? "").trim() ? (
           filteredData.length === 0 ? (
-            <div className="text-muted-foreground py-8 text-center">Ma&apos;lumot topilmadi</div>
+            <div className="text-muted-foreground rounded-lg border border-dashed py-8 text-center text-sm">
+              {tHome("searchNoResults")}
+            </div>
           ) : (
             filteredData.map((debtor) => (
               <DebtorCard
@@ -158,7 +164,10 @@ export function DataTableView({
             ))
           )
         ) : (
-          <div className="text-muted-foreground py-5 text-center" />
+          <div className="bg-muted/20 flex min-h-28 flex-col items-center justify-center rounded-lg border border-dashed px-4 text-center">
+            <Search aria-hidden="true" className="text-muted-foreground size-4" />
+            <p className="text-muted-foreground mt-2 max-w-sm text-sm">{tHome("mobileSearchHint")}</p>
+          </div>
         )}
       </div>
 
@@ -168,6 +177,7 @@ export function DataTableView({
           dndEnabled={false}
           table={table}
           columns={columns}
+          emptyMessage={tCommon("noData")}
           onReorder={(rows) => {
             onReorder(rows);
           }}

@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Plus, DollarSign, MoreVertical } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,34 +28,36 @@ interface DebtorCardProps {
 
 export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelete }: DebtorCardProps) {
   const router = useRouter();
+  const tDashboard = useTranslations("dashboard");
+  const tCommon = useTranslations("common");
 
   const getDebtorStatus = (totalDebt: number, isOverdue: boolean) => {
     if (totalDebt <= 0) {
       return {
-        label: "To'langan",
+        label: tDashboard("statusPaid"),
         variant: "default" as const,
-        color: "text-green-600",
+        color: "text-foreground",
         className: "bg-green-600/20 text-green-700 dark:text-green-500 p-1 px-2",
       };
     } else if (isOverdue) {
       return {
-        label: "Muddati o'tgan",
+        label: tDashboard("statusExpired"),
         variant: "default" as const,
-        color: "text-red-600",
+        color: "text-foreground",
         className: "bg-red-600/15 text-red-700 dark:text-red-500 p-1 px-2",
       };
     } else if (totalDebt > debtLimit) {
       return {
-        label: "Limitdan oshgan",
+        label: tDashboard("statusOverLimit"),
         variant: "default" as const,
-        color: "text-red-600",
+        color: "text-foreground",
         className: "bg-red-600/15 text-red-700 dark:text-red-500 p-1 px-2",
       };
     } else {
       return {
-        label: "Qarzdor",
+        label: tDashboard("statusDebtor"),
         variant: "secondary" as const,
-        color: "text-yellow-600",
+        color: "text-foreground",
         className: "bg-yellow-600/20 text-yellow-700 dark:text-yellow-500 p-1 px-2",
       };
     }
@@ -67,11 +71,13 @@ export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelet
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-start gap-2">
-              <h3
-                className="cursor-pointer text-base font-semibold hover:underline"
-                onClick={() => router.push(`/dashboard/default/debitor/${debtor.externalId}`)}
-              >
-                {debtor.firstName} {debtor.lastName}
+              <h3 className="text-base font-medium">
+                <Link
+                  className="focus-visible:ring-ring rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                  href={`/dashboard/default/debitor/${debtor.externalId}`}
+                >
+                  {debtor.firstName} {debtor.lastName}
+                </Link>
               </h3>
               <Badge variant={status.variant} className={`mr-2 text-xs ${status.className}`}>
                 {status.label}
@@ -95,7 +101,9 @@ export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelet
               )}
             </div> */}
 
-            <div className={`mt-3 text-xl font-bold ${status.color}`}>{formatCurrencyUzs(debtor.totalDebt)}</div>
+            <div className={`mt-3 text-xl font-semibold tabular-nums ${status.color}`}>
+              {formatCurrencyUzs(debtor.totalDebt)}
+            </div>
           </div>
 
           <DropdownMenu>
@@ -106,10 +114,10 @@ export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelet
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => router.push(`/dashboard/default/debitor/${debtor.externalId}`)}>
-                Ko&apos;rish
+                {tCommon("view")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onDelete(debtor.id)} className="text-red-600">
-                O&apos;chirish
+                {tCommon("delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -118,11 +126,11 @@ export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelet
         <div className="mt-4 flex gap-2">
           <Button size="sm" variant="outline" className="h-10 flex-1 gap-1.5" onClick={() => onAddDebt(debtor.id)}>
             <Plus className="h-4 w-4" />
-            Qarz
+            {tDashboard("debt")}
           </Button>
           <Button size="sm" className="h-10 flex-1 gap-1.5" onClick={() => onAddPayment(debtor.id)}>
             <DollarSign className="h-4 w-4" />
-            To&apos;lov
+            {tDashboard("payment")}
           </Button>
         </div>
       </CardContent>
