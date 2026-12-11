@@ -91,7 +91,7 @@ export function CompanyReceiptsClient() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight uppercase sm:text-2xl">{t("receiptsTitle")}</h1>
+          <h1 className="text-xl font-medium tracking-tight sm:text-2xl">{t("receiptsTitle")}</h1>
           <p className="text-muted-foreground mt-1 text-sm">{t("receiptsSubtitle")}</p>
         </div>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
@@ -116,7 +116,9 @@ export function CompanyReceiptsClient() {
             {t("loading")}
           </div>
         ) : error ? (
-          <div className="text-destructive flex h-64 items-center justify-center text-sm">{error.message}</div>
+          <div role="alert" className="text-destructive flex h-64 items-center justify-center text-sm">
+            {error.message}
+          </div>
         ) : rows.length === 0 ? (
           <div className="text-muted-foreground flex h-64 items-center justify-center text-sm">{t("noReceipts")}</div>
         ) : (
@@ -159,12 +161,18 @@ export function CompanyReceiptsClient() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => setPreviewKey(`${row.kind}-${row.id}`)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t("previewReceipt")}
+                          onClick={() => setPreviewKey(`${row.kind}-${row.id}`)}
+                        >
                           <Eye className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={t("deleteReceipt")}
                           className="text-destructive"
                           disabled={deletingKey === `${row.kind}-${row.id}`}
                           onClick={() => void handleDelete(row)}

@@ -137,8 +137,8 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="text-primary h-8 w-8 animate-spin" />
+      <div role="status" className="flex min-h-[50vh] items-center justify-center" aria-label={tCommon("loading")}>
+        <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" aria-hidden="true" />
       </div>
     );
   }

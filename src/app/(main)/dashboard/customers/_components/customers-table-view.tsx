@@ -136,8 +136,15 @@ export function CustomersTableDumb({
           customers.map((customer) => (
             <Card
               key={customer.debtorId}
-              className="cursor-pointer transition-all hover:shadow-md"
+              className="hover:bg-muted/40 focus-visible:ring-ring cursor-pointer transition-colors focus-visible:ring-2 focus-visible:outline-none"
               onClick={() => router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`)}
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`);
+                }
+              }}
             >
               <CardContent className="p-4">
                 <div className="space-y-2">
@@ -150,14 +157,18 @@ export function CustomersTableDumb({
                   {customer.debtor.phoneNumber && (
                     <p className="text-muted-foreground text-sm">{customer.debtor.phoneNumber}</p>
                   )}
-                  <div className="flex items-center justify-between pt-2">
-                    <div>
+                  <div className="flex items-center justify-between gap-4 border-t pt-3">
+                    <div className="min-w-0">
                       <p className="text-muted-foreground text-xs">{t("avgDays")}</p>
-                      <p className="text-lg font-bold">{t("daysValue", { count: customer.rating.score })}</p>
+                      <p className="text-lg font-medium tabular-nums">
+                        {t("daysValue", { count: customer.rating.score })}
+                      </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-muted-foreground text-xs">{t("payments")}</p>
-                      <p className="text-lg font-bold">{customer.payments.length}</p>
+                      <p className="text-muted-foreground text-xs">{t("debt")}</p>
+                      <p className="text-base font-medium tabular-nums">
+                        {formatCurrencyUzs(customer.debtor.totalDebt)}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -191,8 +202,15 @@ export function CustomersTableDumb({
               customers.map((customer) => (
                 <TableRow
                   key={customer.debtorId}
-                  className="cursor-pointer"
+                  className="focus-visible:ring-ring cursor-pointer focus-visible:ring-2 focus-visible:outline-none"
                   onClick={() => router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`)}
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`);
+                    }
+                  }}
                 >
                   <TableCell className="font-medium">
                     {customer.debtor.firstName} {customer.debtor.lastName}
