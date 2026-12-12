@@ -55,10 +55,10 @@ export default async function Page() {
 
   return (
     <div className={canViewAudit ? "grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]" : "flex flex-col gap-6"}>
-      <header className={canViewAudit ? "2xl:col-span-full" : undefined}>
+      {/* <header className={canViewAudit ? "2xl:col-span-full" : undefined}>
         <h1 className="text-2xl font-semibold tracking-tight">{tHome("title")}</h1>
         <p className="text-muted-foreground mt-1 text-sm">{tHome("description")}</p>
-      </header>
+      </header> */}
       <div className="@container/main flex min-w-0 flex-col gap-4 md:gap-6">
         <DataTable
           data={debtorViews}

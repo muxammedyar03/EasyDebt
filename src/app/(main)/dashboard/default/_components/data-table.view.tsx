@@ -44,7 +44,7 @@ function SearchInput({
     <div className="relative w-full xl:w-1/2">
       <Input
         type="text"
-        className="border-border bg-background h-9 w-full pr-10 text-sm"
+        className="border-border bg-background h-10 w-full pr-10 text-sm"
         placeholder={translate("searchPlaceholder")}
         value={local}
         onChange={(e) => setLocal(e.target.value)}
@@ -126,7 +126,7 @@ export function DataTableView({
           <div className="relative w-full xl:w-1/2">
             <Input
               type="text"
-              className="border-border bg-background h-9 w-full pr-10 text-sm"
+              className="border-border bg-background h-10 w-full pr-10 text-sm"
               placeholder={tHome("searchPlaceholder")}
               disabled
             />
@@ -136,7 +136,7 @@ export function DataTableView({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 w-9 shrink-0 sm:w-auto"
+          className="h-10 w-10 shrink-0 sm:w-auto"
           onClick={() => setIsDialogOpen(true)}
           aria-label={tDebtor("addTitle")}
         >
