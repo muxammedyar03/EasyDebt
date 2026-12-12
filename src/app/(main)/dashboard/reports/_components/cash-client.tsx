@@ -19,6 +19,7 @@ import type { CashReport, CashReportRow } from "@/lib/services/reports.service";
 import { REPORT_PAGE_SIZE, reportPeriod, type ReportRange } from "@/lib/report-query";
 import { companyDay, COMPANY_TIME_ZONE } from "@/lib/company-report-date";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { formatCurrencyUzs } from "@/lib/format";
 import { getPaymentTypeClass } from "@/lib/utils";
@@ -125,31 +126,34 @@ export default function CashClient({ report, debtLimit }: Props) {
       {pending && (
         <div
           role="status"
-          className="fixed top-0 right-0 bottom-0 left-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/50 dark:bg-black/50"
+          aria-live="polite"
+          className="text-muted-foreground bg-muted/30 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
         >
-          <Loader2 className="size-10 animate-spin" />
+          <Loader2 aria-hidden="true" className="size-4 animate-spin" />
           {common("loading")}
         </div>
       )}
-      <fieldset disabled={pending} className="min-w-0 space-y-6">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          <div className="rounded-xl border p-4 shadow-sm">
+      <fieldset disabled={pending} inert={pending} className="min-w-0 space-y-6">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="bg-card rounded-xl border p-4 shadow-none">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="text-sm font-medium">{t("cashTotalDebt")}</h3>
-              <HandCoinsIcon className="h-5 w-5 text-red-500" />
+              <h3 className="text-muted-foreground text-sm font-medium">{t("cashTotalDebt")}</h3>
+              <HandCoinsIcon className="text-muted-foreground size-4" />
             </div>
             <div>
-              <div className="text-lg font-bold text-red-600 md:text-2xl">{formatCurrencyUzs(totals.totalDebts)}</div>
+              <div className="text-foreground text-xl font-semibold tabular-nums">
+                {formatCurrencyUzs(totals.totalDebts)}
+              </div>
             </div>
           </div>
 
-          <div className="rounded-xl border p-4 shadow-sm">
+          <div className="bg-card rounded-xl border p-4 shadow-none">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="text-sm font-medium">{t("cashTotalPayment")}</h3>
-              <Banknote className="h-5 w-5 text-green-500" />
+              <h3 className="text-muted-foreground text-sm font-medium">{t("cashTotalPayment")}</h3>
+              <Banknote className="text-muted-foreground size-4" />
             </div>
             <div>
-              <div className="text-lg font-bold text-green-600 md:text-2xl">
+              <div className="text-foreground text-xl font-semibold tabular-nums">
                 {formatCurrencyUzs(totals.totalPayments)}
               </div>
             </div>
@@ -221,32 +225,32 @@ export default function CashClient({ report, debtLimit }: Props) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="bg-card rounded-lg border p-4">
+          <div className="bg-card rounded-xl border p-4">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
               <h3 className="text-sm font-medium">{tPayment("cash")}</h3>
               <Wallet className="text-muted-foreground h-4 w-4" />
             </div>
             <div>
-              <div className="text-lg font-bold md:text-2xl">{formatCurrencyUzs(totals.cash)}</div>
+              <div className="text-xl font-semibold tabular-nums">{formatCurrencyUzs(totals.cash)}</div>
             </div>
           </div>
-          <div className="bg-card rounded-lg border p-4">
+          <div className="bg-card rounded-xl border p-4">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
               <h3 className="text-sm font-medium">{tPayment("card")}</h3>
               <CreditCard className="text-muted-foreground h-4 w-4" />
             </div>
             <div>
-              <div className="text-lg font-bold md:text-2xl">{formatCurrencyUzs(totals.card)}</div>
+              <div className="text-xl font-semibold tabular-nums">{formatCurrencyUzs(totals.card)}</div>
             </div>
           </div>
 
-          <div className="bg-card rounded-lg border p-4">
+          <div className="bg-card rounded-xl border p-4">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
               <h3 className="text-sm font-medium">{tPayment("click")}</h3>
               <Smartphone className="text-muted-foreground h-4 w-4" />
             </div>
             <div>
-              <div className="text-lg font-bold md:text-2xl">{formatCurrencyUzs(totals.click)}</div>
+              <div className="text-xl font-semibold tabular-nums">{formatCurrencyUzs(totals.click)}</div>
             </div>
           </div>
         </div>
@@ -259,20 +263,20 @@ export default function CashClient({ report, debtLimit }: Props) {
 
           <TabsContent value="payments" className="space-y-4">
             <div>
-              <h1 className="text-2xl font-bold">{t("paymentsList")}</h1>
+              <h2 className="text-lg font-semibold">{t("paymentsList")}</h2>
               <p className="text-muted-foreground pb-4 text-base">
                 {t("totalAmount", { amount: formatCurrencyUzs(totals.totalPayments) })}
               </p>
               <div>
-                <div className="space-y-1">
+                <div className="space-y-3">
                   {filteredPayments.length === 0 ? (
                     <p className="text-muted-foreground py-8 text-center">{t("noPayments")}</p>
                   ) : (
                     filteredPayments.map((payment) => (
-                      <div
+                      <Link
                         key={payment.id}
-                        onClick={() => router.push(`/dashboard/default/debitor/${payment.debtor_external_id}`)}
-                        className="hover:bg-accent flex flex-col justify-between gap-y-4 rounded-lg border p-4 transition-colors lg:grid lg:grid-cols-4 lg:items-center lg:gap-y-0"
+                        href={`/dashboard/default/debitor/${payment.debtor_external_id}`}
+                        className="bg-card hover:bg-muted/40 focus-visible:ring-ring flex flex-col justify-between gap-y-4 rounded-xl border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none lg:grid lg:grid-cols-4 lg:items-center lg:gap-y-0"
                       >
                         <div className="space-y-1">
                           <p className="font-medium">{payment.debtor_name}</p>
@@ -280,14 +284,14 @@ export default function CashClient({ report, debtLimit }: Props) {
                             {new Date(payment.created_at).toLocaleString(dateLocale, { timeZone: COMPANY_TIME_ZONE })}
                           </p>
                           {payment.note && (
-                            <p className="text-muted-foreground text-sm italic">
-                              {t("notePrefix", { note: payment.note })}
-                            </p>
+                            <p className="text-muted-foreground text-sm">{t("notePrefix", { note: payment.note })}</p>
                           )}
                         </div>
                         <div className="space-y-2">
                           <p className="text-muted-foreground text-sm">{t("totalDebtLabel")}</p>
-                          <p className="text-red-600">{formatCurrencyUzs(Number(payment.debitor_total_debt))}</p>
+                          <p className="text-foreground font-medium tabular-nums">
+                            {formatCurrencyUzs(Number(payment.debitor_total_debt))}
+                          </p>
                         </div>
                         <Badge
                           variant="default"
@@ -308,11 +312,11 @@ export default function CashClient({ report, debtLimit }: Props) {
                           >
                             {paymentTypeLabel(payment.payment_type)}
                           </Badge>
-                          <span className="w-full text-end font-bold text-green-600 lg:w-36">
+                          <span className="text-foreground w-full text-end font-semibold tabular-nums lg:w-36">
                             {formatCurrencyUzs(Number(payment.amount))}
                           </span>
                         </div>
-                      </div>
+                      </Link>
                     ))
                   )}
                 </div>
@@ -323,7 +327,7 @@ export default function CashClient({ report, debtLimit }: Props) {
 
           <TabsContent value="debts" className="space-y-4">
             <div>
-              <h1 className="text-2xl font-bold">{t("debtsList")}</h1>
+              <h2 className="text-lg font-semibold">{t("debtsList")}</h2>
               <p className="text-muted-foreground pb-4 text-base">
                 {t("totalAmount", { amount: formatCurrencyUzs(totals.totalDebts) })}
               </p>
@@ -334,10 +338,10 @@ export default function CashClient({ report, debtLimit }: Props) {
                   ) : (
                     filteredDebts.map((debt) => {
                       return (
-                        <div
+                        <Link
                           key={debt.id}
-                          onClick={() => router.push(`/dashboard/default/debitor/${debt.debtor_external_id}`)}
-                          className="hover:bg-accent flex flex-col justify-between gap-y-4 rounded-lg border p-4 transition-colors lg:grid lg:grid-cols-5 lg:items-center lg:gap-y-0"
+                          href={`/dashboard/default/debitor/${debt.debtor_external_id}`}
+                          className="bg-card hover:bg-muted/40 focus-visible:ring-ring flex flex-col justify-between gap-y-4 rounded-xl border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none lg:grid lg:grid-cols-5 lg:items-center lg:gap-y-0"
                         >
                           <div className="col-span-2 flex justify-between space-y-1">
                             <div className="space-y-1">
@@ -345,7 +349,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                               <p className="text-muted-foreground text-sm">
                                 {new Date(debt.created_at).toLocaleString(dateLocale, { timeZone: COMPANY_TIME_ZONE })}
                               </p>
-                              {debt.note && <p className="text-muted-foreground text-sm italic">{debt.note}</p>}
+                              {debt.note && <p className="text-muted-foreground text-sm">{debt.note}</p>}
                             </div>
                             <Badge
                               variant="default"
@@ -357,9 +361,11 @@ export default function CashClient({ report, debtLimit }: Props) {
                           <div className="flex items-center justify-between space-y-2">
                             <div>
                               <p className="text-muted-foreground text-sm">{t("totalDebtLabel")}</p>
-                              <p className="text-red-600">{formatCurrencyUzs(Number(debt.debitor_total_debt))}</p>
+                              <p className="text-foreground font-medium tabular-nums">
+                                {formatCurrencyUzs(Number(debt.debitor_total_debt))}
+                              </p>
                             </div>
-                            <span className="flex font-bold text-red-600 lg:hidden lg:justify-end lg:text-end">
+                            <span className="text-foreground flex font-semibold tabular-nums lg:hidden lg:justify-end lg:text-end">
                               {formatCurrencyUzs(Number(debt.amount))}
                             </span>
                           </div>
@@ -369,10 +375,10 @@ export default function CashClient({ report, debtLimit }: Props) {
                           >
                             {debtLimitStatus(debt).label}
                           </Badge>
-                          <span className="hidden font-bold text-red-600 lg:flex lg:justify-end lg:text-end">
+                          <span className="text-foreground hidden font-semibold tabular-nums lg:flex lg:justify-end lg:text-end">
                             {formatCurrencyUzs(Number(debt.amount))}
                           </span>
-                        </div>
+                        </Link>
                       );
                     })
                   )}

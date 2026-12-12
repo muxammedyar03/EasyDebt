@@ -9,6 +9,7 @@ import type { TimelineEvent } from "../model";
 
 export interface ViewDebtorTimelineProps {
   timeline: TimelineEvent[];
+  variant?: "dashboard" | "public";
 }
 
 function paymentTypeLabel(type: string | null | undefined, cash: string, click: string, card: string) {
@@ -18,10 +19,11 @@ function paymentTypeLabel(type: string | null | undefined, cash: string, click: 
   return type ?? "";
 }
 
-export function ViewDebtorTimeline({ timeline }: ViewDebtorTimelineProps) {
+export function ViewDebtorTimeline({ timeline, variant = "public" }: ViewDebtorTimelineProps) {
   const t = useTranslations("debtor");
   const tCommon = useTranslations("common");
   const tPayment = useTranslations("payment");
+  const dashboardStyle = variant === "dashboard";
 
   if (timeline.length === 0) {
     return (
@@ -39,14 +41,49 @@ export function ViewDebtorTimeline({ timeline }: ViewDebtorTimelineProps) {
         <CardTitle className="p-0">{t("timeline")}</CardTitle>
       </CardHeader>
       <CardContent className="px-2 md:px-3 lg:px-4">
-        <ol className="relative ml-4 border-l pl-2 md:pl-4 lg:pl-6">
+        <ol className={`relative ml-4 border-l ${dashboardStyle ? "pl-4" : "pl-2 md:pl-4 lg:pl-6"}`}>
           {timeline.map((e) => {
             const amount = e.amount.toLocaleString();
-            const title = e.type === "DEBT" ? t("debtAdded", { amount }) : t("paymentMade", { amount });
             const paymentLabel =
               e.type === "PAYMENT"
                 ? paymentTypeLabel(e.subtitle, tPayment("cash"), tPayment("click"), tPayment("card"))
                 : null;
+
+            if (dashboardStyle) {
+              const title = e.type === "DEBT" ? t("debtAddedLabel") : t("paymentMadeLabel");
+              const sign = e.type === "DEBT" ? "+" : "−";
+
+              return (
+                <li key={e.id} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="bg-background border-muted-foreground/50 absolute -left-[22px] mt-7 size-3 rounded-full border"
+                  />
+                  <div className="flex min-h-[72px] items-center justify-between gap-4 border-b px-2 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{title}</p>
+                      <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-sm">
+                        <span className="tabular-nums">{formatDateUz(e.createdAt, true)}</span>
+                        {paymentLabel && (
+                          <Badge
+                            variant="outline"
+                            className={`h-6 px-2 text-xs ${getPaymentTypeClass(e.subtitle as "CASH" | "CLICK" | "CARD")}`}
+                          >
+                            {paymentLabel}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-foreground shrink-0 text-right text-sm font-semibold tabular-nums sm:text-base">
+                      {sign}
+                      {amount} {tCommon("som")}
+                    </p>
+                  </div>
+                </li>
+              );
+            }
+
+            const title = e.type === "DEBT" ? t("debtAdded", { amount }) : t("paymentMade", { amount });
 
             return (
               <li key={e.id} className="">

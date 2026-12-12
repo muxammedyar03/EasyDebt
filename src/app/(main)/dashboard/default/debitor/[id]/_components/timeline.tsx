@@ -8,5 +8,5 @@ interface DebtorTimelineProps {
 }
 
 export function DebtorTimeline({ timeline }: DebtorTimelineProps) {
-  return <ViewDebtorTimeline timeline={timeline} />;
+  return <ViewDebtorTimeline timeline={timeline} variant="dashboard" />;
 }

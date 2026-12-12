@@ -24,6 +24,21 @@ const PRESET_ACCENT: Record<ThemePreset, { light: string; dark: string }> = {
   tangerine: { light: "#e85d2a", dark: "#e85d2a" },
   twitter: { light: "#1d9bf0", dark: "#1d9bf0" },
 };
+const PRESET_LABEL_KEYS: Record<ThemePreset, "presetDefault" | "presetWarm" | "presetAccent" | "presetBlue"> = {
+  default: "presetDefault",
+  caffeine: "presetWarm",
+  tangerine: "presetAccent",
+  twitter: "presetBlue",
+};
+const PRESET_DESCRIPTION_KEYS: Record<
+  ThemePreset,
+  "presetDescriptionDefault" | "presetDescriptionWarm" | "presetDescriptionAccent" | "presetDescriptionBlue"
+> = {
+  default: "presetDescriptionDefault",
+  caffeine: "presetDescriptionWarm",
+  tangerine: "presetDescriptionAccent",
+  twitter: "presetDescriptionBlue",
+};
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -53,7 +68,7 @@ function SegmentGroup<T extends string>({
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              "min-w-0 flex-1 rounded-xl border-[1.5px] px-2.5 py-2.5 text-center text-[13px] font-medium transition-all",
+              "min-w-0 flex-1 rounded-lg border px-3 py-2.5 text-center text-sm font-medium transition-colors",
               active
                 ? "border-primary bg-primary text-background font-semibold"
                 : "border-border bg-background text-foreground hover:border-muted-foreground/40 hover:bg-muted/40",
@@ -77,6 +92,7 @@ export function LayoutSettingsClient({
   const [isPending, startTransition] = useTransition();
   const locale = useLocale() as AppLocale;
   const tCommon = useTranslations("common");
+  const t = useTranslations("layoutSettings");
 
   const themeMode = usePreferencesStore((s) => s.themeMode);
   const setThemeMode = usePreferencesStore((s) => s.setThemeMode);
@@ -91,9 +107,9 @@ export function LayoutSettingsClient({
   const accentColor = PRESET_ACCENT[themePreset]?.[themeMode] ?? PRESET_ACCENT.default[themeMode];
 
   const caption = [
-    THEME_PRESET_OPTIONS.find((p) => p.value === themePreset)?.label ?? themePreset,
-    themeMode === "dark" ? "Тёмный" : "Светлый",
-    variant === "inset" ? "Встроенная" : variant === "floating" ? "Плавающая" : "Боковая",
+    t(PRESET_LABEL_KEYS[themePreset]),
+    themeMode === "dark" ? t("dark") : t("light"),
+    variant === "inset" ? t("sidebarInset") : variant === "floating" ? t("sidebarFloating") : t("sidebarDefault"),
   ].join(" · ");
 
   const persist = async (key: string, value: string) => {
@@ -152,10 +168,8 @@ export function LayoutSettingsClient({
           <HomeIcon />
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Настройки макета</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Измените внешний вид панели — справа сразу видно результат.
-          </p>
+          <h1 className="text-2xl font-medium tracking-tight">{t("title")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">{t("description")}</p>
         </div>
       </div>
 
@@ -167,7 +181,7 @@ export function LayoutSettingsClient({
           )}
         >
           <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Шаблон</h2>
+            <h2 className="text-sm font-medium">{t("preset")}</h2>
             <div className="grid grid-cols-2 gap-2">
               {THEME_PRESET_OPTIONS.map((preset) => {
                 const active = themePreset === preset.value;
@@ -190,15 +204,11 @@ export function LayoutSettingsClient({
                       style={{ backgroundColor: swatch }}
                     />
                     <span>
-                      <span className="block text-[12.5px] leading-tight font-semibold">{preset.label}</span>
+                      <span className="block text-sm leading-tight font-medium">
+                        {t(PRESET_LABEL_KEYS[preset.value])}
+                      </span>
                       <span className={cn("mt-0.5 block text-[11px]", active ? "opacity-70" : "text-muted-foreground")}>
-                        {preset.value === "default"
-                          ? "Основной"
-                          : preset.value === "caffeine"
-                            ? "Тёплый"
-                            : preset.value === "tangerine"
-                              ? "Акцент"
-                              : "Синий"}
+                        {t(PRESET_DESCRIPTION_KEYS[preset.value])}
                       </span>
                     </span>
                   </button>
@@ -208,13 +218,13 @@ export function LayoutSettingsClient({
           </section>
 
           <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Режим</h2>
+            <h2 className="text-sm font-medium">{t("mode")}</h2>
             <SegmentGroup
               value={themeMode}
               onChange={handleThemeMode}
               options={[
-                { value: "light", label: "Светлый" },
-                { value: "dark", label: "Тёмный" },
+                { value: "light", label: t("light") },
+                { value: "dark", label: t("dark") },
               ]}
             />
           </section>
@@ -232,50 +242,50 @@ export function LayoutSettingsClient({
           </section>
 
           <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Боковая панель</h2>
+            <h2 className="text-sm font-medium">{t("sidebar")}</h2>
             <SegmentGroup
               value={variant}
               onChange={handleVariant}
               options={[
-                { value: "inset", label: "Встроенная" },
-                { value: "sidebar", label: "Боковая" },
-                { value: "floating", label: "Плавающая" },
+                { value: "inset", label: t("sidebarInset") },
+                { value: "sidebar", label: t("sidebarDefault") },
+                { value: "floating", label: t("sidebarFloating") },
               ]}
             />
           </section>
 
           <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Навигация</h2>
+            <h2 className="text-sm font-medium">{t("navigation")}</h2>
             <SegmentGroup
               value={navbarStyle}
               onChange={handleNavbar}
               options={[
-                { value: "sticky", label: "Статичная" },
-                { value: "scroll", label: "Динамичная" },
+                { value: "sticky", label: t("navigationSticky") },
+                { value: "scroll", label: t("navigationScroll") },
               ]}
             />
           </section>
 
           <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Сворачивание</h2>
+            <h2 className="text-sm font-medium">{t("collapse")}</h2>
             <SegmentGroup
               value={collapsible}
               onChange={handleCollapsible}
               options={[
-                { value: "icon", label: "Иконка" },
-                { value: "offcanvas", label: "Скрытая" },
+                { value: "icon", label: t("collapseIcon") },
+                { value: "offcanvas", label: t("collapseOffcanvas") },
               ]}
             />
           </section>
 
           <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Контент</h2>
+            <h2 className="text-sm font-medium">{t("content")}</h2>
             <SegmentGroup
               value={contentLayout}
               onChange={handleContent}
               options={[
-                { value: "centered", label: "По центру" },
-                { value: "full-width", label: "На всю ширину" },
+                { value: "centered", label: t("contentCentered") },
+                { value: "full-width", label: t("contentFull") },
               ]}
             />
           </section>
@@ -283,8 +293,8 @@ export function LayoutSettingsClient({
 
         <div className="bg-card order-1 flex min-h-[min(520px,72vh)] flex-col gap-3 rounded-2xl border p-4 lg:sticky lg:top-20 lg:order-2 lg:min-h-[560px]">
           <div className="flex items-center justify-between gap-3">
-            <span className="layout-preview-live-badge rounded-md bg-teal-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-teal-800 uppercase dark:bg-teal-950/50 dark:text-teal-300">
-              Live preview
+            <span className="bg-muted text-muted-foreground rounded-md px-2.5 py-1 text-xs font-medium">
+              {t("preview")}
             </span>
             <span className="text-muted-foreground text-xs">{caption}</span>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, ChevronLeft, ChevronRight, Expand, Loader2, Search, ShieldCheck } from "lucide-react";
 import { effectivePermission, PERMISSION_GROUPS, type PermissionKey } from "@/lib/security/permission-catalog";
 import type { DebtorEntryMode } from "@/lib/debtor-entry-mode";
@@ -29,26 +30,24 @@ type Data = {
 
 const DEBTOR_ENTRY_MODE_OPTIONS: readonly {
   value: DebtorEntryMode;
-  title: string;
-  description: string;
+  titleKey: "standardTitle" | "itemizedTitle";
+  descriptionKey: "standardDescription" | "itemizedDescription";
 }[] = [
-  {
-    value: "standard",
-    title: "1-usul — Standart (umumiy qarz)",
-    description: "Bir nechta qarzdor kiritish: ism, familiya, telefon, manzil hamda bitta umumiy qarz summasi va izoh.",
-  },
-  {
-    value: "itemized",
-    title: "2-usul — Batafsil (bir nechta qarzlar)",
-    description:
-      "Bir nechta qarzdor kiritish va har bir qarzdor uchun bir nechta alohida qarzlar (izoh va summa, + tugmasi bilan).",
-  },
+  { value: "standard", titleKey: "standardTitle", descriptionKey: "standardDescription" },
+  { value: "itemized", titleKey: "itemizedTitle", descriptionKey: "itemizedDescription" },
 ];
 type Scope = "platform" | "client" | "user";
 type CatalogPage = (typeof PERMISSION_GROUPS)[number]["pages"][number];
 const allPages = PERMISSION_GROUPS.flatMap<CatalogPage>((group) => group.pages);
+const API_ERROR_KEYS = {
+  "Ruxsat yo‘q": "permissionDenied",
+  "Noto‘g‘ri ma’lumot": "invalidData",
+  "Ruxsat yoki permission ro‘yxati noto‘g‘ri": "invalidPermission",
+  "Magazin, xodim yoki yuqori darajadagi ruxsat topilmadi": "targetUnavailable",
+} as const;
 
 export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) {
+  const t = useTranslations("permissions");
   const [data, setData] = useState<Data | null>(null);
   const [clientId, setClientId] = useState<number | null>(null);
   const [userId, setUserId] = useState<number | null>(null);
@@ -58,12 +57,17 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
 
+  const localizeSaveError = (message?: string) => {
+    const key = message ? API_ERROR_KEYS[message as keyof typeof API_ERROR_KEYS] : undefined;
+    return t(key ?? "saveError");
+  };
+
   useEffect(() => {
     let active = true;
     const url = clientId ? `/api/permissions?clientId=${clientId}` : "/api/permissions";
     fetch(url, { cache: "no-store" })
       .then(async (response) => {
-        if (!response.ok) throw new Error("Ruxsatlarni yuklab bo‘lmadi");
+        if (!response.ok) throw new Error(t("loadError"));
         return response.json() as Promise<Data>;
       })
       .then((result) => {
@@ -72,13 +76,13 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
           setError("");
         }
       })
-      .catch((cause) => {
-        if (active) setError(String(cause));
+      .catch(() => {
+        if (active) setError(t("loadError"));
       });
     return () => {
       active = false;
     };
-  }, [clientId, revision]);
+  }, [clientId, revision, t]);
 
   const scope: Scope = userId != null ? "user" : clientId != null || !isSuperAdmin ? "client" : "platform";
   const selectedUser = data?.users.find((user) => user.id === userId);
@@ -132,11 +136,11 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
       });
       if (!response.ok) {
         const result = await response.json();
-        throw new Error(result.error || "Saqlashda xatolik");
+        throw new Error(typeof result.error === "string" ? result.error : "");
       }
       setRevision((value) => value + 1);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Saqlashda xatolik");
+      setError(localizeSaveError(cause instanceof Error ? cause.message : undefined));
     } finally {
       setBusy(false);
     }
@@ -154,11 +158,11 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
       });
       if (!response.ok) {
         const result = await response.json();
-        throw new Error(result.error || "Saqlashda xatolik");
+        throw new Error(typeof result.error === "string" ? result.error : "");
       }
       setRevision((value) => value + 1);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Saqlashda xatolik");
+      setError(localizeSaveError(cause instanceof Error ? cause.message : undefined));
     } finally {
       setBusy(false);
     }
@@ -179,27 +183,33 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
           <button
             type="button"
             className="rounded-lg border p-2"
+            aria-label={t("backToStores")}
             onClick={() => {
               setClientId(null);
               setUserId(null);
             }}
           >
-            <ChevronLeft className="size-4" aria-label="Magazinlar" />
+            <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
         )}
         {userId != null && (
-          <button type="button" className="rounded-lg border p-2" onClick={() => setUserId(null)}>
-            <ChevronLeft className="size-4" aria-label="Magazinga qaytish" />
+          <button
+            type="button"
+            aria-label={t("backToStore")}
+            className="rounded-lg border p-2"
+            onClick={() => setUserId(null)}
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
         )}
         <ShieldCheck className="text-primary size-6" />
         <div>
-          <h1 className="text-2xl font-semibold">Ruxsatlar</h1>
+          <h1 className="text-2xl font-medium">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {selectedUser ? selectedUser.username : scope === "client" ? selectedShop?.name : "Platforma va magazinlar"}
+            {selectedUser ? selectedUser.username : scope === "client" ? selectedShop?.name : t("platformScope")}
           </p>
         </div>
-        {busy && <Loader2 className="ml-auto size-5 animate-spin" aria-label="Saqlanmoqda" />}
+        {busy && <Loader2 className="ml-auto size-5 animate-spin" aria-label={t("saving")} />}
       </div>
       {error && (
         <p role="alert" className="rounded-lg border border-red-400 p-3 text-sm text-red-600">
@@ -207,12 +217,12 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
         </p>
       )}
       {!data ? (
-        <p>Yuklanmoqda...</p>
+        <p role="status">{t("loading")}</p>
       ) : (
         <>
           {scope === "platform" && (
             <section className="space-y-4">
-              <h2 className="font-semibold">Magazinlar</h2>
+              <h2 className="font-semibold">{t("stores")}</h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {data.clients.map((shop) => (
                   <button
@@ -229,10 +239,10 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
                   </button>
                 ))}
               </div>
-              <h2 className="font-semibold">Platforma → magazinlar</h2>
-              <p className="text-muted-foreground text-sm">Bu cheklovlar barcha magazinlarga ta’sir qiladi.</p>
+              <h2 className="font-semibold">{t("platformToStores")}</h2>
+              <p className="text-muted-foreground text-sm">{t("platformDescription")}</p>
               <CheckGroup
-                title="Umumiy sahifa va amallar"
+                title={t("generalPages")}
                 items={allPages.flatMap((p) => [
                   { key: p.key, label: p.label },
                   ...p.actions.map((a) => ({ key: a.key, label: `${p.label} · ${a.label}` })),
@@ -246,7 +256,7 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
           {scope === "client" && (
             <>
               <section className="space-y-3">
-                <h2 className="font-semibold">Magazin xodimlari</h2>
+                <h2 className="font-semibold">{t("staff")}</h2>
                 <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                   {data.users.map((user) => (
                     <button
@@ -272,7 +282,7 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
                 </div>
               </section>
               <CheckGroup
-                title="Magazin sahifalari"
+                title={t("storePages")}
                 items={allPages.map((p) => ({ key: p.key, label: p.label }))}
                 value={current}
                 disabled={(key) => !editableKey(key)}
@@ -280,13 +290,10 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
               />
               <section className="space-y-3 rounded-xl border p-4">
                 <div>
-                  <h2 className="font-semibold">Qarzdor qo‘shish usuli</h2>
-                  <p className="text-muted-foreground text-sm">
-                    Bu magazin uchun &ldquo;Qarzdor qo‘shish&rdquo; modalida qaysi ko‘rinishdagi forma chiqishini
-                    tanlang.
-                  </p>
+                  <h2 className="font-semibold">{t("entryModeTitle")}</h2>
+                  <p className="text-muted-foreground text-sm">{t("entryModeDescription")}</p>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Qarzdor qo‘shish usuli">
+                <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("entryModeTitle")}>
                   {DEBTOR_ENTRY_MODE_OPTIONS.map((option) => {
                     const active = (data.debtorEntryMode ?? "standard") === option.value;
                     return (
@@ -298,24 +305,22 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
                         disabled={!editable || busy}
                         onClick={() => void saveDebtorEntryMode(option.value)}
                         className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                          active
-                            ? "border-blue-600 bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/40"
-                            : "hover:border-blue-400"
+                          active ? "border-primary bg-primary/5" : "hover:border-primary/50"
                         }`}
                       >
                         <span
                           className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border ${
                             active
-                              ? "border-blue-600 bg-blue-600 text-white"
+                              ? "border-primary bg-primary text-primary-foreground"
                               : "border-muted-foreground/40 bg-background"
                           }`}
                         >
                           {active && <Check className="size-3.5" aria-hidden="true" />}
                         </span>
                         <span className="space-y-1">
-                          <strong className="block text-sm font-semibold">{option.title}</strong>
+                          <strong className="block text-sm font-semibold">{t(option.titleKey)}</strong>
                           <span className="text-muted-foreground block text-xs leading-relaxed">
-                            {option.description}
+                            {t(option.descriptionKey)}
                           </span>
                         </span>
                       </button>
@@ -327,7 +332,7 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
           )}
           {scope === "user" && (
             <CheckGroup
-              title="Xodim kirishi mumkin bo‘lgan sahifalar"
+              title={t("employeePages")}
               items={allPages.map((p) => ({ key: p.key, label: p.label }))}
               value={current}
               disabled={(key) => !editableKey(key)}
@@ -336,14 +341,14 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
           )}
           {scope !== "platform" && (
             <section className="overflow-hidden rounded-xl border">
-              <div className="bg-muted/40 border-b px-4 py-3 font-semibold">Sahifalardagi funksiyalar</div>
+              <div className="bg-muted/40 border-b px-4 py-3 font-semibold">{t("features")}</div>
               <div className="grid min-h-96 md:grid-cols-[15rem_1fr]">
-                <nav className="border-b p-3 md:border-r md:border-b-0" aria-label="Permission sahifalari">
+                <nav className="border-b p-3 md:border-r md:border-b-0" aria-label={t("permissionPages")}>
                   <label className="mb-3 flex items-center gap-2 rounded-lg border px-2">
                     <Search className="size-4" />
                     <input
                       className="w-full bg-transparent py-2 outline-none"
-                      placeholder="Sahifani qidirish"
+                      placeholder={t("searchPages")}
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                     />
@@ -358,7 +363,7 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
                             type="button"
                             key={page.key}
                             onClick={() => setPageKey(page.key)}
-                            className={`flex w-full justify-between rounded-lg px-2 py-2 text-left text-sm ${pageKey === page.key ? "bg-blue-600 text-white" : "hover:bg-muted"}`}
+                            className={`flex w-full justify-between rounded-lg px-2 py-2 text-left text-sm ${pageKey === page.key ? "bg-muted text-foreground" : "hover:bg-muted/60"}`}
                           >
                             <span>{page.label}</span>
                             <span>
@@ -373,14 +378,14 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
                   <h3 className="mb-3 font-semibold">{selectedPage.label}</h3>
                   {selectedPage.actions.length ? (
                     <CheckGroup
-                      title="Amallar"
+                      title={t("actions")}
                       items={selectedPage.actions}
                       value={current}
                       disabled={(key) => !editableKey(key) || !current(selectedPage.key)}
                       onSave={save}
                     />
                   ) : (
-                    <p className="text-muted-foreground text-sm">Bu sahifa uchun qo‘shimcha amal yo‘q.</p>
+                    <p className="text-muted-foreground text-sm">{t("noAdditionalActions")}</p>
                   )}
                 </div>
               </div>
@@ -405,6 +410,7 @@ function CheckGroup({
   disabled: (key: PermissionKey) => boolean;
   onSave: (changes: { key: string; enabled: boolean }[]) => void;
 }) {
+  const t = useTranslations("permissions");
   const [filter, setFilter] = useState("");
   const [expanded, setExpanded] = useState(false);
   const visible = items.filter((item) =>
@@ -424,27 +430,27 @@ function CheckGroup({
         <label className="flex items-center gap-2 rounded-lg border px-2">
           <Search className="size-4" />
           <input
-            aria-label={`${title} qidiruv`}
+            aria-label={`${title} ${t("search")}`}
             className="max-w-36 bg-transparent py-1 outline-none"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Qidirish"
+            placeholder={t("search")}
           />
         </label>
         <span className="text-muted-foreground text-xs">
           {selected}/{visible.length}
         </span>
         <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => toggleAll(false)}>
-          Tozalash
+          {t("clear")}
         </button>
         <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => toggleAll(true)}>
-          Barchasi
+          {t("all")}
         </button>
         <button
           type="button"
           className="rounded border p-1"
           onClick={() => setExpanded(!expanded)}
-          aria-label="Kengaytirish"
+          aria-label={t("expand")}
         >
           <Expand className="size-4" />
         </button>
@@ -453,7 +459,7 @@ function CheckGroup({
         {visible.map((item) => (
           <label
             key={item.key}
-            className="flex cursor-pointer items-center gap-2 rounded-lg p-2 text-sm hover:bg-blue-50 dark:hover:bg-blue-950"
+            className="hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-lg p-2 text-sm"
           >
             <input
               type="checkbox"
@@ -465,7 +471,7 @@ function CheckGroup({
             <span>{item.label}</span>
           </label>
         ))}
-        {!visible.length && <p className="text-muted-foreground py-4 text-sm">Natija topilmadi.</p>}
+        {!visible.length && <p className="text-muted-foreground py-4 text-sm">{t("emptySearch")}</p>}
       </div>
     </div>
   );

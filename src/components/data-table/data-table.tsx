@@ -25,6 +25,7 @@ interface DataTableProps<TData, TValue> {
   dndEnabled?: boolean;
   onReorder?: (newData: TData[]) => void;
   onRowClick?: (row: TData) => void;
+  emptyMessage?: string;
 }
 
 function renderTableBody<TData, TValue>({
@@ -33,18 +34,20 @@ function renderTableBody<TData, TValue>({
   dndEnabled,
   dataIds,
   onRowClick,
+  emptyMessage,
 }: {
   table: TanStackTable<TData>;
   columns: ColumnDef<TData, TValue>[];
   dndEnabled: boolean;
   dataIds: UniqueIdentifier[];
   onRowClick?: (row: TData) => void;
+  emptyMessage?: string;
 }) {
   if (!table.getRowModel().rows.length) {
     return (
       <TableRow>
         <TableCell colSpan={columns.length} className="h-24 text-center">
-          No results.
+          {emptyMessage ?? "No results."}
         </TableCell>
       </TableRow>
     );
@@ -78,6 +81,7 @@ export function DataTable<TData, TValue>({
   dndEnabled = false,
   onReorder,
   onRowClick,
+  emptyMessage,
 }: DataTableProps<TData, TValue>) {
   const dataIds: UniqueIdentifier[] = table.getRowModel().rows.map((row) => Number(row.id) as UniqueIdentifier);
   const sortableId = React.useId();
@@ -111,7 +115,7 @@ export function DataTable<TData, TValue>({
         ))}
       </TableHeader>
       <TableBody className="**:data-[slot=table-cell]:first:w-8">
-        {renderTableBody({ table, columns, dndEnabled, dataIds, onRowClick })}
+        {renderTableBody({ table, columns, dndEnabled, dataIds, onRowClick, emptyMessage })}
       </TableBody>
     </Table>
   );

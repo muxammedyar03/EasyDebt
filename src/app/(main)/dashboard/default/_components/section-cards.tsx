@@ -10,12 +10,13 @@ export function SectionCards({ stats }: { stats: DebtorStats }) {
   const t = useTranslations("home");
 
   return (
-    <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       <SectionCard
         title={t("totalDebtors")}
         count={stats.totalDebtors}
         icon={<Users className="size-4" />}
         description={t("registeredInSystem")}
+        color="text-muted-foreground"
       />
 
       <SectionCard
@@ -24,6 +25,7 @@ export function SectionCards({ stats }: { stats: DebtorStats }) {
         isHide
         icon={<TrendingUp className="size-4" />}
         description={t("debtRecords", { count: stats.totalDebtsCount })}
+        color="text-muted-foreground"
       />
 
       <SectionCard
@@ -33,6 +35,7 @@ export function SectionCards({ stats }: { stats: DebtorStats }) {
         defaultVisible
         icon={<TrendingUp className="size-4" />}
         description={t("paymentCount", { count: stats.todayPaymentsCount })}
+        color="text-muted-foreground"
       />
 
       <SectionCard
@@ -42,6 +45,7 @@ export function SectionCards({ stats }: { stats: DebtorStats }) {
         defaultVisible
         icon={<TrendingDown className="size-4" />}
         description={t("debtCount", { count: stats.todayDebtsCount })}
+        color="text-muted-foreground"
       />
     </div>
   );

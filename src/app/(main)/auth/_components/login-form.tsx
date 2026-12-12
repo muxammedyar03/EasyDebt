@@ -165,7 +165,6 @@ export function LoginForm({ locale }: { locale: AppLocale }) {
                     className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1.5 size-9 -translate-y-1/2"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? text.hidePassword : text.showPassword}
-                    tabIndex={-1}
                   >
                     {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
                   </Button>

@@ -144,6 +144,7 @@ export function AuditLogsTable({
               <div className="relative flex flex-1 gap-2">
                 <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
                 <Input
+                  aria-label={t("searchPlaceholder")}
                   placeholder={t("searchPlaceholder")}
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value)}
@@ -159,13 +160,7 @@ export function AuditLogsTable({
                 <div className="2xl:hidden">
                   <AuditLogFilters isMobile />
                 </div>
-                <Button
-                  onClick={handleExport}
-                  variant="outline"
-                  size="sm"
-                  disabled={isExporting}
-                  className="h-9 bg-blue-500 text-white hover:bg-blue-600"
-                >
+                <Button onClick={handleExport} variant="outline" size="sm" disabled={isExporting} className="h-9">
                   <FileDown className="h-4 w-4 md:mr-2" />
                   <span className="hidden sm:inline">{t("export")}</span>
                 </Button>
@@ -221,7 +216,7 @@ export function AuditLogsTable({
                 <TableBody>
                   {logs.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center">
+                      <TableCell colSpan={3} className="text-center">
                         {tCommon("noData")}
                       </TableCell>
                     </TableRow>

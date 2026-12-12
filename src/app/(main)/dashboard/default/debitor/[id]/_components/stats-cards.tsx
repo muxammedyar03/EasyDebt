@@ -8,5 +8,5 @@ interface StatsCardsProps {
 }
 
 export function StatsCards({ value }: StatsCardsProps) {
-  return <ViewStatsCards value={value} />;
+  return <ViewStatsCards value={value} variant="dashboard" />;
 }

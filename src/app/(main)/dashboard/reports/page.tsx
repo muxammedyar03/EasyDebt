@@ -30,27 +30,12 @@ export default async function ReportsPage({
   ]);
 
   return (
-    <div>
-      <h1 className="text-xl font-bold tracking-tight">{t("debtsAndPayments")}</h1>
-      <p className="text-muted-foreground pb-4">{t("debtsPaymentsList")}</p>
+    <div className="space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("debtsAndPayments")}</h1>
+        <p className="text-muted-foreground text-sm">{t("debtsPaymentsList")}</p>
+      </header>
       <CashClient report={report} debtLimit={debtLimit} />
-      {/* <Tabs defaultValue="payments"> */}
-      {/* <TabsList className="h-9">
-          <TabsTrigger value="payments">
-            <div className="w-full md:w-44">
-              <h1 className="text-xl font-bold tracking-tight">{t("debtsAndPayments")}</h1>
-            </div>
-          </TabsTrigger>
-
-          <TabsTrigger value="summary" disabled>
-            <div className="w-full md:w-44">
-              <h1 className="text-xl font-bold tracking-tight">{t("reportsTab")}</h1>
-            </div>
-          </TabsTrigger>
-        </TabsList> */}
-      {/* <TabsContent value="payments">
-        </TabsContent>
-      </Tabs> */}
     </div>
   );
 }
