@@ -10,7 +10,13 @@
 
 import * as React from "react";
 import type { SingleReceiptData, TimelineReceiptData } from "../model";
-import { formatReceiptAmount, formatReceiptDate, formatReceiptTitle, formatPaymentType } from "../lib/format-receipt";
+import {
+  formatReceiptAmount,
+  formatReceiptDate,
+  formatReceiptTitle,
+  formatPaymentType,
+  resolveReceiptStoreName,
+} from "../lib/format-receipt";
 import { getReceiptContainerId } from "../lib/print-receipt";
 import { APP_CONFIG } from "@/config/app-config";
 
@@ -21,7 +27,7 @@ function SingleReceiptContent({ data }: { data: SingleReceiptData }) {
     <div className="receipt">
       {/* Header */}
       <div className="receipt-header">
-        <h1 className="receipt-app-name">FEAT MARKET</h1>
+        <h1 className="receipt-app-name">{resolveReceiptStoreName(data.storeName)}</h1>
         <div className="receipt-divider">─── ✦ ───</div>
       </div>
 
@@ -120,7 +126,7 @@ function TimelineReceiptContent({ data }: { data: TimelineReceiptData }) {
     <div className="receipt">
       {/* Header */}
       <div className="receipt-header">
-        <h1 className="receipt-app-name">FEAT MARKET</h1>
+        <h1 className="receipt-app-name">{resolveReceiptStoreName(data.storeName)}</h1>
         <div className="receipt-divider">─── ✦ ───</div>
         <h2 className="receipt-type">HISOBOT</h2>
       </div>

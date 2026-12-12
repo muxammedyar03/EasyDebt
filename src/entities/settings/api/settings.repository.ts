@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { DEBTOR_ENTRY_MODE_SETTING_KEY, parseDebtorEntryMode, type DebtorEntryMode } from "@/lib/debtor-entry-mode";
+import { STORE_NAME_SETTING_KEY } from "@/lib/store-name";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 type TxClient = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">;
@@ -48,6 +49,12 @@ export class SettingsRepository {
   async getOverdueDays(clientId: number, tx?: TxClient): Promise<number> {
     const row = await this.findByKey(clientId, "overdue_days", tx);
     return row ? parseInt(row.value, 10) : 45;
+  }
+
+  /** Empty string if not set; callers fall back to the client name. */
+  async getStoreName(clientId: number, tx?: TxClient): Promise<string> {
+    const row = await this.findByKey(clientId, STORE_NAME_SETTING_KEY, tx);
+    return row?.value.trim() ?? "";
   }
 
   /** Default "standard" (Method 1) if not set */

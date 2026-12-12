@@ -9,6 +9,7 @@ jest.mock("@/lib/auth", () => ({ getSession: jest.fn() }));
 jest.mock("@/lib/prisma", () => ({ prisma: { user: { findFirst: jest.fn() }, $transaction: jest.fn() } }));
 jest.mock("@/lib/security/refresh-debtor-status", () => ({ refreshDebtorStatus: jest.fn() }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
+jest.mock("@/lib/security/permission-access", () => ({ hasPermission: jest.fn().mockResolvedValue(true) }));
 
 const payload = { debtor_id: 11, amount: 20, payment_type: "CASH", resets_rating: true };
 const key = "11111111-1111-4111-8111-111111111111";
@@ -70,7 +71,7 @@ it("replays a payment and receipt without double charging or duplicating the aud
     }),
   });
 
-  tx.payment.findFirst.mockResolvedValue({
+  tx.payment.findFirst.mockResolvedValueOnce({
     ...recorded,
     id: 15,
     amount: new Prisma.Decimal(20),
@@ -114,6 +115,20 @@ it("isolates keys by tenant and actor", async () => {
   const second = tx.payment.create.mock.calls[1][0].data.external_id;
   expect(first).not.toBe(second);
   expect(tx.debtor.findFirst).toHaveBeenLastCalledWith({ where: { id: 11, client_id: 8 } });
+});
+
+it("lets a super admin record a payment in a switched tenant", async () => {
+  jest.mocked(getSession).mockResolvedValue({ userId: 1, username: "root", role: "SUPER_ADMIN", clientId: 9 });
+  const response = await POST(request());
+  expect(response.status).toBe(201);
+  expect(prisma.user.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 1 } }));
+  expect(tx.debtor.findFirst).toHaveBeenCalledWith({ where: { id: 11, client_id: 9 } });
+  expect(tx.payment.create.mock.calls[0][0].data).toEqual(expect.objectContaining({ client_id: 9 }));
+});
+
+it("keeps the tenant filter on the actor lookup for regular users", async () => {
+  await POST(request());
+  expect(prisma.user.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 2, client_id: 7 } }));
 });
 
 it("rejects malformed keys before any DB work", async () => {

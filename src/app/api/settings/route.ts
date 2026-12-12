@@ -9,6 +9,7 @@ import { reEvaluateOverdueDebtors } from "@/lib/overdue-checker";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
+import { STORE_NAME_MAX_LENGTH, STORE_NAME_SETTING_KEY } from "@/lib/store-name";
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,7 +22,8 @@ export async function POST(request: NextRequest) {
 
     if (!can(session, "settings.manage")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     const clientId = requireClientId(session);
-    const { key, value } = await request.json();
+    const { key, value: rawValue } = await request.json();
+    const value = key === STORE_NAME_SETTING_KEY && typeof rawValue === "string" ? rawValue.trim() : rawValue;
 
     const numeric = typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
     const valid =
@@ -29,7 +31,9 @@ export async function POST(request: NextRequest) {
         ? Number.isFinite(numeric) && numeric >= 0 && numeric <= 99999999.99
         : key === "overdue_days"
           ? Number.isInteger(numeric) && numeric >= 1 && numeric <= 3650
-          : false;
+          : key === STORE_NAME_SETTING_KEY
+            ? typeof value === "string" && value.length <= STORE_NAME_MAX_LENGTH
+            : false;
     if (!valid) {
       return NextResponse.json({ error: "Key and value are required" }, { status: 400 });
     }
@@ -37,7 +41,8 @@ export async function POST(request: NextRequest) {
     const setting = await serializableTransaction(async (tx) => {
       const oldSettings = await settingsRepository.findByKey(clientId, key, tx);
       const updated = await settingsRepository.upsert(clientId, key, value, tx);
-      const keyName = key === "debt_limit" ? "Qarz limiti" : "Muddati o'tish kuni";
+      const keyName =
+        key === "debt_limit" ? "Qarz limiti" : key === "overdue_days" ? "Muddati o'tish kuni" : "Magazin nomi";
       await createRequiredAuditLog(tx, {
         clientId,
         userId: session.userId,

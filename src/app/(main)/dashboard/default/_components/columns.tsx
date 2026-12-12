@@ -32,6 +32,7 @@ import {
   PrintConfirmDialog,
   SingleReceiptTemplate,
   printReceipt,
+  useReceiptSettings,
   type SingleReceiptData,
 } from "@/features/receipt-printer";
 
@@ -77,14 +78,16 @@ const ActionButtonsCell = ({ row, context }: { row: Row<DebtorView>; context?: C
   const [printConfirmOpen, setPrintConfirmOpen] = React.useState(false);
   const [pendingReceiptData, setPendingReceiptData] = React.useState<SingleReceiptData | null>(null);
   const [activeReceiptData, setActiveReceiptData] = React.useState<SingleReceiptData | null>(null);
+  const { storeName, autoPrintAfterPayment } = useReceiptSettings();
 
   const handleSuccess = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (receiptInfo?: any) => {
       context?.onDataChange?.();
 
-      if (receiptInfo?.previousBalance !== undefined && receiptInfo.type === "PAYMENT") {
+      if (autoPrintAfterPayment && receiptInfo?.previousBalance !== undefined && receiptInfo.type === "PAYMENT") {
         const receiptData: SingleReceiptData = {
+          storeName,
           type: receiptInfo.type,
           docNumber: receiptInfo.docNumber,
           date: new Date(),
@@ -101,7 +104,7 @@ const ActionButtonsCell = ({ row, context }: { row: Row<DebtorView>; context?: C
         setPrintConfirmOpen(true);
       }
     },
-    [context, row.original],
+    [context, row.original, storeName, autoPrintAfterPayment],
   );
 
   const handlePrintConfirm = React.useCallback(() => {

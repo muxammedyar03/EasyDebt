@@ -8,27 +8,37 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { STORE_NAME_MAX_LENGTH, STORE_NAME_SETTING_KEY } from "@/lib/store-name";
 
 interface SettingsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialDebtLimit: number;
   initialOverdueDays: number;
+  initialStoreName: string;
 }
 
-export function SettingsDialog({ open, onOpenChange, initialDebtLimit, initialOverdueDays }: SettingsDialogProps) {
+export function SettingsDialog({
+  open,
+  onOpenChange,
+  initialDebtLimit,
+  initialOverdueDays,
+  initialStoreName,
+}: SettingsDialogProps) {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
   const [debtLimit, setDebtLimit] = React.useState(initialDebtLimit.toString());
   const [overdueDays, setOverdueDays] = React.useState(initialOverdueDays.toString());
+  const [storeName, setStoreName] = React.useState(initialStoreName);
   const [isLoading, setIsLoading] = React.useState(false);
 
   React.useEffect(() => {
     setDebtLimit(initialDebtLimit.toString());
     setOverdueDays(initialOverdueDays.toString());
-  }, [initialDebtLimit, initialOverdueDays]);
+    setStoreName(initialStoreName);
+  }, [initialDebtLimit, initialOverdueDays, initialStoreName]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +68,19 @@ export function SettingsDialog({ open, onOpenChange, initialDebtLimit, initialOv
             body: JSON.stringify({
               key: "overdue_days",
               value: overdueDays,
+            }),
+          }),
+        );
+      }
+
+      if (storeName.trim() !== initialStoreName.trim()) {
+        requests.push(
+          fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              key: STORE_NAME_SETTING_KEY,
+              value: storeName.trim(),
             }),
           }),
         );
@@ -101,6 +124,18 @@ export function SettingsDialog({ open, onOpenChange, initialDebtLimit, initialOv
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="store_name">{t("storeName")}</Label>
+            <Input
+              id="store_name"
+              type="text"
+              value={storeName}
+              onChange={(e) => setStoreName(e.target.value)}
+              maxLength={STORE_NAME_MAX_LENGTH}
+              placeholder={t("storeNamePlaceholder")}
+            />
+            <p className="text-muted-foreground text-sm">{t("storeNameHint")}</p>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="debt_limit">{t("debtLimit", { currency: tCommon("som") })}</Label>
             <Input

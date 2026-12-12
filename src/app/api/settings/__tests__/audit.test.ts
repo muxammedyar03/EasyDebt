@@ -7,6 +7,7 @@ import { reEvaluateOverdueDebtors } from "@/lib/overdue-checker";
 
 jest.mock("@/lib/auth", () => ({ getSession: jest.fn() }));
 jest.mock("@/lib/security/permissions", () => ({ can: jest.fn().mockReturnValue(true) }));
+jest.mock("@/lib/security/permission-access", () => ({ hasPermission: jest.fn().mockResolvedValue(true) }));
 jest.mock("@/lib/prisma", () => ({ prisma: { $transaction: jest.fn() } }));
 jest.mock("@/entities/settings/api", () => ({
   settingsRepository: { findByKey: jest.fn(), upsert: jest.fn() },
@@ -58,4 +59,24 @@ it("rejects the mutation when audit storage fails without re-evaluating overdue 
   } finally {
     errorLog.mockRestore();
   }
+});
+
+const storeNameRequest = (value: unknown) =>
+  new NextRequest("http://localhost/api/settings", {
+    method: "POST",
+    body: JSON.stringify({ key: "store_name", value }),
+  });
+
+it("saves a trimmed store name for the session's shop only", async () => {
+  const tx = { auditLog: { create: jest.fn().mockResolvedValue({}) } };
+  (prisma.$transaction as jest.Mock).mockImplementation(async (work) => work(tx));
+  expect((await POST(storeNameRequest("  Samar Market  "))).status).toBe(200);
+  expect(settingsRepository.upsert).toHaveBeenCalledWith(3, "store_name", "Samar Market", tx);
+  expect(reEvaluateOverdueDebtors).not.toHaveBeenCalled();
+});
+
+it("rejects a store name that is too long or not a string", async () => {
+  expect((await POST(storeNameRequest("x".repeat(61)))).status).toBe(400);
+  expect((await POST(storeNameRequest(42))).status).toBe(400);
+  expect(settingsRepository.upsert).not.toHaveBeenCalled();
 });
