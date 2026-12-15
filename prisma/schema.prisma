@@ -34,6 +34,8 @@ model Client {
   company_daily_snapshots   CompanyDailySnapshot[]
   permission_overrides      ClientPermission[]
   user_permission_overrides UserPermission[]
+  telegram_settings         TelegramClientSettings?
+  telegram_deliveries       TelegramDelivery[]
 
   @@map("clients")
 }
@@ -513,4 +515,66 @@ model PushDelivery {
   @@index([status, available_at, locked_until])
   @@index([client_id])
   @@map("push_deliveries")
+}
+
+// Platform-wide bot credential. The token is stored as authenticated ciphertext.
+model TelegramBotConfig {
+  id                 Int      @id @default(1)
+  token_ciphertext   String?
+  bot_username       String?
+  superadmin_chat_id String?
+  enabled            Boolean  @default(false)
+  updated_by         Int?
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  @@map("telegram_bot_config")
+}
+
+// Shop-owned Telegram destinations and event/backup preferences. Never store bot tokens here.
+model TelegramClientSettings {
+  id                   Int      @id @default(autoincrement())
+  client_id            Int      @unique
+  chat_id              String?
+  event_types          Json     @default("[]")
+  backup_mode          String   @default("OFF")
+  backup_time          String   @default("02:00")
+  last_audit_id        Int      @default(0)
+  last_notification_id Int      @default(0)
+  created_at           DateTime @default(now())
+  updated_at           DateTime @updatedAt
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@index([client_id])
+  @@map("telegram_client_settings")
+}
+
+// Durable per-tenant outbound queue for admin messages and encrypted backups.
+model TelegramDelivery {
+  id           Int       @id @default(autoincrement())
+  client_id    Int
+  kind         String    @default("MESSAGE")
+  source_type  String
+  source_id    String
+  dedupe_key   String
+  event_type   String?
+  chat_id      String
+  message      String    @db.Text
+  file_path    String?
+  status       String    @default("PENDING")
+  attempts     Int       @default(0)
+  available_at DateTime  @default(now())
+  lease_token  String?   @db.Uuid
+  locked_until DateTime?
+  last_error   String?
+  created_at   DateTime  @default(now())
+  sent_at      DateTime?
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@unique([client_id, dedupe_key])
+  @@index([status, available_at, locked_until])
+  @@index([client_id])
+  @@map("telegram_deliveries")
 }

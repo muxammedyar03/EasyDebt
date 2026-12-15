@@ -8,6 +8,7 @@ import {
   ImageIcon,
   Store,
   ShieldCheck,
+  MessageSquare,
   type LucideIcon,
 } from "lucide-react";
 
@@ -130,6 +131,12 @@ export const sidebarItems: NavGroup[] = [
         icon: ShieldCheck,
         roles: ["SUPER_ADMIN"],
         permission: "permissions.view",
+      },
+      {
+        title: "nav.telegram",
+        url: "/dashboard/telegram",
+        icon: MessageSquare,
+        roles: ["SUPER_ADMIN"],
       },
     ],
   },

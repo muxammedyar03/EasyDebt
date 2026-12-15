@@ -18,6 +18,7 @@ export function PushNotificationSettings() {
     localTypes,
     isSaving,
     isSubscribing,
+    isTesting,
     isIOSDevice,
     isIOSPWA,
     notificationPermission,
@@ -65,7 +66,7 @@ export function PushNotificationSettings() {
 
           <Separator />
 
-          <TestNotification enabled={localEnabled} onTest={handleTestNotification} />
+          <TestNotification enabled={localEnabled} isTesting={isTesting} onTest={handleTestNotification} />
         </>
       )}
 

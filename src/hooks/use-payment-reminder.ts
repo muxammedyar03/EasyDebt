@@ -94,17 +94,20 @@ export function usePaymentReminder(
       setIsLoading(true);
       setError(null);
 
-      const response = await fetch(`/api/payment-reminders?debtor_id=${debtorId}`);
-      if (!response.ok) {
+      const [historyResponse, activeResponse] = await Promise.all([
+        fetch(`/api/payment-reminders?debtor_id=${debtorId}`),
+        fetch(`/api/payment-reminders/active?debtor_id=${debtorId}`),
+      ]);
+      if (!historyResponse.ok || !activeResponse.ok) {
         throw new Error("Eslatmalarni yuklashda xatolik");
       }
 
-      const data = await response.json();
-      const reminders = data.data || [];
+      const [historyData, activeData] = await Promise.all([historyResponse.json(), activeResponse.json()]);
+      const reminders = historyData.data || [];
       setAllReminders(reminders);
 
-      // Find active reminder (PENDING or NOTIFIED - user must manually complete/cancel)
-      const active = reminders.find((r: PaymentReminderDomain) => r.status === "PENDING" || r.status === "NOTIFIED");
+      // Active state is looked up independently from the paginated history.
+      const active = (activeData.data as PaymentReminderDomain | null) ?? null;
       setActiveReminder(active || null);
 
       // If there's an active reminder, pre-fill the form

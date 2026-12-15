@@ -325,11 +325,11 @@ export class PaymentReminderService {
   }
 
   /**
-   * Get active (pending) reminder for debtor
+   * Get an active reminder for a debtor, independent of paginated history.
    */
   async getActiveReminderForDebtor(clientId: number, debtorId: number): Promise<PaymentReminderDomain | null> {
     const reminder = await paymentReminderRepository.findFirst(
-      { client_id: clientId, debtor_id: debtorId, status: "PENDING" },
+      { client_id: clientId, debtor_id: debtorId, status: { in: ["PENDING", "NOTIFIED"] } },
       { orderBy: { reminder_at: "asc" } },
     );
     if (!reminder) return null;

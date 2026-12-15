@@ -18,10 +18,12 @@ export const TENANT_BACKUP_TABLES = [
   "push_subscriptions",
   "user_push_preferences",
   "push_deliveries",
+  "telegram_client_settings",
+  "telegram_deliveries",
 ] as const;
 export type BackupTable = (typeof TENANT_BACKUP_TABLES)[number];
 export const USER_SCOPED = new Set<BackupTable>(["push_subscriptions", "user_push_preferences"]);
-export const APPEND_ONLY = new Set<BackupTable>(["audit_logs", "import_history"]);
+export const APPEND_ONLY = new Set<BackupTable>(["audit_logs", "import_history", "telegram_deliveries"]);
 export const MONEY_COLUMNS: Partial<Record<BackupTable, string[]>> = {
   debtors: ["total_debt"],
   companies: ["total_debt"],

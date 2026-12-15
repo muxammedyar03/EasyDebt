@@ -17,6 +17,12 @@ export function NotificationTypes({ types, enabled, isSaving, typeLabels, onTogg
         <Label>Bildirishnoma turlari</Label>
         <p className="text-muted-foreground mt-1 text-sm">Qaysi bildirishnomalarni olishni tanlang</p>
       </div>
+      {types.length === 0 && (
+        <p className="rounded-md bg-yellow-500/10 p-3 text-sm text-yellow-700 dark:text-yellow-400">
+          Hech qanday tur tanlanmagan — hodisalar bo&apos;yicha push bildirishnomalari kelmaydi. Test push bundan
+          mustasno.
+        </p>
+      )}
       <div className="space-y-3">
         {(Object.keys(typeLabels) as NotificationType[]).map((type) => (
           <div key={type} className="flex items-center justify-between">

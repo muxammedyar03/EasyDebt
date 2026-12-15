@@ -73,6 +73,27 @@ async function main() {
           data.description,
         ]),
     },
+    telegramDelivery: {
+      updateMany: async ({
+        where,
+        data,
+      }: {
+        where: { client_id: number; status: { in: string[] } };
+        data: Record<string, unknown>;
+      }) =>
+        tx.query(
+          "UPDATE telegram_deliveries SET status=$1,lease_token=$2,locked_until=$3,file_path=$4,last_error=$5 WHERE client_id=$6 AND status=ANY($7::text[])",
+          [
+            data.status,
+            data.lease_token,
+            data.locked_until,
+            data.file_path,
+            data.last_error,
+            where.client_id,
+            where.status.in,
+          ],
+        ),
+    },
   });
   prisma.$transaction = ((fn: (tx: unknown) => Promise<unknown>) =>
     db.transaction((tx) => fn(adapter(tx)))) as typeof prisma.$transaction;
@@ -104,7 +125,9 @@ async function main() {
         INSERT INTO import_history (id,user_id,file_hash,debtors_count,debts_count,payments_count,client_id) VALUES (${n},${n},'hash-${id}',1,1,1,${id});
         INSERT INTO push_subscriptions (id,user_id,endpoint,p256dh,auth,updated_at) VALUES (${n},${n},'https://push.invalid/${id}','key','auth',now());
         INSERT INTO push_deliveries (id,client_id,notification_id,subscription_id) VALUES (${n},${id},${n},${n});
-        INSERT INTO user_push_preferences (id,user_id,enabled,updated_at) VALUES (${n},${n},true,now());`);
+        INSERT INTO user_push_preferences (id,user_id,enabled,updated_at) VALUES (${n},${n},true,now());
+        INSERT INTO telegram_client_settings (id,client_id,chat_id,event_types,backup_mode,backup_time,updated_at) VALUES (${n},${id},'${id}123','["PAYMENT","OVERDUE"]'::jsonb,'SHOP','02:30',now());
+        INSERT INTO telegram_deliveries (id,client_id,kind,source_type,source_id,dedupe_key,event_type,chat_id,message,file_path,status) VALUES (${n},${id},'BACKUP','SCHEDULED_BACKUP','2026-12-14','backup:${id}:2026-12-14','BACKUP','${id}123','Encrypted backup','/uploads/telegram-outbox/${id}-backup.json','PENDING');`);
     }
     await db.exec(repairImportHistory);
     assert.equal((await db.query("SELECT id FROM import_history")).rows.length, 2, "repair preserves existing history");
@@ -125,6 +148,19 @@ async function main() {
     const legacy = structuredClone(snapshot);
     delete legacy.tables.push_deliveries;
     assert.deepEqual(validateSnapshot(legacy, 1).tables.push_deliveries, [], "older backups remain restorable");
+    const olderTelegram = structuredClone(snapshot);
+    delete olderTelegram.tables.telegram_client_settings;
+    delete olderTelegram.tables.telegram_deliveries;
+    assert.deepEqual(
+      validateSnapshot(olderTelegram, 1).tables.telegram_client_settings,
+      [],
+      "older backups omit new Telegram settings safely",
+    );
+    assert.deepEqual(
+      validateSnapshot(olderTelegram, 1).tables.telegram_deliveries,
+      [],
+      "older backups omit new Telegram deliveries safely",
+    );
     const olderPermissions = structuredClone(snapshot);
     delete olderPermissions.tables.client_permissions;
     delete olderPermissions.tables.user_permissions;
@@ -137,6 +173,21 @@ async function main() {
     assert.throws(() => validateSnapshot(decoded, 2), /another shop/);
     await db.exec("UPDATE debtors SET first_name='changed' WHERE id=10; UPDATE settings SET value='99' WHERE id=10;");
     await restoreTenant(decoded, 99);
+    const cursors = (
+      await db.query<{ last_audit_id: number; last_notification_id: number }>(
+        "SELECT last_audit_id,last_notification_id FROM telegram_client_settings WHERE client_id=1",
+      )
+    ).rows[0];
+    assert.equal(
+      Number(cursors.last_audit_id),
+      Number((await db.query<{ id: number }>("SELECT MAX(id) AS id FROM audit_logs WHERE client_id=1")).rows[0].id),
+      "restored Telegram audit cursor must skip historical records",
+    );
+    assert.equal(
+      Number(cursors.last_notification_id),
+      Number((await db.query<{ id: number }>("SELECT MAX(id) AS id FROM notifications WHERE client_id=1")).rows[0].id),
+      "restored Telegram notification cursor must skip historical records",
+    );
     assert.equal(
       (await db.query<{ first_name: string }>("SELECT first_name FROM debtors WHERE id=10")).rows[0].first_name,
       "First",
@@ -160,6 +211,17 @@ async function main() {
           continue;
         }
         if (table === "push_deliveries" && key === "last_error") continue;
+        if (table === "telegram_client_settings" && (key === "last_audit_id" || key === "last_notification_id"))
+          continue;
+        if (table === "telegram_deliveries" && key === "status") {
+          assert.equal(row.status, "CANCELLED", "restored Telegram work must not replay");
+          continue;
+        }
+        if (table === "telegram_deliveries" && key === "file_path") {
+          assert.equal(row.file_path, null, "restored outbox must not reference an old backup file");
+          continue;
+        }
+        if (table === "telegram_deliveries" && key === "last_error") continue;
         // PostgreSQL numeric JSON values are deliberately serialized as strings by export.
         if (typeof expected[key] === "string" && typeof row[key] === "number")
           assert.equal(new Prisma.Decimal(String(row[key])).equals(String(expected[key])), true);

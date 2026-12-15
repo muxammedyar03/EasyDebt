@@ -15,6 +15,14 @@ const notificationTypes: NotificationType[] = [
   "PAYMENT_REMINDER",
 ];
 
+export const DEFAULT_PUSH_NOTIFICATION_TYPES: NotificationType[] = [
+  "OVERDUE_PAYMENT",
+  "DEBT_LIMIT_EXCEEDED",
+  "PAYMENT_RECEIVED",
+  "DEBT_ADDED",
+  "PAYMENT_REMINDER",
+];
+
 const updatePreferencesSchema = z.object({
   enabled: z.boolean().optional(),
   notification_types: z.array(z.enum(notificationTypes as [NotificationType, ...NotificationType[]])).optional(),
@@ -84,13 +92,19 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validatedData = updatePreferencesSchema.parse(body);
 
-    // Upsert preferences
+    // A new preference row should have useful event categories even when the
+    // initial client payload contains an empty array. Existing rows are never
+    // defaulted, so a saved empty list or prior selection stays explicit.
+    const initialNotificationTypes = validatedData.notification_types?.length
+      ? validatedData.notification_types
+      : DEFAULT_PUSH_NOTIFICATION_TYPES;
+
     const preferences = await prisma.userPushPreferences.upsert({
       where: { user_id: session.userId },
       create: {
         user_id: session.userId,
         enabled: validatedData.enabled ?? false,
-        notification_types: (validatedData.notification_types || []) as NotificationType[],
+        notification_types: initialNotificationTypes as NotificationType[],
       },
       update: {
         ...(validatedData.enabled !== undefined && { enabled: validatedData.enabled }),

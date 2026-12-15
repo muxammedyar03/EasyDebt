@@ -7,15 +7,9 @@
  * - Handles its own errors gracefully
  * - Logs its activity
  *
- * Cron jobs are triggered via Linux system crontab calling API routes:
- * - /api/cron/payment-reminders - Every 5 minutes
- * - /api/cron/check-overdue - Every hour
- * - /api/cron/hosting-reminder - Every hour
- *
- * Example crontab entries (with authentication):
- *   *\/5 * * * * curl -s "https://yoursite.com/api/cron/payment-reminders?key=YOUR_CRON_SECRET" > /dev/null
- *   0 * * * * curl -s "https://yoursite.com/api/cron/check-overdue?key=YOUR_CRON_SECRET" > /dev/null
- *   0 * * * * curl -s "https://yoursite.com/api/cron/hosting-reminder?key=YOUR_CRON_SECRET" > /dev/null
+ * In production, scripts/push-worker.mjs triggers the protected API routes from docker-compose.prod.yml.
+ * Payment reminders are checked every minute; overdue and hosting checks are hourly; Telegram and push
+ * outboxes are polled continuously. No external host crontab is required for these jobs.
  */
 
 import { paymentReminderRepository } from "@/entities/payment-reminder/api";
@@ -58,6 +52,7 @@ export async function checkPaymentReminders(): Promise<number> {
     }
 
     let processedCount = 0;
+    let failedCount = 0;
 
     for (const reminder of dueReminders) {
       try {
@@ -104,14 +99,19 @@ export async function checkPaymentReminders(): Promise<number> {
 
         processedCount++;
       } catch (error) {
+        failedCount++;
         console.error(`[cron/payment-reminders] Failed to process reminder ${reminder.id}:`, error);
       }
+    }
+
+    if (failedCount > 0) {
+      throw new Error(`${failedCount} payment reminder(s) failed and remain eligible for retry`);
     }
 
     return processedCount;
   } catch (error) {
     console.error("[cron/payment-reminders] Error:", error);
-    return 0;
+    throw error;
   }
 }
 
@@ -196,29 +196,10 @@ export async function cleanupOldReminders(daysOld = 90): Promise<number> {
 // Eslatma: Development mode'da CRON_SECRET talab qilinmaydi.
 //
 // ============================================================
-// PRODUCTION MODE (Linux Crontab Setup)
+// PRODUCTION MODE (docker-compose.prod.yml app worker)
 // ============================================================
 //
-// 1. .env faylga CRON_SECRET qo'shing:
-//    CRON_SECRET=your-super-secret-key-here
-//
-// 2. SSH orqali serverga kiring va `crontab -e` buyrug'ini ishga tushiring
-//
-// 3. Quyidagi qatorlarni qo'shing (CRON_SECRET ni almashtiring):
-//
-// # Payment reminders - har 5 daqiqada
-// */5 * * * * curl -sH "Authorization: Bearer YOUR_CRON_SECRET" https://easydebt.uz/api/cron/payment-reminders > /dev/null 2>&1
-//
-// # Overdue check - har kuni soat 00:00 da
-// 0 0 * * * curl -sH "Authorization: Bearer YOUR_CRON_SECRET" https://easydebt.uz/api/cron/check-overdue > /dev/null 2>&1
-//
-// # Hosting reminder - har kuni soat 09:00 da
-// 0 9 * * * curl -sH "Authorization: Bearer YOUR_CRON_SECRET" https://easydebt.uz/api/cron/hosting-reminder > /dev/null 2>&1
-//
-// 4. Saqlang va chiqing (Ctrl+X, Y, Enter)
-//
-// Yoki query param bilan:
-// curl -s "https://easydebt.uz/api/cron/payment-reminders?key=YOUR_CRON_SECRET"
-//
-// Crontab tekshirish: crontab -l
+// Configure CRON_SECRET in the production environment. The app-worker service invokes these routes.
+// Do not add a second host cron for the same routes; reminder claims and Telegram outbox leases
+// are duplicate-safe if an operator triggers an endpoint manually.
 // ============================================================

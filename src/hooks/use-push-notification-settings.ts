@@ -14,6 +14,7 @@ interface UsePushNotificationSettingsReturn {
   localTypes: NotificationType[];
   isSaving: boolean;
   isSubscribing: boolean;
+  isTesting: boolean;
   isIOSDevice: boolean;
   isIOSPWA: boolean;
   notificationPermission: ReturnType<typeof useNotificationPermission>["permission"];
@@ -39,6 +40,7 @@ export function usePushNotificationSettings(): UsePushNotificationSettingsReturn
   const [localTypes, setLocalTypes] = useState<NotificationType[]>(preferences.notificationTypes);
   const [isSaving, setIsSaving] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
+  const [isTesting, setIsTesting] = useState(false);
   const [isIOSDevice, setIsIOSDevice] = useState(false);
   const [isIOSPWA, setIsIOSPWA] = useState(false);
 
@@ -236,59 +238,38 @@ export function usePushNotificationSettings(): UsePushNotificationSettingsReturn
   ]);
 
   const handleTestNotification = useCallback(async (): Promise<void> => {
-    try {
-      if (!validateNotificationSupport()) {
-        return;
-      }
-
-      let permission = notificationPermission;
-
-      if (isPermissionDefault(permission)) {
-        permission = await requestPermission();
-      }
-
-      if (!isPermissionGranted(permission)) {
-        toast.error("Xatolik", {
-          description: isPermissionDenied(permission)
-            ? "Bildirishnoma ruxsati rad etilgan. Iltimos, brauzer sozlamalaridan ruxsat bering."
-            : "Bildirishnoma ruxsati berilmadi. Iltimos, ruxsat bering.",
-        });
-        return;
-      }
-
-      if (!("serviceWorker" in navigator)) {
-        toast.error("Xatolik", {
-          description: "Service Worker qo'llab-quvvatlanmaydi",
-        });
-        return;
-      }
-
-      const registration = await navigator.serviceWorker.ready;
-
-      if (!registration) {
-        toast.error("Xatolik", {
-          description: "Service Worker ro'yxatdan o'tmagan",
-        });
-        return;
-      }
-
-      await registration.showNotification("Test bildirishnoma", {
-        body: "Bu test bildirishnomasi. Agar siz buni ko'rsangiz, push notificationlar ishlayapti!",
-        icon: "/avatars/user.png",
-        badge: "/avatars/user.png",
-        tag: "test-notification",
-        requireInteraction: false,
+    if (!validateNotificationSupport()) {
+      return;
+    }
+    if (!isPermissionGranted(notificationPermission)) {
+      toast.error("Xatolik", {
+        description: isPermissionDenied(notificationPermission)
+          ? "Bildirishnoma ruxsati rad etilgan. Iltimos, brauzer sozlamalaridan ruxsat bering."
+          : "Bildirishnoma ruxsati berilmagan. Iltimos, ruxsat bering.",
       });
+      return;
+    }
 
-      toast.success("Test bildirishnoma yuborildi");
+    setIsTesting(true);
+    try {
+      const response = await fetch("/api/push/test", { method: "POST" });
+      const result = (await response.json()) as { error?: string; message?: string };
+      if (!response.ok) {
+        throw new Error(result.error || "Push test failed");
+      }
+
+      toast.success("Test push serverga yuborildi", {
+        description:
+          result.message || "Push serveri test xabarini qabul qildi; qurilmaga yetib borishi kafolatlanmaydi.",
+      });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Noma'lum xatolik";
-      console.error("Test notification error:", error);
-      toast.error("Xatolik", {
-        description: `Test bildirishnoma yuborilmadi: ${errorMessage}`,
-      });
+      console.error("Test push error:", error);
+      toast.error("Test push yuborilmadi", { description: errorMessage });
+    } finally {
+      setIsTesting(false);
     }
-  }, [notificationPermission, requestPermission, validateNotificationSupport]);
+  }, [notificationPermission, validateNotificationSupport]);
 
   return {
     // State
@@ -296,6 +277,7 @@ export function usePushNotificationSettings(): UsePushNotificationSettingsReturn
     localTypes,
     isSaving,
     isSubscribing,
+    isTesting,
     isIOSDevice,
     isIOSPWA,
     notificationPermission,

@@ -49,6 +49,6 @@ it("creates one reminder notification for two concurrent workers", async () => {
 
 it("does not claim success when the notification insert fails", async () => {
   (prisma.$transaction as jest.Mock).mockRejectedValue(new Error("database write failed"));
-  expect(await checkPaymentReminders()).toBe(0);
+  await expect(checkPaymentReminders()).rejects.toThrow("1 payment reminder(s) failed");
   expect(createNotificationInTransaction).not.toHaveBeenCalled();
 });

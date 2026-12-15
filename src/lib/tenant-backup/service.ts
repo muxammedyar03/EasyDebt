@@ -162,6 +162,9 @@ export function validateSnapshot(input: unknown, clientId: number): TenantSnapsh
   const snapshot = snapshotSchema.parse(input);
   // Version 1 snapshots predating the outbox have no queued deliveries.
   if (!("push_deliveries" in snapshot.tables)) snapshot.tables.push_deliveries = [];
+  // Older version 1 tenant exports predate shop-owned Telegram settings and the durable Telegram outbox.
+  if (!("telegram_client_settings" in snapshot.tables)) snapshot.tables.telegram_client_settings = [];
+  if (!("telegram_deliveries" in snapshot.tables)) snapshot.tables.telegram_deliveries = [];
   // Never silently reset a shop's current grants to role defaults with an older archive.
   if (!("client_permissions" in snapshot.tables) || !("user_permissions" in snapshot.tables))
     throw new BackupError("Backup predates permissions; migrate the archive before restoring", 409);
@@ -307,6 +310,18 @@ export async function restoreTenant(snapshot: TenantSnapshot, actorId: number, m
         await tx.$executeRawUnsafe(
           `LOCK TABLE ${TENANT_BACKUP_TABLES.map((t) => `"${t}"`).join(",")} IN SHARE ROW EXCLUSIVE MODE`,
         );
+        if (mode === "replace") {
+          await tx.telegramDelivery.updateMany({
+            where: { client_id: snapshot.client.id, status: { in: ["PENDING", "SENDING"] } },
+            data: {
+              status: "CANCELLED",
+              lease_token: null,
+              locked_until: null,
+              file_path: null,
+              last_error: "Cancelled by tenant restore",
+            },
+          });
+        }
         // New file names avoid overwriting any live receipt; rollback removes only these new files.
         const existingReceiptPayments =
           mode === "merge"
@@ -362,6 +377,14 @@ export async function restoreTenant(snapshot: TenantSnapshot, actorId: number, m
                 row.last_error = "Restored backup: historical pushes are not replayed";
               }
             }
+          if (table === "telegram_deliveries")
+            for (const row of rows) {
+              row.lease_token = null;
+              row.locked_until = null;
+              row.file_path = null;
+              row.status = "CANCELLED";
+              row.last_error = "Restored backup: historical Telegram deliveries are not replayed";
+            }
           if (table === "users") for (const row of rows) row.updated_at = new Date().toISOString(); // revoke old sessions
           insertedCounts[table] = await tx.$executeRaw(
             Prisma.sql`INSERT INTO ${Prisma.raw(`"${table}"`)} SELECT * FROM jsonb_populate_recordset(NULL::${Prisma.raw(`"${table}"`)}, ${JSON.stringify(rows)}::jsonb) ${mode === "merge" || APPEND_ONLY.has(table) ? Prisma.sql`ON CONFLICT (id) DO NOTHING` : Prisma.empty}`,
@@ -395,6 +418,12 @@ export async function restoreTenant(snapshot: TenantSnapshot, actorId: number, m
             new_value: { snapshot_id: snapshot.id, inserted_counts: insertedCounts },
           },
         });
+        await tx.$executeRaw`
+          UPDATE telegram_client_settings
+          SET last_audit_id = COALESCE((SELECT MAX(id) FROM audit_logs WHERE client_id=${snapshot.client.id}), 0),
+              last_notification_id = COALESCE((SELECT MAX(id) FROM notifications WHERE client_id=${snapshot.client.id}), 0)
+          WHERE client_id=${snapshot.client.id}
+        `;
         return { counts: insertedCounts };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 120000, maxWait: 10000 },
