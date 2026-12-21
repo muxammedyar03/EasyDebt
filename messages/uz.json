@@ -705,7 +705,16 @@
     "switching": "Almashtirilmoqda...",
     "switchSuccess": "{name} magazinga o'tildi",
     "switchError": "Magazin almashtirishda xatolik",
-    "moreActions": "Magazin amallari"
+    "moreActions": "Magazin amallari",
+    "exportCsv": "CSV yuklab olish",
+    "exportTable": {
+      "debtors": "Qarzdorlar",
+      "debts": "Qarzlar",
+      "payments": "To'lovlar",
+      "companies": "Kompaniyalar",
+      "company_debts": "Kompaniya qarzlari",
+      "company_payments": "Kompaniya to'lovlari"
+    }
   },
   "pinGate": {
     "tagline": "Design. Build. Launch. Repeat.",

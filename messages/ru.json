@@ -705,7 +705,16 @@
     "switching": "Переключение...",
     "switchSuccess": "Переключено на {name}",
     "switchError": "Ошибка переключения магазина",
-    "moreActions": "Действия магазина"
+    "moreActions": "Действия магазина",
+    "exportCsv": "Скачать CSV",
+    "exportTable": {
+      "debtors": "Должники",
+      "debts": "Долги",
+      "payments": "Платежи",
+      "companies": "Компании",
+      "company_debts": "Долги компаний",
+      "company_payments": "Платежи компаний"
+    }
   },
   "pinGate": {
     "tagline": "Design. Build. Launch. Repeat.",
