@@ -11,7 +11,8 @@ import {
   FileText,
   HandCoinsIcon,
 } from "lucide-react";
-import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
+import { formatDateUz } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import type { ViewDebtorValue } from "../model";
 
 export interface ViewStatsCardsProps {
@@ -27,6 +28,7 @@ const RATING_LABEL_KEYS = {
 } as const;
 
 export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProps) {
+  const money = useMoney();
   const { debtor, stats, rating, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate } = value;
   const t = useTranslations("stats");
   const tRating = useTranslations("rating");
@@ -83,7 +85,7 @@ export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProp
               <Banknote className={iconClass} />
             </CardHeader>
             <CardContent>
-              <div className={`${amountClass} break-words`}>{formatCurrencyUzs(stats.remaining)}</div>
+              <div className={`${amountClass} break-words`}>{money(stats.remaining)}</div>
             </CardContent>
           </Card>
 
@@ -95,7 +97,7 @@ export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProp
             <CardContent>
               {lastPayment ? (
                 <>
-                  <div className={`${amountClass} break-words`}>{formatCurrencyUzs(lastPayment.amount)}</div>
+                  <div className={`${amountClass} break-words`}>{money(lastPayment.amount)}</div>
                   <div className="text-muted-foreground text-xs tabular-nums">{formatDateUz(lastPayment.date)}</div>
                 </>
               ) : (
@@ -126,7 +128,7 @@ export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProp
               <BadgeDollarSign className={iconClass} />
             </CardHeader>
             <CardContent>
-              <div className={`${amountClass} break-words`}>{formatCurrencyUzs(stats.totalDebtAdded || 0)}</div>
+              <div className={`${amountClass} break-words`}>{money(stats.totalDebtAdded || 0)}</div>
             </CardContent>
           </Card>
 
@@ -137,7 +139,7 @@ export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProp
             </CardHeader>
             <CardContent>
               <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-green-600"}`}>
-                {formatCurrencyUzs(stats.totalPaid)}
+                {money(stats.totalPaid)}
               </div>
             </CardContent>
           </Card>
@@ -149,7 +151,7 @@ export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProp
             </CardHeader>
             <CardContent>
               <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-red-600"}`}>
-                {formatCurrencyUzs(stats.remaining)}
+                {money(stats.remaining)}
               </div>
             </CardContent>
           </Card>

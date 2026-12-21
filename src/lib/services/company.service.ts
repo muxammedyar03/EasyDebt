@@ -3,6 +3,7 @@
  * Returns Domain types only.
  */
 
+import { companyDayRange } from "@/lib/company-report-date";
 import type { Prisma } from "@prisma/client";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { serializableTransaction } from "@/lib/security/serializable";
@@ -219,11 +220,8 @@ export class CompanyService {
     };
   }
 
-  private getTodayDateRange() {
-    return {
-      gte: new Date(new Date().setHours(0, 0, 0, 0)),
-      lte: new Date(new Date().setHours(23, 59, 59, 999)),
-    };
+  private async getTodayDateRange(clientId: number) {
+    return companyDayRange(new Date(), await settingsRepository.getTimeZone(clientId));
   }
 
   async companiesCount(clientId: number): Promise<number> {
@@ -246,25 +244,25 @@ export class CompanyService {
   }
 
   async todayDebtsCount(clientId: number): Promise<number> {
-    return companyDebtRepository.count({ client_id: clientId, created_at: this.getTodayDateRange() });
+    return companyDebtRepository.count({ client_id: clientId, created_at: await this.getTodayDateRange(clientId) });
   }
 
   async todayDebtsAmount(clientId: number): Promise<number> {
     const result = await companyDebtRepository.aggregate({
       client_id: clientId,
-      created_at: this.getTodayDateRange(),
+      created_at: await this.getTodayDateRange(clientId),
     });
     return result._sum.amount?.toNumber() ?? 0;
   }
 
   async todayPaymentsCount(clientId: number): Promise<number> {
-    return companyPaymentRepository.count({ client_id: clientId, created_at: this.getTodayDateRange() });
+    return companyPaymentRepository.count({ client_id: clientId, created_at: await this.getTodayDateRange(clientId) });
   }
 
   async todayPaymentsAmount(clientId: number): Promise<number> {
     const result = await companyPaymentRepository.aggregate({
       client_id: clientId,
-      created_at: this.getTodayDateRange(),
+      created_at: await this.getTodayDateRange(clientId),
     });
     return result._sum.amount?.toNumber() ?? 0;
   }

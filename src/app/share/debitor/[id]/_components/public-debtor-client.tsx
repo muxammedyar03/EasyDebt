@@ -8,7 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ViewStatsCards } from "@/features/view-debtor/ui/stats-cards";
 import { ViewDebtorTimeline } from "@/features/view-debtor/ui/debtor-timeline";
 import { Phone, MapPin, Calendar, Landmark, CheckCircle2, AlertCircle } from "lucide-react";
-import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
+import { formatDateUz } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { getPaymentTypeClass } from "@/lib/utils";
 import type { ViewDebtorComputed } from "@/features/view-debtor/model";
 import type { DebtorDomain } from "@/types/domain";
@@ -20,6 +21,7 @@ interface PublicDebtorClientProps {
 }
 
 export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorClientProps) {
+  const money = useMoney();
   const t = useTranslations("publicShare");
   const { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate } = initialViewValue;
 
@@ -118,7 +120,7 @@ export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorCli
               <div className="bg-muted/30 flex flex-col justify-between rounded-xl border p-5 md:ml-auto md:w-80">
                 <div className="space-y-1">
                   <span className="text-muted-foreground text-xs">{t("currentBalance")}</span>
-                  <div className="text-2xl font-medium tabular-nums">{formatCurrencyUzs(stats.remaining)}</div>
+                  <div className="text-2xl font-medium tabular-nums">{money(stats.remaining)}</div>
                   <p className="text-muted-foreground text-xs font-medium">{t("balanceDue")}</p>
                 </div>
 
@@ -180,7 +182,7 @@ export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorCli
                               {formatDateUz(debt.createdAt, true)}
                             </TableCell>
                             <TableCell className="text-destructive text-right font-medium tabular-nums">
-                              {formatCurrencyUzs(debt.amount)}
+                              {money(debt.amount)}
                             </TableCell>
                             <TableCell className="max-w-[300px] truncate font-normal">
                               {debt.description || "—"}
@@ -252,7 +254,7 @@ export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorCli
                                 {formatDateUz(payment.createdAt, true)}
                               </TableCell>
                               <TableCell className="text-right font-medium text-emerald-700 tabular-nums dark:text-emerald-400">
-                                {formatCurrencyUzs(payment.amount)}
+                                {money(payment.amount)}
                               </TableCell>
                               <TableCell>
                                 <Badge

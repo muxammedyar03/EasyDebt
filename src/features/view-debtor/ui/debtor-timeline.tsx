@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrencyLabel } from "@/lib/shop-locale-context";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,7 @@ function paymentTypeLabel(type: string | null | undefined, cash: string, click: 
 
 export function ViewDebtorTimeline({ timeline, variant = "public" }: ViewDebtorTimelineProps) {
   const t = useTranslations("debtor");
-  const tCommon = useTranslations("common");
+  const currencyLabel = useCurrencyLabel();
   const tPayment = useTranslations("payment");
   const dashboardStyle = variant === "dashboard";
 
@@ -76,7 +77,7 @@ export function ViewDebtorTimeline({ timeline, variant = "public" }: ViewDebtorT
                     </div>
                     <p className="text-foreground shrink-0 text-right text-sm font-semibold tabular-nums sm:text-base">
                       {sign}
-                      {amount} {tCommon("som")}
+                      {amount} {currencyLabel}
                     </p>
                   </div>
                 </li>
@@ -117,7 +118,7 @@ export function ViewDebtorTimeline({ timeline, variant = "public" }: ViewDebtorT
                       className={`hidden h-8 items-center px-3 text-sm font-bold lg:flex ${e.type === "PAYMENT" ? "text-green-700" : "text-red-600"}`}
                     >
                       {e.type === "DEBT" ? "+" : "-"}
-                      {amount} {tCommon("som")}
+                      {amount} {currencyLabel}
                     </p>
                     <div className="text-muted-foreground flex text-sm lg:hidden">
                       {paymentLabel ? (

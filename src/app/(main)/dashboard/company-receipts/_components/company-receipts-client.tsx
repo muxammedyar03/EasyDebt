@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
+import { formatDateUz } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { getErrorMessage } from "@/lib/errors";
 
 type ReceiptRow = {
@@ -45,6 +46,7 @@ async function fetchReceipts(page: number, fallbackError: string): Promise<ListR
 }
 
 export function CompanyReceiptsClient() {
+  const money = useMoney();
   const t = useTranslations("companyTransactions");
   const queryClient = useQueryClient();
   const [page, setPage] = React.useState(1);
@@ -139,7 +141,7 @@ export function CompanyReceiptsClient() {
                   <TableRow key={`${row.kind}-${row.id}`}>
                     <TableCell>{formatDateUz(new Date(row.createdAt), true)}</TableCell>
                     <TableCell className="font-medium">{row.companyName}</TableCell>
-                    <TableCell className="tabular-nums">{formatCurrencyUzs(row.amount)}</TableCell>
+                    <TableCell className="tabular-nums">{money(row.amount)}</TableCell>
                     <TableCell>
                       <Badge variant="secondary">
                         {row.kind === "DEBT" ? t("debt") : `${t("payment")} · ${paymentTypeLabel(row.paymentType)}`}

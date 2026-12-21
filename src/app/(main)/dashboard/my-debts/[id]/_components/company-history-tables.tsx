@@ -5,7 +5,8 @@ import { Download, ExternalLink } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
+import { formatDateUz } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { getPaymentTypeClass } from "@/lib/utils";
 import {
   companyDebtReceiptUrl,
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function CompanyHistoryTables({ kind, company }: Props) {
+  const money = useMoney();
   const [page, setPage] = React.useState(1);
   const perPage = 10;
 
@@ -53,7 +55,7 @@ export function CompanyHistoryTables({ kind, company }: Props) {
                     return (
                       <TableRow key={d.id}>
                         <TableCell>{formatDateUz(d.createdAt, true)}</TableCell>
-                        <TableCell className="font-semibold text-red-600">{formatCurrencyUzs(d.amount)}</TableCell>
+                        <TableCell className="font-semibold text-red-600">{money(d.amount)}</TableCell>
                         <TableCell className="max-w-[280px] truncate">{d.note || "—"}</TableCell>
                         <TableCell>
                           {d.receiptPath ? (
@@ -145,7 +147,7 @@ export function CompanyHistoryTables({ kind, company }: Props) {
                   return (
                     <TableRow key={p.id}>
                       <TableCell>{formatDateUz(p.createdAt, true)}</TableCell>
-                      <TableCell className="font-semibold text-emerald-600">{formatCurrencyUzs(p.amount)}</TableCell>
+                      <TableCell className="font-semibold text-emerald-600">{money(p.amount)}</TableCell>
                       <TableCell>
                         <Badge className={getPaymentTypeClass(p.paymentType as "CASH" | "CLICK" | "CARD")}>
                           {p.paymentType}

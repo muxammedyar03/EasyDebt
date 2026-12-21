@@ -7,6 +7,9 @@ jest.mock("@/lib/services/payment-reminder.service", () => ({
   paymentReminderService: { findDueReminders: jest.fn() },
 }));
 jest.mock("@/lib/prisma", () => ({ prisma: { $transaction: jest.fn() } }));
+jest.mock("@/entities/settings/api/settings.repository", () => ({
+  settingsRepository: { getTimeZone: jest.fn().mockResolvedValue("Asia/Tashkent") },
+}));
 jest.mock("@/lib/notifications", () => ({ createNotificationInTransaction: jest.fn() }));
 
 const due = {

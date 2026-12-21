@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrencyLabel } from "@/lib/shop-locale-context";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -138,7 +139,7 @@ function roleLabel(role: AuditActorRole) {
 
 export function RecentActionItem({ action }: { action: RecentAuditAction }) {
   const t = useTranslations("audit");
-  const tCommon = useTranslations("common");
+  const currencyLabel = useCurrencyLabel();
   const locale = useLocale();
   const numberLocale = locale === "ru" ? "ru-RU" : "uz-UZ";
   const label = actionLabel(action.action, action.entityType);
@@ -151,7 +152,7 @@ export function RecentActionItem({ action }: { action: RecentAuditAction }) {
     hourCycle: "h23",
     timeZone: "Asia/Samarkand",
   }).format(new Date(action.createdAt));
-  const money = action.amount === null ? null : `${action.amount.toLocaleString(numberLocale)} ${tCommon("som")}`;
+  const money = action.amount === null ? null : `${action.amount.toLocaleString(numberLocale)} ${currencyLabel}`;
   const subjectName = action.subjectName ?? action.actor?.displayName ?? t("system");
 
   return (

@@ -17,23 +17,25 @@ import {
 } from "lucide-react";
 import type { CashReport, CashReportRow } from "@/lib/services/reports.service";
 import { REPORT_PAGE_SIZE, reportPeriod, type ReportRange } from "@/lib/report-query";
-import { companyDay, COMPANY_TIME_ZONE } from "@/lib/company-report-date";
+import { companyDay } from "@/lib/company-report-date";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { formatCurrencyUzs } from "@/lib/format";
+import { useMoney, useShopLocale } from "@/lib/shop-locale-context";
 import { getPaymentTypeClass } from "@/lib/utils";
 
 type Props = { report: CashReport; debtLimit: number };
 
 export default function CashClient({ report, debtLimit }: Props) {
+  const money = useMoney();
+  const { timeZone } = useShopLocale();
   const t = useTranslations("reports");
   const tDashboard = useTranslations("dashboard");
   const tPayment = useTranslations("payment");
   const common = useTranslations("common");
   const locale = useLocale();
   const dateLocale = locale === "ru" ? "ru-RU" : "uz-UZ";
-  const today = companyDay().toISOString().slice(0, 10);
+  const today = companyDay(new Date(), timeZone).toISOString().slice(0, 10);
   const { date: selectedDate, range: timeRange, paymentsPage, debtsPage } = report.query;
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -65,7 +67,7 @@ export default function CashClient({ report, debtLimit }: Props) {
     else current.setUTCDate(current.getUTCDate() + direction * (timeRange === "week" ? 7 : 1));
     setDate(current.toISOString().slice(0, 10));
   };
-  const period = reportPeriod(report.query);
+  const period = reportPeriod(report.query, timeZone);
   const labelDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString(dateLocale, { timeZone: "UTC" });
   const getDateRangeText = () =>
     period.from === period.to ? labelDate(period.from) : `${labelDate(period.from)} — ${labelDate(period.to)}`;
@@ -141,9 +143,7 @@ export default function CashClient({ report, debtLimit }: Props) {
               <HandCoinsIcon className="text-muted-foreground size-4" />
             </div>
             <div>
-              <div className="text-foreground text-xl font-semibold tabular-nums">
-                {formatCurrencyUzs(totals.totalDebts)}
-              </div>
+              <div className="text-foreground text-xl font-semibold tabular-nums">{money(totals.totalDebts)}</div>
             </div>
           </div>
 
@@ -153,9 +153,7 @@ export default function CashClient({ report, debtLimit }: Props) {
               <Banknote className="text-muted-foreground size-4" />
             </div>
             <div>
-              <div className="text-foreground text-xl font-semibold tabular-nums">
-                {formatCurrencyUzs(totals.totalPayments)}
-              </div>
+              <div className="text-foreground text-xl font-semibold tabular-nums">{money(totals.totalPayments)}</div>
             </div>
           </div>
         </div>
@@ -231,7 +229,7 @@ export default function CashClient({ report, debtLimit }: Props) {
               <Wallet className="text-muted-foreground h-4 w-4" />
             </div>
             <div>
-              <div className="text-xl font-semibold tabular-nums">{formatCurrencyUzs(totals.cash)}</div>
+              <div className="text-xl font-semibold tabular-nums">{money(totals.cash)}</div>
             </div>
           </div>
           <div className="bg-card rounded-xl border p-4">
@@ -240,7 +238,7 @@ export default function CashClient({ report, debtLimit }: Props) {
               <CreditCard className="text-muted-foreground h-4 w-4" />
             </div>
             <div>
-              <div className="text-xl font-semibold tabular-nums">{formatCurrencyUzs(totals.card)}</div>
+              <div className="text-xl font-semibold tabular-nums">{money(totals.card)}</div>
             </div>
           </div>
 
@@ -250,7 +248,7 @@ export default function CashClient({ report, debtLimit }: Props) {
               <Smartphone className="text-muted-foreground h-4 w-4" />
             </div>
             <div>
-              <div className="text-xl font-semibold tabular-nums">{formatCurrencyUzs(totals.click)}</div>
+              <div className="text-xl font-semibold tabular-nums">{money(totals.click)}</div>
             </div>
           </div>
         </div>
@@ -265,7 +263,7 @@ export default function CashClient({ report, debtLimit }: Props) {
             <div>
               <h2 className="text-lg font-semibold">{t("paymentsList")}</h2>
               <p className="text-muted-foreground pb-4 text-base">
-                {t("totalAmount", { amount: formatCurrencyUzs(totals.totalPayments) })}
+                {t("totalAmount", { amount: money(totals.totalPayments) })}
               </p>
               <div>
                 <div className="space-y-3">
@@ -281,7 +279,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                         <div className="space-y-1">
                           <p className="font-medium">{payment.debtor_name}</p>
                           <p className="text-muted-foreground text-sm">
-                            {new Date(payment.created_at).toLocaleString(dateLocale, { timeZone: COMPANY_TIME_ZONE })}
+                            {new Date(payment.created_at).toLocaleString(dateLocale, { timeZone })}
                           </p>
                           {payment.note && (
                             <p className="text-muted-foreground text-sm">{t("notePrefix", { note: payment.note })}</p>
@@ -290,7 +288,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                         <div className="space-y-2">
                           <p className="text-muted-foreground text-sm">{t("totalDebtLabel")}</p>
                           <p className="text-foreground font-medium tabular-nums">
-                            {formatCurrencyUzs(Number(payment.debitor_total_debt))}
+                            {money(Number(payment.debitor_total_debt))}
                           </p>
                         </div>
                         <Badge
@@ -313,7 +311,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                             {paymentTypeLabel(payment.payment_type)}
                           </Badge>
                           <span className="text-foreground w-full text-end font-semibold tabular-nums lg:w-36">
-                            {formatCurrencyUzs(Number(payment.amount))}
+                            {money(Number(payment.amount))}
                           </span>
                         </div>
                       </Link>
@@ -329,7 +327,7 @@ export default function CashClient({ report, debtLimit }: Props) {
             <div>
               <h2 className="text-lg font-semibold">{t("debtsList")}</h2>
               <p className="text-muted-foreground pb-4 text-base">
-                {t("totalAmount", { amount: formatCurrencyUzs(totals.totalDebts) })}
+                {t("totalAmount", { amount: money(totals.totalDebts) })}
               </p>
               <div>
                 <div className="space-y-3">
@@ -347,7 +345,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                             <div className="space-y-1">
                               <p className="font-medium">{debt.debtor_name}</p>
                               <p className="text-muted-foreground text-sm">
-                                {new Date(debt.created_at).toLocaleString(dateLocale, { timeZone: COMPANY_TIME_ZONE })}
+                                {new Date(debt.created_at).toLocaleString(dateLocale, { timeZone })}
                               </p>
                               {debt.note && <p className="text-muted-foreground text-sm">{debt.note}</p>}
                             </div>
@@ -362,11 +360,11 @@ export default function CashClient({ report, debtLimit }: Props) {
                             <div>
                               <p className="text-muted-foreground text-sm">{t("totalDebtLabel")}</p>
                               <p className="text-foreground font-medium tabular-nums">
-                                {formatCurrencyUzs(Number(debt.debitor_total_debt))}
+                                {money(Number(debt.debitor_total_debt))}
                               </p>
                             </div>
                             <span className="text-foreground flex font-semibold tabular-nums lg:hidden lg:justify-end lg:text-end">
-                              {formatCurrencyUzs(Number(debt.amount))}
+                              {money(Number(debt.amount))}
                             </span>
                           </div>
                           <Badge
@@ -376,7 +374,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                             {debtLimitStatus(debt).label}
                           </Badge>
                           <span className="text-foreground hidden font-semibold tabular-nums lg:flex lg:justify-end lg:text-end">
-                            {formatCurrencyUzs(Number(debt.amount))}
+                            {money(Number(debt.amount))}
                           </span>
                         </Link>
                       );

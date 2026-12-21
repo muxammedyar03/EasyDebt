@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoney } from "@/lib/shop-locale-context";
 import * as React from "react";
 import { Minus, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -25,6 +26,7 @@ type CompaniesTableProps = {
  */
 export function CompaniesTable({ companies }: CompaniesTableProps) {
   const t = useTranslations("myDebts");
+  const money = useMoney();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [debtCompany, setDebtCompany] = React.useState<CompanyView | null>(null);
@@ -74,7 +76,7 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
         accessorKey: "totalDebt",
         header: () => <div className="w-full text-right">{t("colDebt")}</div>,
         cell: ({ row }) => (
-          <div className="text-right text-base font-bold tabular-nums">{row.original.totalDebtFormatted}</div>
+          <div className="text-right text-base font-bold tabular-nums">{money(row.original.totalDebt)}</div>
         ),
       },
       {
@@ -118,7 +120,7 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
         ),
       },
     ],
-    [t],
+    [t, money],
   );
 
   const table = useReactTable({

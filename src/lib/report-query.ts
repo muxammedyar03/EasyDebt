@@ -4,8 +4,11 @@ export type ReportRange = "daily" | "week" | "month";
 export type ReportQuery = { date: string; range: ReportRange; paymentsPage: number; debtsPage: number };
 export const REPORT_PAGE_SIZE = 50;
 
-export function parseReportQuery(params: Record<string, string | string[] | undefined>): ReportQuery {
-  const date = params.date ?? companyDay().toISOString().slice(0, 10);
+export function parseReportQuery(
+  params: Record<string, string | string[] | undefined>,
+  timeZone?: string,
+): ReportQuery {
+  const date = params.date ?? companyDay(new Date(), timeZone).toISOString().slice(0, 10);
   const range = params.range ?? "daily";
   if (
     typeof date !== "string" ||
@@ -28,7 +31,7 @@ export function parseReportQuery(params: Record<string, string | string[] | unde
   };
 }
 
-export function reportPeriod(query: Pick<ReportQuery, "date" | "range">) {
+export function reportPeriod(query: Pick<ReportQuery, "date" | "range">, timeZone?: string) {
   const from = parseCompanyDay(query.date);
   if (!from) throw new Error("Invalid report date");
   const to = new Date(from);
@@ -40,7 +43,7 @@ export function reportPeriod(query: Pick<ReportQuery, "date" | "range">) {
   return {
     from: from.toISOString().slice(0, 10),
     to: to.toISOString().slice(0, 10),
-    gte: companyDayRange(from).gte,
-    lt: new Date(companyDayRange(to).lte.getTime() + 1),
+    gte: companyDayRange(from, timeZone).gte,
+    lt: new Date(companyDayRange(to, timeZone).lte.getTime() + 1),
   };
 }

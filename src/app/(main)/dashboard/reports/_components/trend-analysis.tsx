@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrencyLabel } from "@/lib/shop-locale-context";
 import * as React from "react";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -19,11 +20,11 @@ interface TrendAnalysisProps {
 
 export function TrendAnalysis({ trends }: TrendAnalysisProps) {
   const t = useTranslations("reports");
-  const tCommon = useTranslations("common");
+  const currencyLabel = useCurrencyLabel();
 
   const formatValue = (value: number, format?: "currency" | "number") => {
     if (format === "currency") {
-      return new Intl.NumberFormat("uz-UZ").format(value) + " " + tCommon("som");
+      return new Intl.NumberFormat("uz-UZ").format(value) + " " + currencyLabel;
     }
     return value.toString();
   };

@@ -1,15 +1,13 @@
-import { COMPANY_TIME_ZONE } from "../company-report-date";
-
 /**
  * Fills the missing PAST days of the debtor history in one statement.
- *  $1 = client id, $2 = today's business date. Today is written separately with exact live numbers.
+ *  $1 = client id, $2 = today's business date, $3 = shop time zone (IANA name). Today is written separately with exact live numbers.
  * Existing rows are never touched (DO NOTHING), so history recorded on the day stays as it was
  * even if debtors or entries are deleted later.
  * Outstanding debt = net sum of every ledger row (reversal rows are negative); the per-day
  * "added" figures only count entries that were not cancelled.
  * Prisma timestamps are UTC timestamp WITHOUT time zone, hence the two conversions.
  */
-const day = (column: string) => `((${column} AT TIME ZONE 'UTC') AT TIME ZONE '${COMPANY_TIME_ZONE}')::date`;
+const day = (column: string) => `((${column} AT TIME ZONE 'UTC') AT TIME ZONE $3::text)::date`;
 
 export const backfillDebtorSnapshotsSql = `
 WITH ledger AS (

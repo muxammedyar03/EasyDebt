@@ -28,15 +28,15 @@ export type CashReportTotals = {
 };
 const serialize = (row: DbRow): CashReportRow => ({ ...row, created_at: row.created_at.toISOString() });
 
-function parameters(clientId: number, query: ReportQuery) {
+function parameters(clientId: number, query: ReportQuery, timeZone?: string) {
   if (!Number.isSafeInteger(clientId) || clientId <= 0) throw new Error("Client context required");
-  const period = reportPeriod(query);
+  const period = reportPeriod(query, timeZone);
   return [clientId, period.gte, period.lt];
 }
 
 export class ReportsService {
-  async getDashboardReport(clientId: number, query: ReportQuery) {
-    const params = parameters(clientId, query);
+  async getDashboardReport(clientId: number, query: ReportQuery, timeZone?: string) {
+    const params = parameters(clientId, query, timeZone);
     return prisma.$transaction(
       async (tx) => {
         const [totals] = await tx.$queryRawUnsafe<CashReportTotals[]>(reportTotalsSql, ...params);
@@ -71,8 +71,13 @@ export class ReportsService {
   }
 
   /** Await the consumer for backpressure; cancel/failure rejects and closes the DB snapshot. */
-  async exportReport(clientId: number, query: ReportQuery, consume: (rows: CashReportRow[]) => Promise<void>) {
-    const params = parameters(clientId, query);
+  async exportReport(
+    clientId: number,
+    query: ReportQuery,
+    consume: (rows: CashReportRow[]) => Promise<void>,
+    timeZone?: string,
+  ) {
+    const params = parameters(clientId, query, timeZone);
     await prisma.$transaction(
       async (tx) => {
         let kind = "",

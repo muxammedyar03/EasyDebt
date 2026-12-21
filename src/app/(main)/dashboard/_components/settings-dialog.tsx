@@ -9,6 +9,16 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { STORE_NAME_MAX_LENGTH, STORE_NAME_SETTING_KEY } from "@/lib/store-name";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useShopLocale } from "@/lib/shop-locale-context";
+import {
+  CURRENCIES,
+  CURRENCY_CODES,
+  CURRENCY_SETTING_KEY,
+  TIME_ZONES,
+  TIME_ZONE_SETTING_KEY,
+  timeZoneOffsetLabel,
+} from "@/lib/shop-locale";
 
 interface SettingsDialogProps {
   open: boolean;
@@ -29,6 +39,9 @@ export function SettingsDialog({
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
+  const shopLocale = useShopLocale();
+  const [currency, setCurrency] = React.useState<string>(shopLocale.currency);
+  const [timeZone, setTimeZone] = React.useState<string>(shopLocale.timeZone);
   const [debtLimit, setDebtLimit] = React.useState(initialDebtLimit.toString());
   const [overdueDays, setOverdueDays] = React.useState(initialOverdueDays.toString());
   const [storeName, setStoreName] = React.useState(initialStoreName);
@@ -38,7 +51,9 @@ export function SettingsDialog({
     setDebtLimit(initialDebtLimit.toString());
     setOverdueDays(initialOverdueDays.toString());
     setStoreName(initialStoreName);
-  }, [initialDebtLimit, initialOverdueDays, initialStoreName]);
+    setCurrency(shopLocale.currency);
+    setTimeZone(shopLocale.timeZone);
+  }, [initialDebtLimit, initialOverdueDays, initialStoreName, shopLocale.currency, shopLocale.timeZone]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +99,21 @@ export function SettingsDialog({
             }),
           }),
         );
+      }
+
+      for (const [key, value, initial] of [
+        [CURRENCY_SETTING_KEY, currency, shopLocale.currency],
+        [TIME_ZONE_SETTING_KEY, timeZone, shopLocale.timeZone],
+      ] as const) {
+        if (value !== initial) {
+          requests.push(
+            fetch("/api/settings", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ key, value }),
+            }),
+          );
+        }
       }
 
       if (requests.length === 0) {
@@ -136,8 +166,42 @@ export function SettingsDialog({
             />
             <p className="text-muted-foreground text-sm">{t("storeNameHint")}</p>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>{t("currency")}</Label>
+              <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CURRENCY_CODES.map((code) => (
+                    <SelectItem key={code} value={code}>
+                      {code} · {CURRENCIES[code].label} · {CURRENCIES[code].name[locale === "ru" ? "ru" : "uz"]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-muted-foreground text-sm">{t("currencyHint")}</p>
+            </div>
+            <div className="space-y-2">
+              <Label>{t("timeZone")}</Label>
+              <Select value={timeZone} onValueChange={setTimeZone}>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIME_ZONES.map((zone) => (
+                    <SelectItem key={zone} value={zone}>
+                      {zone.replace("_", " ")} (UTC{timeZoneOffsetLabel(zone)})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-muted-foreground text-sm">{t("timeZoneHint")}</p>
+            </div>
+          </div>
           <div className="space-y-2">
-            <Label htmlFor="debt_limit">{t("debtLimit", { currency: tCommon("som") })}</Label>
+            <Label htmlFor="debt_limit">{t("debtLimit", { currency: CURRENCIES[shopLocale.currency].label })}</Label>
             <Input
               id="debt_limit"
               type="text"
@@ -150,7 +214,7 @@ export function SettingsDialog({
               required
             />
             <p className="text-muted-foreground text-sm">
-              {t("currentLimit", { amount: formatNumber(debtLimit), currency: tCommon("som") })}
+              {t("currentLimit", { amount: formatNumber(debtLimit), currency: CURRENCIES[shopLocale.currency].label })}
             </p>
           </div>
           <div className="space-y-2">

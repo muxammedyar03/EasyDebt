@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrencyLabel } from "@/lib/shop-locale-context";
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, FileDown, ChevronLeft, ChevronRight } from "lucide-react";
@@ -45,6 +46,7 @@ export function AuditLogsTable({
 }: AuditLogsTableProps) {
   const t = useTranslations("audit");
   const tCommon = useTranslations("common");
+  const currencyLabel = useCurrencyLabel();
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -54,7 +56,7 @@ export function AuditLogsTable({
   const [isExporting, setIsExporting] = React.useState(false);
   const undoable = new Set(undoableIds);
   const cancellable = new Set(cancellableIds);
-  const formatAmount = (amount: number) => `${amount.toLocaleString(locale)} ${tCommon("som")}`;
+  const formatAmount = (amount: number) => `${amount.toLocaleString(locale)} ${currencyLabel}`;
 
   // Search handler
   const handleSearch = React.useCallback(() => {
