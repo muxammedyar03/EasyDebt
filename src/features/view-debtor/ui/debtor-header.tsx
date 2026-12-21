@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, FileText, MoreHorizontal, Plus, Minus, Printer, Share2 } from "lucide-react";
+import { ArrowLeft, FileText, History, MoreHorizontal, Plus, Minus, Printer, Share2 } from "lucide-react";
+import { useCan } from "@/lib/permissions-context";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,6 +34,8 @@ export function ViewDebtorHeader({
   const router = useRouter();
   const t = useTranslations("debtor");
   const tCommon = useTranslations("common");
+  const tAudit = useTranslations("audit");
+  const canViewAudit = useCan("audit.view");
   const { debtor } = value;
 
   return (
@@ -104,6 +107,12 @@ export function ViewDebtorHeader({
               >
                 <Printer className="mr-2 size-4" />
                 {t("printReceipt")}
+              </DropdownMenuItem>
+            )}
+            {canViewAudit && (
+              <DropdownMenuItem onSelect={() => router.push(`/dashboard/audit-logs?debtor=${debtor.id}`)}>
+                <History className="mr-2 size-4" />
+                {tAudit("auditForDebtor")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
