@@ -4,6 +4,7 @@ import { EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NotificationItem } from "./notifications-client";
+import { NotificationActions } from "./notification-actions";
 import { cn } from "@/lib/utils";
 import { formatDateUz } from "@/lib/format";
 
@@ -69,6 +70,8 @@ export function NotificationCardDesktop({
           {n.message}
         </div>
       </div>
+
+      <NotificationActions n={n} />
 
       {/* Action Button */}
       <div className="flex-shrink-0">

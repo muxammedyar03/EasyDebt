@@ -835,7 +835,17 @@
     "read": "Прочитанные",
     "typeOverdue": "Просрочено",
     "typeLimitExceeded": "Превышен лимит",
-    "typeHosting": "Напоминание о хостинге"
+    "typeHosting": "Напоминание о хостинге",
+    "groupsLabel": "Типы",
+    "openProfile": "Открыть профиль",
+    "takePayment": "Принять оплату",
+    "group": {
+      "all": "Все",
+      "PAYMENT_REMINDER": "Напоминания",
+      "OVERDUE_PAYMENT": "Просроченные",
+      "DEBT_LIMIT_EXCEEDED": "Лимит",
+      "HOSTING_REMINDER": "Хостинг"
+    }
   },
   "profile": {
     "title": "Настройки профиля",

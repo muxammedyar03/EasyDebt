@@ -835,7 +835,17 @@
     "read": "O'qilgan",
     "typeOverdue": "Muddati o'tgan",
     "typeLimitExceeded": "Limitdan oshdi",
-    "typeHosting": "Hosting eslatma"
+    "typeHosting": "Hosting eslatma",
+    "groupsLabel": "Turlar",
+    "openProfile": "Profilni ochish",
+    "takePayment": "To'lov olish",
+    "group": {
+      "all": "Hammasi",
+      "PAYMENT_REMINDER": "Eslatmalar",
+      "OVERDUE_PAYMENT": "Muddati o'tgan",
+      "DEBT_LIMIT_EXCEEDED": "Limit",
+      "HOSTING_REMINDER": "Hosting"
+    }
   },
   "profile": {
     "title": "Profil sozlamalari",

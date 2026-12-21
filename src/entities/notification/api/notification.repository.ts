@@ -23,6 +23,10 @@ export class NotificationRepository {
   async count(where: Prisma.NotificationWhereInput) {
     return prisma.notification.count({ where });
   }
+
+  async groupByType(where: Prisma.NotificationWhereInput) {
+    return prisma.notification.groupBy({ by: ["type"], where, _count: { _all: true } });
+  }
 }
 
 export const notificationRepository = new NotificationRepository();

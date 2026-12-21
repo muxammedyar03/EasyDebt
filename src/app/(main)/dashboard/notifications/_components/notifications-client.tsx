@@ -21,7 +21,18 @@ export type NotificationItem = {
   is_read: boolean;
   created_at: string;
   created_at_text: string;
+  debtor_external_id?: string | null;
+  debtor_name?: string | null;
+  debtor_total_debt?: number | null;
 };
+
+/** Order of the groups on the page; each is one notification type. */
+export const NOTIFICATION_GROUPS = [
+  "PAYMENT_REMINDER",
+  "OVERDUE_PAYMENT",
+  "DEBT_LIMIT_EXCEEDED",
+  "HOSTING_REMINDER",
+] as const;
 
 interface Props {
   items: NotificationItem[];
@@ -31,9 +42,19 @@ interface Props {
   query: string;
   type?: string;
   read?: string;
+  unreadByType?: Record<string, number>;
 }
 
-export default function NotificationsClient({ items, total, page, pageSize, query, type, read }: Props) {
+export default function NotificationsClient({
+  items,
+  total,
+  page,
+  pageSize,
+  query,
+  type,
+  read,
+  unreadByType = {},
+}: Props) {
   const t = useTranslations("notifications");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -65,17 +86,54 @@ export default function NotificationsClient({ items, total, page, pageSize, quer
         read={read ?? ""}
       />
 
-      <div className="divide-y rounded-md border">
+      <nav className="flex flex-wrap gap-2" aria-label={t("groupsLabel")}>
+        {[undefined, ...NOTIFICATION_GROUPS].map((group) => {
+          const active = (type || undefined) === group;
+          const count = group
+            ? (unreadByType[group] ?? 0)
+            : Object.values(unreadByType).reduce((sum, value) => sum + value, 0);
+          return (
+            <Button
+              key={group ?? "all"}
+              size="sm"
+              variant={active ? "default" : "outline"}
+              onClick={() => updateParams({ type: group, read: undefined, page: "1" })}
+              className="gap-2"
+            >
+              {group ? t(`group.${group}`) : t("group.all")}
+              {count > 0 && <span className="bg-background/20 rounded-full px-1.5 text-xs tabular-nums">{count}</span>}
+            </Button>
+          );
+        })}
+      </nav>
+
+      <div className="space-y-4">
         {items.length === 0 ? (
-          <div className="text-muted-foreground p-6 text-center text-sm">{t("empty")}</div>
+          <div className="text-muted-foreground rounded-md border p-6 text-center text-sm">{t("empty")}</div>
         ) : (
-          items.map((n) =>
-            isMobile ? (
-              <NotificationCardMobile key={n.id} n={n} updateParams={updateParams} />
-            ) : (
-              <NotificationCardDesktop key={n.id} n={n} updateParams={updateParams} />
-            ),
-          )
+          // Without a type filter the page is split into one section per type.
+          (type ? [type] : NOTIFICATION_GROUPS).map((group) => {
+            const groupItems = items.filter((n) => n.type === group);
+            if (!groupItems.length) return null;
+            return (
+              <section key={group} aria-label={t(`group.${group}`)}>
+                {!type && (
+                  <h2 className="text-muted-foreground mb-2 text-sm font-medium">
+                    {t(`group.${group}`)} ({groupItems.length})
+                  </h2>
+                )}
+                <div className="divide-y rounded-md border">
+                  {groupItems.map((n) =>
+                    isMobile ? (
+                      <NotificationCardMobile key={n.id} n={n} updateParams={updateParams} />
+                    ) : (
+                      <NotificationCardDesktop key={n.id} n={n} updateParams={updateParams} />
+                    ),
+                  )}
+                </div>
+              </section>
+            );
+          })
         )}
       </div>
 

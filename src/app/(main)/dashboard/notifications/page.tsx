@@ -52,10 +52,14 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       message: string;
       is_read: boolean;
       created_at: string;
+      debtor_external_id?: string | null;
+      debtor_name?: string | null;
+      debtor_total_debt?: number | null;
     }>;
     total: number;
     page: number;
     pageSize: number;
+    unreadByType?: Record<string, number>;
   };
 
   const serialized = data.notifications.map((n) => {
@@ -77,6 +81,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         query={q}
         type={type}
         read={readParam}
+        unreadByType={data.unreadByType ?? {}}
       />
     </Suspense>
   );
