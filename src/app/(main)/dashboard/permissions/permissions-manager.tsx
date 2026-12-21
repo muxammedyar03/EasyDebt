@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, ChevronLeft, ChevronRight, Expand, Loader2, Search, ShieldCheck } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Expand, Loader2, Search } from "lucide-react";
 import { effectivePermission, PERMISSION_GROUPS, type PermissionKey } from "@/lib/security/permission-catalog";
 import type { DebtorEntryMode } from "@/lib/debtor-entry-mode";
 
@@ -202,7 +202,6 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
             <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
         )}
-        <ShieldCheck className="text-primary size-6" />
         <div>
           <h1 className="text-2xl font-medium">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
@@ -239,10 +238,8 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
                   </button>
                 ))}
               </div>
-              <h2 className="font-semibold">{t("platformToStores")}</h2>
-              <p className="text-muted-foreground text-sm">{t("platformDescription")}</p>
               <CheckGroup
-                title={t("generalPages")}
+                title={t("platformToStores")}
                 items={allPages.flatMap((p) => [
                   { key: p.key, label: p.label },
                   ...p.actions.map((a) => ({ key: a.key, label: `${p.label} · ${a.label}` })),
@@ -255,32 +252,34 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
           )}
           {scope === "client" && (
             <>
-              <section className="space-y-3">
-                <h2 className="font-semibold">{t("staff")}</h2>
-                <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {data.users.map((user) => (
-                    <button
-                      key={user.id}
-                      type="button"
-                      onClick={() => {
-                        setUserId(user.id);
-                        setPageKey(allPages[0].key);
-                      }}
-                      className="flex items-center justify-between rounded-lg border p-3 text-left hover:border-blue-500"
-                    >
-                      <span>
-                        <strong className="block">
-                          {[user.first_name, user.last_name].filter(Boolean).join(" ") || user.username}
-                        </strong>
-                        <small className="text-muted-foreground">
-                          {user.username} · {user.role}
-                        </small>
-                      </span>
-                      <ChevronRight className="size-4" />
-                    </button>
-                  ))}
-                </div>
-              </section>
+              {data.users.length > 0 && (
+                <section className="space-y-3">
+                  <h2 className="font-semibold">{t("staff")}</h2>
+                  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                    {data.users.map((user) => (
+                      <button
+                        key={user.id}
+                        type="button"
+                        onClick={() => {
+                          setUserId(user.id);
+                          setPageKey(allPages[0].key);
+                        }}
+                        className="flex items-center justify-between rounded-lg border p-3 text-left hover:border-blue-500"
+                      >
+                        <span>
+                          <strong className="block">
+                            {[user.first_name, user.last_name].filter(Boolean).join(" ") || user.username}
+                          </strong>
+                          <small className="text-muted-foreground">
+                            {user.username} · {user.role}
+                          </small>
+                        </span>
+                        <ChevronRight className="size-4" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
               <CheckGroup
                 title={t("storePages")}
                 items={allPages.map((p) => ({ key: p.key, label: p.label }))}
@@ -425,13 +424,13 @@ function CheckGroup({
     );
   return (
     <div className="rounded-xl border">
-      <div className="flex flex-wrap items-center gap-2 border-b p-3">
+      <div className="flex flex-wrap items-center gap-2 border-b p-1.5 px-3">
         <strong className="mr-auto">{title}</strong>
         <label className="flex items-center gap-2 rounded-lg border px-2">
           <Search className="size-4" />
           <input
             aria-label={`${title} ${t("search")}`}
-            className="max-w-36 bg-transparent py-1 outline-none"
+            className="max-w-56 bg-transparent py-1.5 outline-none"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             placeholder={t("search")}
@@ -440,26 +439,28 @@ function CheckGroup({
         <span className="text-muted-foreground text-xs">
           {selected}/{visible.length}
         </span>
-        <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => toggleAll(false)}>
+        <button type="button" className="rounded border px-2 py-2 text-xs" onClick={() => toggleAll(false)}>
           {t("clear")}
         </button>
-        <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => toggleAll(true)}>
+        <button type="button" className="rounded border px-2 py-2 text-xs" onClick={() => toggleAll(true)}>
           {t("all")}
         </button>
         <button
           type="button"
-          className="rounded border p-1"
+          className="rounded border p-2"
           onClick={() => setExpanded(!expanded)}
           aria-label={t("expand")}
         >
           <Expand className="size-4" />
         </button>
       </div>
-      <div className={`grid gap-1 overflow-auto p-3 sm:grid-cols-2 ${expanded ? "max-h-[80vh]" : "max-h-64"}`}>
+      <div
+        className={`grid gap-x-2 overflow-auto p-3 sm:grid-cols-2 xl:grid-cols-3 ${expanded ? "max-h-[80vh]" : "max-h-96"}`}
+      >
         {visible.map((item) => (
           <label
             key={item.key}
-            className="hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-lg p-2 text-sm"
+            className={`hover:bg-muted/50 ${visible.length > 3 ? "border-b" : ""} flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm`}
           >
             <input
               type="checkbox"
