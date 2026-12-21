@@ -44,7 +44,7 @@ export function CustomersTableWrap({
           params.delete("search");
         }
         params.set("page", "1");
-        router.push(`/dashboard/customers?${params.toString()}`);
+        router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
       }, 500);
     },
     [router, searchParams],
@@ -58,13 +58,13 @@ export function CustomersTableWrap({
       params.set("rating", rating);
     }
     params.set("page", "1");
-    router.push(`/dashboard/customers?${params.toString()}`);
+    router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
   };
 
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.set("page", page.toString());
-    router.push(`/dashboard/customers?${params.toString()}`);
+    router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
   };
 
   const handleSortToggle = (field: string) => {
@@ -74,21 +74,21 @@ export function CustomersTableWrap({
       params.set("sortField", field);
       params.set("sortOrder", "asc");
       params.set("page", "1");
-      router.push(`/dashboard/customers?${params.toString()}`);
+      router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
       return;
     }
 
     if (currentSortOrder === "asc") {
       params.set("sortOrder", "desc");
       params.set("page", "1");
-      router.push(`/dashboard/customers?${params.toString()}`);
+      router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
       return;
     }
 
     params.delete("sortField");
     params.delete("sortOrder");
     params.set("page", "1");
-    router.push(`/dashboard/customers?${params.toString()}`);
+    router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
   };
 
   return (

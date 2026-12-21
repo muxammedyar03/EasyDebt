@@ -108,7 +108,8 @@
     "goToFirstPage": "Birinchi sahifaga",
     "goToPreviousPage": "Oldingi sahifaga",
     "goToNextPage": "Keyingi sahifaga",
-    "goToLastPage": "Oxirgi sahifaga"
+    "goToLastPage": "Oxirgi sahifaga",
+    "rating": "Reyting"
   },
   "stats": {
     "info": "Ma'lumotlar",
@@ -383,7 +384,10 @@
     "confirmBulkDelete": "{count} ta qarzdorni o'chirmoqchimisiz?",
     "bulkDeleteSuccess": "Tanlangan qarzdorlar muvaffaqiyatli o'chirildi",
     "confirmDelete": "Qarzdorni o'chirmoqchimisiz?",
-    "exportSuccess": "{count} ta qarzdor Excel fayliga yuklandi"
+    "exportSuccess": "{count} ta qarzdor Excel fayliga yuklandi",
+    "viewsLabel": "Ko'rinish",
+    "viewList": "Ro'yxat",
+    "viewRatings": "Reyting"
   },
   "debtorFilters": {
     "title": "Filtrlar",
@@ -429,7 +433,11 @@
     "customDays": "Yoki o'zingiz kiriting",
     "daysUnit": "kun",
     "daysSincePayment": "To'lovdan beri",
-    "daysSincePaymentHint": "Oxirgi to'lovdan necha kun o'tgan"
+    "daysSincePaymentHint": "Oxirgi to'lovdan necha kun o'tgan",
+    "ratingLabel": "Reyting",
+    "ratingAll": "Barcha reytinglar",
+    "tagLabel": "Teg",
+    "tagAll": "Barcha teglar"
   },
   "forceDeleteDebtor": {
     "title": "Ishonchingiz komilmi?",
@@ -1172,5 +1180,48 @@
     "title": "Sahifa topilmadi",
     "description": "Manzil noto'g'ri yoki sahifa o'chirilgan bo'lishi mumkin.",
     "home": "Bosh sahifaga qaytish"
+  },
+  "mobileCard": {
+    "select": "{name}ni tanlash",
+    "call": "Qo'ng'iroq qilish",
+    "swipeHint": "o'ngga suring: to'lov · chapga: qarz"
+  },
+  "bulk": {
+    "toolbar": "Tanlanganlar bilan amallar",
+    "selected": "{count} ta tanlandi",
+    "reminder": "Eslatma qo'yish",
+    "tag": "Teg",
+    "share": "Havola yuborish",
+    "export": "Eksport",
+    "delete": "O'chirish",
+    "clear": "Bekor qilish",
+    "error": "Amalni bajarib bo'lmadi",
+    "reminderTitle": "{count} ta qarzdorga eslatma",
+    "reminderDesc": "Belgilangan vaqtda sizga bildirishnoma keladi.",
+    "reminderWhen": "Qachon eslatilsin",
+    "reminderNote": "Izoh (ixtiyoriy)",
+    "reminderDone": "{count} ta eslatma qo'yildi",
+    "save": "Saqlash",
+    "tagTitle": "{count} ta qarzdorga teg",
+    "tagDesc": "Masalan: qo'shni, ustachi, ulgurji. Teg bo'yicha ro'yxatni saralash mumkin.",
+    "tagPlaceholder": "Teg nomi",
+    "tagAdd": "Qo'shish",
+    "tagRemove": "Olib tashlash",
+    "tagAdded": "Teg qo'shildi",
+    "tagRemoved": "Teg olib tashlandi",
+    "shareTitle": "{count} ta havola tayyor",
+    "shareDesc": "Har bir qarzdorga o'z havolasini yuboring yoki hammasini nusxalang.",
+    "shareMessage": "Assalomu alaykum, {name}! Qarzingiz bo'yicha ma'lumot: {url}",
+    "noPhone": "Telefon yo'q",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "copyAll": "Hammasini nusxalash",
+    "copiedAll": "Hamma havolalar nusxalandi",
+    "colName": "Ism",
+    "colPhone": "Telefon",
+    "colAddress": "Manzil",
+    "colDebt": "Qarz",
+    "colTags": "Teglar",
+    "exported": "{count} ta qarzdor eksport qilindi"
   }
 }

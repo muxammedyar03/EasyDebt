@@ -34,6 +34,12 @@ const nextConfig = {
         destination: "/dashboard",
         permanent: true,
       },
+      // Ratings are now a view of the debtors page.
+      {
+        source: "/dashboard/customers",
+        destination: "/dashboard/debtors?view=ratings",
+        permanent: true,
+      },
       // Push settings now live in the profile, under the notifications tab.
       {
         source: "/dashboard/push-notifications",

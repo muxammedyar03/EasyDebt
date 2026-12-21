@@ -53,7 +53,7 @@ export function CustomersTable({
         params.delete("search");
       }
       params.set("page", "1");
-      router.push(`/dashboard/customers?${params.toString()}`);
+      router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
     },
     [router, searchParams],
   );
@@ -66,13 +66,13 @@ export function CustomersTable({
       params.set("rating", rating);
     }
     params.set("page", "1");
-    router.push(`/dashboard/customers?${params.toString()}`);
+    router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
   };
 
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.set("page", page.toString());
-    router.push(`/dashboard/customers?${params.toString()}`);
+    router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
   };
 
   const handleSortToggle = (field: string) => {
@@ -83,7 +83,7 @@ export function CustomersTable({
       params.set("sortField", field);
       params.set("sortOrder", "asc");
       params.set("page", "1");
-      router.push(`/dashboard/customers?${params.toString()}`);
+      router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
       return;
     }
 
@@ -91,7 +91,7 @@ export function CustomersTable({
     if (currentSortOrder === "asc") {
       params.set("sortOrder", "desc");
       params.set("page", "1");
-      router.push(`/dashboard/customers?${params.toString()}`);
+      router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
       return;
     }
 
@@ -99,7 +99,7 @@ export function CustomersTable({
     params.delete("sortField");
     params.delete("sortOrder");
     params.set("page", "1");
-    router.push(`/dashboard/customers?${params.toString()}`);
+    router.push(`/dashboard/debtors?${(params.set("view", "ratings"), params).toString()}`);
   };
 
   // Debounce search on input change to avoid resetting pagination unexpectedly

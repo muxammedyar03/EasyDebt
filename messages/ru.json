@@ -108,7 +108,8 @@
     "goToFirstPage": "На первую страницу",
     "goToPreviousPage": "На предыдущую страницу",
     "goToNextPage": "На следующую страницу",
-    "goToLastPage": "На последнюю страницу"
+    "goToLastPage": "На последнюю страницу",
+    "rating": "Рейтинг"
   },
   "stats": {
     "info": "Данные",
@@ -383,7 +384,10 @@
     "confirmBulkDelete": "Удалить {count} должников?",
     "bulkDeleteSuccess": "Выбранные должники успешно удалены",
     "confirmDelete": "Удалить должника?",
-    "exportSuccess": "{count} должников загружено в Excel"
+    "exportSuccess": "{count} должников загружено в Excel",
+    "viewsLabel": "Вид",
+    "viewList": "Список",
+    "viewRatings": "Рейтинг"
   },
   "debtorFilters": {
     "title": "Фильтры",
@@ -429,7 +433,11 @@
     "customDays": "Или введите своё",
     "daysUnit": "дн.",
     "daysSincePayment": "С последнего платежа",
-    "daysSincePaymentHint": "Сколько дней прошло с последнего платежа"
+    "daysSincePaymentHint": "Сколько дней прошло с последнего платежа",
+    "ratingLabel": "Рейтинг",
+    "ratingAll": "Все рейтинги",
+    "tagLabel": "Тег",
+    "tagAll": "Все теги"
   },
   "forceDeleteDebtor": {
     "title": "Вы уверены?",
@@ -1172,5 +1180,48 @@
     "title": "Страница не найдена",
     "description": "Адрес неверный, или страница была удалена.",
     "home": "Вернуться на главную"
+  },
+  "mobileCard": {
+    "select": "Выбрать {name}",
+    "call": "Позвонить",
+    "swipeHint": "вправо: оплата · влево: долг"
+  },
+  "bulk": {
+    "toolbar": "Действия с выбранными",
+    "selected": "Выбрано: {count}",
+    "reminder": "Напоминание",
+    "tag": "Тег",
+    "share": "Отправить ссылки",
+    "export": "Экспорт",
+    "delete": "Удалить",
+    "clear": "Отменить",
+    "error": "Не удалось выполнить действие",
+    "reminderTitle": "Напоминание для {count} должников",
+    "reminderDesc": "В указанное время вам придёт уведомление.",
+    "reminderWhen": "Когда напомнить",
+    "reminderNote": "Комментарий (необязательно)",
+    "reminderDone": "Поставлено напоминаний: {count}",
+    "save": "Сохранить",
+    "tagTitle": "Тег для {count} должников",
+    "tagDesc": "Например: сосед, мастер, оптовик. По тегу можно фильтровать список.",
+    "tagPlaceholder": "Название тега",
+    "tagAdd": "Добавить",
+    "tagRemove": "Убрать",
+    "tagAdded": "Тег добавлен",
+    "tagRemoved": "Тег убран",
+    "shareTitle": "Готово ссылок: {count}",
+    "shareDesc": "Отправьте каждому должнику его ссылку или скопируйте все сразу.",
+    "shareMessage": "Здравствуйте, {name}! Информация о вашем долге: {url}",
+    "noPhone": "Нет телефона",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "copyAll": "Копировать все",
+    "copiedAll": "Все ссылки скопированы",
+    "colName": "Имя",
+    "colPhone": "Телефон",
+    "colAddress": "Адрес",
+    "colDebt": "Долг",
+    "colTags": "Теги",
+    "exported": "Экспортировано должников: {count}"
   }
 }

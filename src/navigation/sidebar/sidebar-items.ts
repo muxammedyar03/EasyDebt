@@ -61,12 +61,6 @@ export const sidebarItems: NavGroup[] = [
         icon: UserCog,
         permission: "debtors.view",
       },
-      {
-        title: "nav.customerRatings",
-        url: "/dashboard/customers",
-        icon: Users,
-        permission: "customers.view",
-      },
     ],
   },
   {

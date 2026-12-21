@@ -29,6 +29,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { DebtorView } from "@/types/view";
 import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
+import { RatingBadge, TagChips } from "@/components/status/rating-badge";
 import { formatDateUz } from "@/lib/format";
 import {
   PrintConfirmDialog,
@@ -67,7 +68,10 @@ const FirstNameCell = ({ row }: { row: Row<DebtorView> }) => {
       }}
       className="flex cursor-pointer items-center justify-between gap-2 text-base font-semibold"
     >
-      {row.original.firstName}
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="truncate">{row.original.firstName}</span>
+        <TagChips tags={row.original.tags} />
+      </span>
       <ReminderIndicatorCell row={row} />
     </div>
   );
@@ -445,6 +449,14 @@ export const createDashboardColumns = (context?: ColumnsContext): ColumnDef<Debt
     cell: ({ row }) => <DebtAmountCell row={row} />,
     enableSorting: true,
     enableHiding: false,
+  },
+  {
+    id: "rating",
+    accessorKey: "rating",
+    header: ({ column }) => <TranslatedColumnHeader column={column} titleKey="rating" />,
+    cell: ({ row }) => <RatingBadge rating={row.original.rating} />,
+    enableSorting: false,
+    enableHiding: true,
   },
   {
     accessorKey: "status",
