@@ -145,9 +145,10 @@ export function ChartAreaInteractive({ chartData }: ChartAreaInteractiveProps) {
                 });
               }}
             />
+            {/* No `defaultIndex`: recharts reads `state.tooltipTicks.length` on mount when it is set, and
+                tooltipTicks is undefined while the chart has no measured size, which crashes the page. */}
             <ChartTooltip
               cursor={false}
-              defaultIndex={isMobile || filteredData.length === 0 ? undefined : Math.min(10, filteredData.length - 1)}
               content={
                 <ChartTooltipContent
                   labelFormatter={(value) => {

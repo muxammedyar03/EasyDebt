@@ -3,9 +3,49 @@ import type { PlanId } from "@/lib/billing/plans";
 
 type Copy = {
   nav: { features: string; audience: string; pricing: string; demo: string; login: string; register: string };
-  hero: { badge: string; title: string; subtitle: string; primary: string; secondary: string; note: string };
+  hero: {
+    badge: string;
+    title: string;
+    titleAccent: string;
+    subtitle: string;
+    primary: string;
+    secondary: string;
+    note: string;
+    /** Labels for the three hero stats (trial days, setup minutes, currencies). */
+    statLabels: [string, string, string];
+    card: {
+      title: string;
+      live: string;
+      overdue: string;
+      dueToday: string;
+      paid: string;
+      collected: string;
+      collectedNote: string;
+      /** Sample customer names used in the decorative mockups. */
+      names: [string, string, string];
+    };
+  };
   audience: { title: string; subtitle: string; items: { title: string; text: string }[] };
-  features: { title: string; subtitle: string; items: { title: string; text: string }[] };
+  features: {
+    title: string;
+    subtitle: string;
+    items: { title: string; text: string }[];
+    /** Labels inside the small UI mockups of the feature cards. */
+    visual: {
+      debtorPaid: string;
+      cash: string;
+      card: string;
+      receipt: string;
+      reminder: string;
+      reminderText: string;
+      rating: string;
+      supplier: string;
+      weekly: string;
+      seller: string;
+      permAdd: string;
+      permDelete: string;
+    };
+  };
   pricing: {
     title: string;
     subtitle: string;
@@ -36,12 +76,24 @@ export const LANDING_COPY: Record<AppLocale, Copy> = {
     },
     hero: {
       badge: "Nasiya daftari endi telefoningizda",
-      title: "Do'kondagi qarzlarni daftarsiz, aniq va tez yuriting",
+      title: "Do'kondagi qarzlarni daftarsiz,",
+      titleAccent: "aniq va tez yuriting",
       subtitle:
         "EasyDebt kim qancha qarzdorligini, kim qachon to'lashini va o'zingiz yetkazib beruvchilarga qancha qarzdor ekaningizni bitta joyda ko'rsatadi.",
       primary: "14 kun bepul sinab ko'rish",
       secondary: "Demoni ko'rish",
       note: "Karta kerak emas. 2 daqiqada ishga tushadi.",
+      statLabels: ["kun bepul sinov", "daqiqada ishga tushadi", "valyuta: UZS, KZT, RUB"],
+      card: {
+        title: "Jami qarzdorlik",
+        live: "Jonli hisob",
+        overdue: "Muddati o'tgan",
+        dueToday: "Bugun to'laydi",
+        paid: "To'landi",
+        collected: "Shu oy yig'ildi",
+        collectedNote: "Oldingi oyga nisbatan",
+        names: ["Aleksey Petrov", "Marina Sokolova", "Igor Smirnov"],
+      },
     },
     audience: {
       title: "Kimlar uchun",
@@ -66,6 +118,20 @@ export const LANDING_COPY: Record<AppLocale, Copy> = {
         { title: "Mijozga havola", text: "Mijoz o'z qarzini havola yoki QR orqali o'zi ko'radi." },
         { title: "Xodimlar va ruxsatlar", text: "Sotuvchi faqat kerakli amallarni bajara oladi." },
       ],
+      visual: {
+        debtorPaid: "65% to'landi",
+        cash: "Naqd",
+        card: "Karta",
+        receipt: "Chek",
+        reminder: "Eslatma",
+        reminderText: "bugun to'lash kuni",
+        rating: "Reyting",
+        supplier: "Ulgurji baza",
+        weekly: "Haftalik tushum",
+        seller: "Sotuvchi",
+        permAdd: "Qarz qo'shish",
+        permDelete: "Qarzni o'chirish",
+      },
     },
     pricing: {
       title: "Narxlar",
@@ -114,12 +180,24 @@ export const LANDING_COPY: Record<AppLocale, Copy> = {
     },
     hero: {
       badge: "Тетрадь долгов теперь в телефоне",
-      title: "Ведите долги покупателей без тетради: точно и быстро",
+      title: "Ведите долги покупателей без тетради:",
+      titleAccent: "точно и быстро",
       subtitle:
         "EasyDebt показывает в одном месте, кто сколько должен, кто когда заплатит и сколько вы сами должны поставщикам.",
       primary: "Попробовать 14 дней бесплатно",
       secondary: "Посмотреть демо",
       note: "Карта не нужна. Запуск за 2 минуты.",
+      statLabels: ["дней бесплатно", "минуты на запуск", "валюты: UZS, KZT, RUB"],
+      card: {
+        title: "Общий долг",
+        live: "Онлайн-учёт",
+        overdue: "Просрочен",
+        dueToday: "Платит сегодня",
+        paid: "Оплачено",
+        collected: "Собрано за месяц",
+        collectedNote: "К прошлому месяцу",
+        names: ["Алексей Петров", "Марина Соколова", "Игорь Смирнов"],
+      },
     },
     audience: {
       title: "Для кого",
@@ -144,6 +222,20 @@ export const LANDING_COPY: Record<AppLocale, Copy> = {
         { title: "Ссылка для покупателя", text: "Покупатель сам видит свой долг по ссылке или QR." },
         { title: "Сотрудники и права", text: "Продавец делает только то, что вы разрешили." },
       ],
+      visual: {
+        debtorPaid: "65% оплачено",
+        cash: "Наличные",
+        card: "Карта",
+        receipt: "Чек",
+        reminder: "Напоминание",
+        reminderText: "сегодня срок оплаты",
+        rating: "Рейтинг",
+        supplier: "Оптовая база",
+        weekly: "Выручка за неделю",
+        seller: "Продавец",
+        permAdd: "Добавить долг",
+        permDelete: "Удалить долг",
+      },
     },
     pricing: {
       title: "Цены",
