@@ -70,6 +70,8 @@ it("checks the acting user's manage permission", async () => {
 });
 
 it("writes a same-shop grant and its audit record in one transaction", async () => {
+  // Only SUPER_ADMIN may change permissions; shop admins are rejected in the first tests above.
+  (getSession as jest.Mock).mockResolvedValue({ ...session, role: "SUPER_ADMIN" });
   const tx = {
     $executeRaw: jest.fn(),
     client: { findUnique: jest.fn().mockResolvedValue({ is_active: true }) },
@@ -108,6 +110,8 @@ it("writes a same-shop grant and its audit record in one transaction", async () 
 });
 
 it("rejects a grant when the shop has disabled that feature", async () => {
+  // Only SUPER_ADMIN may change permissions; shop admins are rejected in the first tests above.
+  (getSession as jest.Mock).mockResolvedValue({ ...session, role: "SUPER_ADMIN" });
   const tx = {
     $executeRaw: jest.fn(),
     client: { findUnique: jest.fn().mockResolvedValue({ is_active: true }) },

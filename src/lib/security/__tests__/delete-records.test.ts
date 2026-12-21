@@ -127,9 +127,46 @@ describe("delete-records", () => {
     expect(tx.debtor.deleteMany).not.toHaveBeenCalled();
   });
 
-  it("verifyForceDeleteActor enforces SUPER_ADMIN role, rate limit, active status, and password", async () => {
+  it("deleteEmptyRecords removes a debtor that only has reminders, together with its reminders", async () => {
+    const tx = {
+      $queryRaw: jest.fn().mockResolvedValue([{ id: 10 }]),
+      debt: { count: jest.fn().mockResolvedValue(0) },
+      payment: { count: jest.fn().mockResolvedValue(0) },
+      paymentReminder: { count: jest.fn().mockResolvedValue(2), deleteMany: jest.fn() },
+      notification: { deleteMany: jest.fn() },
+      debtor: {
+        findMany: jest.fn().mockResolvedValue([{ id: 10, first_name: "Ali", last_name: "Valiyev" }]),
+        deleteMany: jest.fn(),
+      },
+      auditLog: { create: jest.fn() },
+    };
+    jest.mocked(serializableTransaction).mockImplementation(async (fn) => fn(tx as never));
+
+    await deleteEmptyRecords("debtor", 5, [10], 99);
+
+    const scope = { debtor_id: { in: [10] }, client_id: 5 };
+    expect(tx.paymentReminder.deleteMany).toHaveBeenCalledWith({ where: scope });
+    expect(tx.notification.deleteMany).toHaveBeenCalledWith({ where: scope });
+    expect(tx.debtor.deleteMany).toHaveBeenCalledWith({ where: { id: { in: [10] }, client_id: 5 } });
+  });
+
+  it("verifyForceDeleteActor lets an ADMIN with the right password confirm a delete", async () => {
+    jest.mocked(takeSensitiveAttempt).mockResolvedValue(true);
+    jest.mocked(prisma.user.findUnique).mockResolvedValueOnce({
+      id: 1,
+      role: "ADMIN",
+      is_active: true,
+      password: "hashed",
+    } as never);
+    jest.mocked(bcrypt.compare).mockResolvedValueOnce(true as never);
     await expect(
-      verifyForceDeleteActor({ userId: 1, username: "adm", clientId: 1, role: "ADMIN" }, "secret"),
+      verifyForceDeleteActor({ userId: 1, username: "adm", clientId: 1, role: "ADMIN" }, "correct"),
+    ).resolves.toBeUndefined();
+  });
+
+  it("verifyForceDeleteActor enforces role, rate limit, active status, and password", async () => {
+    await expect(
+      verifyForceDeleteActor({ userId: 1, username: "usr", clientId: 1, role: "USER" }, "secret"),
     ).rejects.toMatchObject({ status: 403 });
 
     await expect(

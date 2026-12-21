@@ -57,8 +57,9 @@ export async function deleteEmptyRecords(kind: "debtor" | "company", clientId: n
         tx.payment.count({ where }),
         tx.paymentReminder.count({ where }),
       ]);
-      if (debts + payments + reminders > 0) {
-        throw new RecordDeletionError("Records with financial history or reminders cannot be deleted", {
+      // Reminders are only scheduled follow-ups, so they do not count as history and go with the debtor.
+      if (debts + payments > 0) {
+        throw new RecordDeletionError("Records with financial history cannot be deleted without confirmation", {
           code: "HAS_FINANCIAL_HISTORY",
           counts: { debts, payments, reminders },
         });
@@ -79,8 +80,11 @@ export async function deleteEmptyRecords(kind: "debtor" | "company", clientId: n
             where: { id: { in: ids }, client_id: clientId },
             select: { id: true, name: true },
           });
-    if (kind === "debtor") await tx.debtor.deleteMany({ where: { id: { in: ids }, client_id: clientId } });
-    else await tx.company.deleteMany({ where: { id: { in: ids }, client_id: clientId } });
+    if (kind === "debtor") {
+      await tx.paymentReminder.deleteMany({ where });
+      await tx.notification.deleteMany({ where });
+      await tx.debtor.deleteMany({ where: { id: { in: ids }, client_id: clientId } });
+    } else await tx.company.deleteMany({ where: { id: { in: ids }, client_id: clientId } });
     await tx.auditLog.create({
       data: {
         client_id: clientId,
@@ -95,7 +99,7 @@ export async function deleteEmptyRecords(kind: "debtor" | "company", clientId: n
 
 /**
  * Permanently deletes debtors along with their debts, payments, reminders, and notifications
- * within the current tenant. Intended exclusively for verified SUPER_ADMIN force-deletion.
+ * within the current tenant. Callers must first pass `verifyForceDeleteActor`.
  */
 export async function forceDeleteDebtors(clientId: number, ids: number[], actorId: number) {
   return serializableTransaction(async (tx) => {
@@ -166,12 +170,12 @@ export async function forceDeleteDebtors(clientId: number, ids: number[], actorI
 }
 
 /**
- * Verifies that the caller is an active SUPER_ADMIN with a valid current password
- * and is within the sensitive-action rate limit before performing a force delete.
+ * Verifies that the caller is an active ADMIN or SUPER_ADMIN with a valid current password
+ * and is within the sensitive-action rate limit before deleting a debtor that has history.
  */
 export async function verifyForceDeleteActor(session: JWTPayload, password: string | undefined) {
-  if (!can(session, "records.force_delete")) {
-    throw new RecordDeletionError("Only SUPER_ADMIN can force-delete records with history", { status: 403 });
+  if (!can(session, "records.delete")) {
+    throw new RecordDeletionError("You are not allowed to delete records with history", { status: 403 });
   }
   if (typeof password !== "string" || password.length === 0 || password.length > 4096) {
     throw new RecordDeletionError("Password is required for force delete", { status: 400 });
@@ -183,7 +187,8 @@ export async function verifyForceDeleteActor(session: JWTPayload, password: stri
     where: { id: session.userId },
     select: { id: true, role: true, is_active: true, password: true },
   });
-  if (!actor?.is_active || actor.role !== "SUPER_ADMIN" || !(await bcrypt.compare(password, actor.password))) {
+  const allowedRole = actor?.role === "ADMIN" || actor?.role === "SUPER_ADMIN";
+  if (!actor?.is_active || !allowedRole || !(await bcrypt.compare(password, actor.password))) {
     throw new RecordDeletionError("Invalid password", { status: 403 });
   }
 }

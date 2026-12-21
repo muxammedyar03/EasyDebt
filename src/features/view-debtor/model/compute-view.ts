@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { DebtorDomain } from "@/types/domain";
-import { calculatePaymentRating } from "@/entities/debtor/model";
+import { calculatePaymentRating, computeOverdueCycle } from "@/entities/debtor/model";
 import type { TimelineEvent, ViewDebtorStats } from "./types";
 
 /** Result of stats/rating/timeline computation – shared by sync (server) and hook (client after refetch) */
@@ -28,8 +28,8 @@ export function computeViewValueSync(debtor: DebtorDomain, overdueDays: number):
     debts.length === 0
       ? new Date()
       : debts.map((d) => new Date(d.createdAt)).sort((a, b) => a.getTime() - b.getTime())[0];
-  const daysSinceFirstDebt =
-    debts.length === 0 ? 0 : Math.floor((Date.now() - firstDebtDate.getTime()) / (1000 * 60 * 60 * 24));
+  // Days are counted from the shared cycle start, not from the very first debt ever recorded.
+  const daysSinceFirstDebt = computeOverdueCycle(debts, payments).days;
   const debtEvents: TimelineEvent[] = debts.map((d) => ({
     id: `debt-${d.id}`,
     type: "DEBT" as const,
@@ -80,10 +80,7 @@ export function useComputedViewValue(
     return debts.map((d) => new Date(d.createdAt)).sort((a, b) => a.getTime() - b.getTime())[0];
   }, [debts]);
 
-  const daysSinceFirstDebt = useMemo(() => {
-    if (debts.length === 0) return 0;
-    return Math.floor((Date.now() - firstDebtDate.getTime()) / (1000 * 60 * 60 * 24));
-  }, [debts.length, firstDebtDate]);
+  const daysSinceFirstDebt = useMemo(() => computeOverdueCycle(debts, payments).days, [debts, payments]);
 
   const timeline = useMemo(() => {
     const debtEvents: TimelineEvent[] = debts.map((d) => ({

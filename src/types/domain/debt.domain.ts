@@ -22,6 +22,8 @@ export type DebtDomain = {
   items: DebtItem[] | null;
   createdAt: Date;
   createdBy: number;
+  /** Set on a cancellation row: the id of the debt it cancels. */
+  reversesId?: number | null;
 
   // Relations (optional)
   debtor?: DebtorDomain;

@@ -343,7 +343,7 @@ const DropdownActionsCell = ({ row, context }: { row: Row<DebtorView>; context?:
       const result = await deleteDebtorById(row.original.id);
 
       if (!result.ok) {
-        if (shouldPromptForceDelete(result, context?.isSuperAdmin)) {
+        if (shouldPromptForceDelete(result)) {
           setForceDeleteTarget({
             ids: [row.original.id],
             subjectLabel: name.trim(),

@@ -3,10 +3,12 @@ import { POST } from "../route";
 import { getSession } from "@/lib/auth";
 import { hasPermission } from "@/lib/security/permission-access";
 import { prisma } from "@/lib/prisma";
+import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
 
 jest.mock("@/lib/auth", () => ({ getSession: jest.fn() }));
 jest.mock("@/lib/security/permission-access", () => ({ hasPermission: jest.fn() }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
+jest.mock("@/lib/security/refresh-debtor-status", () => ({ refreshDebtorStatus: jest.fn() }));
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     $transaction: jest.fn(),
@@ -192,6 +194,7 @@ describe("POST /api/debtors", () => {
         }),
       }),
     );
+    expect(refreshDebtorStatus).toHaveBeenCalledWith(expect.anything(), 77, 15);
   });
 
   it("creates batch debtors with itemized debts atomically", async () => {

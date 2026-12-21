@@ -27,6 +27,8 @@ export type PaymentDomain = {
   resetsRating: boolean;
   createdAt: Date;
   createdBy: number;
+  /** Set on a cancellation row: the id of the payment it cancels. */
+  reversesId?: number | null;
 
   // Relations (optional)
   debtor?: DebtorDomain;

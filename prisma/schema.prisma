@@ -117,6 +117,7 @@ model Debtor {
   address           String?
   total_debt        Decimal   @default(0) @db.Decimal(10, 2)
   last_payment_date DateTime?
+  overdue_since     DateTime?
   is_overdue        Boolean   @default(false)
   created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt
@@ -134,6 +135,7 @@ model Debtor {
   @@index([created_by])
   @@index([created_at])
   @@index([is_overdue])
+  @@index([overdue_since])
   @@index([last_payment_date])
   @@index([external_id])
   @@index([client_id])

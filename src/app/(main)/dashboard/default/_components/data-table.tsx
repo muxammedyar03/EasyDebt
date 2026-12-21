@@ -169,7 +169,7 @@ export function DataTable({
         const result = await deleteDebtorById(debtorId);
 
         if (!result.ok) {
-          if (shouldPromptForceDelete(result, isSuperAdmin)) {
+          if (shouldPromptForceDelete(result)) {
             const target = displayedData.find((d) => d.id === debtorId);
             setForceDeleteTarget({
               ids: [debtorId],
@@ -189,7 +189,7 @@ export function DataTable({
         toast.error(tDashboard("deleteError"));
       }
     },
-    [displayedData, isSuperAdmin, refreshDebtors, tDashboard],
+    [displayedData, refreshDebtors, tDashboard],
   );
 
   const handleReorder = React.useCallback(

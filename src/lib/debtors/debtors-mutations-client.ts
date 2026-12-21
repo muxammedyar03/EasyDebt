@@ -51,8 +51,8 @@ export async function deleteDebtorById(
   return parseDeleteResponse(response);
 }
 
-export function shouldPromptForceDelete(result: DeleteDebtorsResult, isSuperAdmin?: boolean): boolean {
-  return Boolean(isSuperAdmin && !result.ok && result.status === 409 && result.code === "HAS_FINANCIAL_HISTORY");
+export function shouldPromptForceDelete(result: DeleteDebtorsResult): boolean {
+  return Boolean(!result.ok && result.status === 409 && result.code === "HAS_FINANCIAL_HISTORY");
 }
 
 export async function bulkDeleteDebtors(

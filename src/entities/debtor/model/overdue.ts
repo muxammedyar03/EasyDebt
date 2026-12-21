@@ -3,6 +3,7 @@
  * Single source of truth for overdue-related calculations.
  */
 import { Prisma } from "@prisma/client";
+import { computeOverdueCycle } from "./cycle";
 
 export interface OverdueSettings {
   goodUntilDays: number;
@@ -16,6 +17,8 @@ export interface OverdueStatus {
   overdueDays: number;
   paidPercent: number;
   thresholdReachedAt?: Date;
+  /** Date the day counter started from; null when nothing is owed. */
+  startedAt?: Date | null;
 }
 
 export interface DebtWithPayments {
@@ -111,6 +114,7 @@ export function computeDebtorOverdueStatus(
       isOverdue: false,
       overdueDays: 0,
       paidPercent: 1,
+      startedAt: null,
     };
   }
 
@@ -131,6 +135,7 @@ export function calculateDebtorOverdueStatus(debts: DebtWithPayments[], settings
       isOverdue: false,
       overdueDays: 0,
       paidPercent: 1,
+      startedAt: null,
     };
   }
 
@@ -139,62 +144,26 @@ export function calculateDebtorOverdueStatus(debts: DebtWithPayments[], settings
     (sum, d) => d.payments.reduce((paid, p) => paid.plus(p.amount), sum),
     new Prisma.Decimal(0),
   );
-  const remainingDebt = totalDebt.minus(totalPaid);
   const aggregatePaidPercent = totalDebt.gt(0) ? Math.min(1, totalPaid.div(totalDebt).toNumber()) : 0;
 
-  if (remainingDebt.lte(0)) {
+  // The day counter comes from the shared cycle rule, so every screen counts from the same date.
+  const cycle = computeOverdueCycle(
+    debts.map((d) => ({ amount: d.amount, createdAt: d.createdAt })),
+    debts.flatMap((d) => d.payments),
+    { minPaidPercent: settings.minPaidPercent },
+  );
+
+  if (cycle.balance <= 0 || !cycle.startedAt) {
     return {
       status: "good",
       isOverdue: false,
       overdueDays: 0,
       paidPercent: aggregatePaidPercent,
+      startedAt: null,
     };
   }
 
-  type TransactionItem = DebtWithPayments | { amount: number; createdAt: Date; resetsRating?: boolean };
-  const allTransactions: Array<{ type: "debt" | "payment"; date: Date; amount: number; item: TransactionItem }> = [];
-
-  debts.forEach((debt) => {
-    allTransactions.push({ type: "debt", date: new Date(debt.createdAt), amount: debt.amount, item: debt });
-    debt.payments.forEach((payment) => {
-      allTransactions.push({
-        type: "payment",
-        date: new Date(payment.createdAt),
-        amount: payment.amount,
-        item: payment,
-      });
-    });
-  });
-
-  // A same-day debt precedes a same-day payment; preserve order among equal events.
-  allTransactions.sort((a, b) => a.date.getTime() - b.date.getTime() || (a.type === "debt" ? -1 : 1));
-
-  let lastResetPayment: TransactionItem | null = null;
-  let runningDebt = new Prisma.Decimal(0);
-
-  for (const transaction of allTransactions) {
-    if (transaction.type === "debt") {
-      runningDebt = runningDebt.plus(transaction.amount);
-    } else {
-      const is50Plus =
-        runningDebt.gt(0) && new Prisma.Decimal(transaction.amount).gte(runningDebt.mul(settings.minPaidPercent));
-      if (is50Plus || ("resetsRating" in transaction.item && transaction.item.resetsRating)) {
-        lastResetPayment = transaction.item;
-      }
-      runningDebt = runningDebt.minus(transaction.amount);
-    }
-  }
-
-  const now = new Date();
-  let overdueDays: number;
-
-  if (lastResetPayment) {
-    overdueDays = Math.floor((now.getTime() - new Date(lastResetPayment.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  } else {
-    const firstDebt = [...debts].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())[0];
-    overdueDays = Math.floor((now.getTime() - new Date(firstDebt.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  }
-
+  const overdueDays = cycle.days;
   let status: "good" | "medium" | "bad";
   let isOverdue: boolean;
 
@@ -214,5 +183,6 @@ export function calculateDebtorOverdueStatus(debts: DebtWithPayments[], settings
     isOverdue,
     overdueDays,
     paidPercent: aggregatePaidPercent,
+    startedAt: cycle.startedAt,
   };
 }

@@ -3,6 +3,7 @@
  */
 
 import type { DebtorDomain } from "@/types/domain";
+import { computeOverdueCycle, type CycleEntry } from "./cycle";
 
 export interface PaymentRating {
   score: number;
@@ -10,7 +11,7 @@ export interface PaymentRating {
   color: string;
 }
 
-type TransactionInput = { amount: number; createdAt: Date; resetsRating?: boolean };
+type TransactionInput = CycleEntry;
 
 const MIN_PAYMENT_PERCENT = 0.5;
 const DEFAULT_RATING: PaymentRating = {
@@ -29,42 +30,8 @@ export function calculatePaymentRating(
     return DEFAULT_RATING;
   }
 
-  const now = new Date();
-
-  const sortedDebts = [...debts].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-  const sortedPayments = [...payments].sort(
-    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-  );
-
-  let lastResetPayment: (typeof sortedPayments)[0] | null = null;
-
-  type TransactionItem = (typeof sortedDebts)[0] | (typeof sortedPayments)[0];
-  const allTransactions: Array<{ type: "debt" | "payment"; date: Date; amount: number; item: TransactionItem }> = [
-    ...sortedDebts.map((d) => ({ type: "debt" as const, date: new Date(d.createdAt), amount: d.amount, item: d })),
-    ...sortedPayments.map((p) => ({
-      type: "payment" as const,
-      date: new Date(p.createdAt),
-      amount: p.amount,
-      item: p,
-    })),
-  ].sort((a, b) => a.date.getTime() - b.date.getTime());
-
-  let remainingDebt = 0;
-
-  for (const transaction of allTransactions) {
-    if (transaction.type === "debt") {
-      remainingDebt += transaction.amount;
-    } else {
-      const payment = transaction.item as (typeof sortedPayments)[0];
-      const is50Plus = remainingDebt > 0 && transaction.amount >= remainingDebt * 0.5;
-      if (is50Plus || payment.resetsRating) {
-        lastResetPayment = payment;
-      }
-      remainingDebt -= transaction.amount;
-    }
-  }
-
-  const currentTotalDebt = totalDebtAmount ?? debts.reduce((sum, d) => sum + d.amount, 0);
+  const cycle = computeOverdueCycle(debts, payments, { minPaidPercent: MIN_PAYMENT_PERCENT });
+  const currentTotalDebt = totalDebtAmount ?? cycle.balance;
 
   if (currentTotalDebt <= 0) {
     return {
@@ -74,14 +41,7 @@ export function calculatePaymentRating(
     };
   }
 
-  let avgDays: number;
-
-  if (lastResetPayment) {
-    avgDays = Math.floor((now.getTime() - new Date(lastResetPayment.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  } else {
-    const firstDebt = sortedDebts[0];
-    avgDays = Math.floor((now.getTime() - new Date(firstDebt.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  }
+  const avgDays = cycle.days;
 
   let label: PaymentRating["label"];
   let color: string;
@@ -129,12 +89,6 @@ export function isDebtorOverdue(
     return false;
   }
 
-  const now = new Date();
-  const sortedDebts = [...debts].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-  const sortedPayments = [...payments].sort(
-    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-  );
-
   const currentTotalDebt =
     totalDebtAmount ?? debts.reduce((sum, d) => sum + d.amount, 0) - payments.reduce((sum, p) => sum + p.amount, 0);
 
@@ -142,44 +96,8 @@ export function isDebtorOverdue(
     return false;
   }
 
-  let lastResetPayment: (typeof sortedPayments)[0] | null = null;
-
-  type TransactionItem = (typeof sortedDebts)[0] | (typeof sortedPayments)[0];
-  const allTransactions: Array<{ type: "debt" | "payment"; date: Date; amount: number; item: TransactionItem }> = [
-    ...sortedDebts.map((d) => ({ type: "debt" as const, date: new Date(d.createdAt), amount: d.amount, item: d })),
-    ...sortedPayments.map((p) => ({
-      type: "payment" as const,
-      date: new Date(p.createdAt),
-      amount: p.amount,
-      item: p,
-    })),
-  ].sort((a, b) => a.date.getTime() - b.date.getTime());
-
-  let remainingDebt = 0;
-
-  for (const transaction of allTransactions) {
-    if (transaction.type === "debt") {
-      remainingDebt += transaction.amount;
-    } else {
-      const payment = transaction.item as (typeof sortedPayments)[0];
-      const is50Plus = remainingDebt > 0 && transaction.amount >= remainingDebt * 0.5;
-      if (is50Plus || payment.resetsRating) {
-        lastResetPayment = payment;
-      }
-      remainingDebt -= transaction.amount;
-    }
-  }
-
-  let daysSince: number;
-
-  if (lastResetPayment) {
-    daysSince = Math.floor((now.getTime() - new Date(lastResetPayment.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  } else {
-    const firstDebt = sortedDebts[0];
-    daysSince = Math.floor((now.getTime() - new Date(firstDebt.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  }
-
-  return daysSince > overdueDays;
+  const cycle = computeOverdueCycle(debts, payments, { minPaidPercent: MIN_PAYMENT_PERCENT });
+  return cycle.days > overdueDays;
 }
 
 export function calculateAverageDaysBetweenDebtAndPayment(

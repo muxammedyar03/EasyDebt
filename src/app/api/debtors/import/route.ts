@@ -326,16 +326,18 @@ export async function POST(request: NextRequest) {
             const totalPayments = paymentSumMap.get(debtorId) ?? new Prisma.Decimal(0);
             const totalDebt = totalDebts.minus(totalPayments);
 
+            const overdue = computeDebtorOverdueStatus(
+              debtLedger.get(debtorId) ?? [],
+              paymentLedger.get(debtorId) ?? [],
+              overdueSettings,
+            );
             return tx.debtor.update({
               where: { id: debtorId, client_id: clientId },
               data: {
                 total_debt: totalDebt,
                 last_payment_date: latestPaymentMap.get(debtorId) ?? null,
-                is_overdue: computeDebtorOverdueStatus(
-                  debtLedger.get(debtorId) ?? [],
-                  paymentLedger.get(debtorId) ?? [],
-                  overdueSettings,
-                ).isOverdue,
+                is_overdue: overdue.isOverdue,
+                overdue_since: overdue.startedAt ?? null,
               },
             });
           }),

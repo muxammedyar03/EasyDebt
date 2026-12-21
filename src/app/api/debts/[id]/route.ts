@@ -1,3 +1,4 @@
+import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
 import { hasPermission } from "@/lib/security/permission-access";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -101,6 +102,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         },
         description: `Qarz #${debtId} tahrirlandi (Dev Mode)`,
       });
+
+      // Amount or date changes move the overdue status and its start date.
+      await refreshDebtorStatus(tx, clientId, oldDebt.debtor_id);
 
       return { updatedDebt, oldDebt };
     });

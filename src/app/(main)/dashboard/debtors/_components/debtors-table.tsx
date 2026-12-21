@@ -124,7 +124,7 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
         refresh();
         return;
       }
-      if (shouldPromptForceDelete(result, isSuperAdmin)) {
+      if (shouldPromptForceDelete(result)) {
         setForceDeleteTarget({ ids: selectedIds, counts: result.counts });
         return;
       }
@@ -133,7 +133,7 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
       console.error("Error deleting debtors:", error);
       toast.error(translate("dashboard.deleteError"));
     }
-  }, [isSuperAdmin, selectedIds, refresh, translate, table]);
+  }, [selectedIds, refresh, translate, table]);
 
   const handleDelete = React.useCallback(
     async (id: number) => {
@@ -145,7 +145,7 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
           refresh();
           return;
         }
-        if (shouldPromptForceDelete(result, isSuperAdmin)) {
+        if (shouldPromptForceDelete(result)) {
           const target = debtors.find((d) => d.id === id);
           setForceDeleteTarget({
             ids: [id],
@@ -160,7 +160,7 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
         toast.error(translate("dashboard.deleteError"));
       }
     },
-    [debtors, isSuperAdmin, refresh, translate],
+    [debtors, refresh, translate],
   );
 
   const handleExcelExport = React.useCallback(async () => {

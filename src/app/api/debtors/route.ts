@@ -1,3 +1,4 @@
+import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
 import { hasPermission } from "@/lib/security/permission-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -77,6 +78,9 @@ async function createDebtorInTx(
       },
     });
   }
+
+  // A new debtor with debts starts counting from the first debt.
+  if (normalizedDebts.length > 0) await refreshDebtorStatus(tx, ctx.clientId, debtor.id);
 
   const debtorFullName = `${validatedData.first_name} ${validatedData.last_name}`;
   await tx.auditLog.create({

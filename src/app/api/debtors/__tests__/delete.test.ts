@@ -57,12 +57,12 @@ describe("Debtor delete & force-delete API routes", () => {
     expect(forceDeleteDebtors).not.toHaveBeenCalled();
   });
 
-  it("DELETE /api/debtors/[id] rejects force delete for non-SUPER_ADMIN", async () => {
+  it("DELETE /api/debtors/[id] rejects force delete for a user without delete rights", async () => {
     jest.mocked(getSession).mockResolvedValue({ userId: 2, username: "admin", role: "ADMIN", clientId: 10 });
     jest
       .mocked(verifyForceDeleteActor)
       .mockRejectedValue(
-        new RecordDeletionError("Only SUPER_ADMIN can force-delete records with history", { status: 403 }),
+        new RecordDeletionError("You are not allowed to delete records with history", { status: 403 }),
       );
 
     const req = new NextRequest("http://localhost/api/debtors/5", {

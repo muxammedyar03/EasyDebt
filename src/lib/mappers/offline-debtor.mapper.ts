@@ -1,6 +1,7 @@
 import type { OfflineDebtorItem } from "@/types/offline";
 import type { DebtorDomain, DebtDomain, PaymentDomain } from "@/types/domain";
 import { PaymentTypeDomain } from "@/types/domain/payment.domain";
+import { computeOverdueCycle } from "@/entities/debtor/model/cycle";
 
 /**
  * Maps an OfflineDebtorItem from IndexedDB into a full DebtorDomain entity
@@ -49,7 +50,7 @@ export function offlineDebtorToDomain(offline: OfflineDebtorItem, clientId = 1):
     lastPaymentDate: payments.length ? payments[0].createdAt : null,
     riskStatus: offline.is_overdue ? "high" : "low",
     status: offline.total_debt <= 0 ? "paid_off" : offline.is_overdue ? "overdue" : "active",
-    daysOverdue: offline.is_overdue ? 30 : null,
+    daysOverdue: offline.is_overdue ? computeOverdueCycle(debts, payments).days : null,
     createdAt: new Date(offline.created_at),
     updatedAt: new Date(offline.updated_at),
     createdBy: 1,

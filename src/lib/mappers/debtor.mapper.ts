@@ -36,6 +36,8 @@ export function prismaToDomainDebtor(
   options?: {
     debtLimit?: number;
     overdueDays?: number;
+    /** Days from the shared overdue cycle, when the caller already computed them from the ledger. */
+    cycleDays?: number;
   },
 ): DebtorDomain {
   const debtLimit = options?.debtLimit ?? 2000000;
@@ -44,10 +46,12 @@ export function prismaToDomainDebtor(
   // Convert Decimal to number
   const totalDebt = prismaDebtor.total_debt.toNumber();
 
-  // Compute days overdue
-  const daysOverdue = prismaDebtor.last_payment_date
-    ? Math.floor((Date.now() - prismaDebtor.last_payment_date.getTime()) / (1000 * 60 * 60 * 24))
-    : null;
+  // Days are counted from the start of the current overdue cycle, the same date the status uses.
+  const cycleDays =
+    options?.cycleDays ??
+    (prismaDebtor.overdue_since
+      ? Math.floor((Date.now() - prismaDebtor.overdue_since.getTime()) / (1000 * 60 * 60 * 24))
+      : null);
 
   // Compute risk status based on business rules
   const riskStatus = computeRiskStatus(totalDebt, prismaDebtor.is_overdue, debtLimit);
@@ -68,7 +72,7 @@ export function prismaToDomainDebtor(
     lastPaymentDate: prismaDebtor.last_payment_date,
     riskStatus,
     status,
-    daysOverdue: daysOverdue && daysOverdue > overdueDays ? daysOverdue : null,
+    daysOverdue: cycleDays != null && cycleDays > overdueDays ? cycleDays : null,
     createdAt: prismaDebtor.created_at,
     updatedAt: prismaDebtor.updated_at,
     createdBy: prismaDebtor.created_by,
@@ -99,6 +103,7 @@ export function prismaToDomainDebt(prismaDebt: Debt): DebtDomain {
     items: prismaDebt.items as DebtDomain["items"],
     createdAt: prismaDebt.created_at,
     createdBy: prismaDebt.created_by,
+    reversesId: prismaDebt.reverses_debt_id,
   };
 }
 
@@ -116,6 +121,7 @@ export function prismaToDomainPayment(prismaPayment: Payment): PaymentDomain {
     resetsRating: prismaPayment.resets_rating ?? false,
     createdAt: prismaPayment.created_at,
     createdBy: prismaPayment.created_by,
+    reversesId: prismaPayment.reverses_payment_id,
   };
 }
 

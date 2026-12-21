@@ -10,6 +10,7 @@ import { createNotification } from "@/lib/notifications";
 import { getApiErrorMessage } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { settingsRepository } from "@/entities/settings/api";
+import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
 
 const createDebtSchema = z.object({
   debtor_id: z.number(),
@@ -81,6 +82,9 @@ export async function POST(request: NextRequest) {
         newValue: { debtor_id: debtor.id, amount: debt.amount.toString(), description: debt.description },
         description: `Qarzdor #${debtor.id} ga qarz #${debt.id} qo'shildi`,
       });
+
+      // A new debt changes the balance, so the overdue status and its start date are recalculated here.
+      await refreshDebtorStatus(tx, clientId, debtor.id);
 
       return { debt, debtor, updatedDebtor, debtLimit };
     });

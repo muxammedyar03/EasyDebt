@@ -189,7 +189,10 @@ export class DebtorService {
         })),
         { goodUntilDays: settings.overdueDays - 15, mediumUntilDays: settings.overdueDays, minPaidPercent: 0.5 },
       );
-      return prismaToDomainDebtor({ ...row, is_overdue: overdue.isOverdue }, settings);
+      return prismaToDomainDebtor(
+        { ...row, is_overdue: overdue.isOverdue },
+        { ...settings, cycleDays: overdue.overdueDays },
+      );
     };
     return debtorRepository.withListReader(clientId, filters ?? {}, pagination ?? {}, async (reader) => {
       if (overdueFilter === undefined) {
