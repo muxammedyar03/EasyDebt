@@ -12,6 +12,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -178,6 +179,12 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
                           {t("exportCsv")}
                         </DropdownMenuSubTrigger>
                         <DropdownMenuSubContent>
+                          <DropdownMenuItem asChild>
+                            <a href={`/api/clients/${client.id}/export?table=all`} download>
+                              {t("exportTable.all")}
+                            </a>
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
                           {EXPORT_TABLE_OPTIONS.map((table) => (
                             <DropdownMenuItem key={table} asChild>
                               <a href={`/api/clients/${client.id}/export?table=${table}`} download>
