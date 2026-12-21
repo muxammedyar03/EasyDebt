@@ -4,7 +4,6 @@
  */
 
 import { companyDayRange } from "@/lib/company-report-date";
-import { settingsRepository } from "@/entities/settings/api/settings.repository";
 import type { Prisma } from "@prisma/client";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { serializableTransaction } from "@/lib/security/serializable";
