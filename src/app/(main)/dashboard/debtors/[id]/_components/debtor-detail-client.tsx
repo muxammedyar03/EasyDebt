@@ -9,6 +9,7 @@ import { AddPaymentDialog } from "@/features/make-payment/ui";
 import { DebtHistoryTable } from "./debt-history-table";
 import { PaymentHistoryTable } from "./payment-history-table";
 import { DebtorHeader } from "./header";
+import { DebtorInfoCard } from "./debtor-info-card";
 import { ShareProfileDialog } from "./share-profile-dialog";
 import { DebtorTimeline } from "./timeline";
 import { StatsCards } from "./stats-cards";
@@ -226,6 +227,7 @@ function DebtorDetailContent({
         onPrintReceipt={handlePrintTimelineReceipt}
         onShareProfile={() => setShareDialogOpen(true)}
       />
+      <DebtorInfoCard debtor={debtor} />
       <ReminderStatusCard
         activeReminder={reminder.activeReminder}
         isLoading={reminder.isLoading}

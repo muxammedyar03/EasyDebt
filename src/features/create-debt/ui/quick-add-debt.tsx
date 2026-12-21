@@ -1,4 +1,7 @@
 "use client";
+import { useCan } from "@/lib/permissions-context";
+import { useTranslations } from "next-intl";
+import { Label } from "@/components/ui/label";
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,6 +31,9 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [dueDate, setDueDate] = React.useState("");
+  const canDueDate = useCan("debts.due-date");
+  const translate = useTranslations();
   const refreshAfterCloseRef = React.useRef(false);
 
   const form = useForm<AddDebtFormData>({
@@ -43,12 +49,14 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
         debtor_id: debtorId,
         amount: parseFloat(cleanAmount),
         description: data.description || null,
+        due_date: canDueDate && dueDate ? dueDate : null,
       });
 
       await invalidateHeaderNotifications(queryClient);
 
-      toast.success("Qarz muvaffaqiyatli qo'shildi");
+      toast.success(translate("debt.debtAddedSuccess"));
       form.reset();
+      setDueDate("");
       refreshAfterCloseRef.current = true;
       onOpenChange(false);
 
@@ -61,7 +69,7 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
       });
     } catch (error) {
       console.error(error);
-      toast.error("Qarz qo'shishda xatolik yuz berdi");
+      toast.error(translate("debt.debtAddError"));
     } finally {
       setIsLoading(false);
     }
@@ -71,7 +79,9 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Qarz qo&apos;shish - {debtorName}</DialogTitle>
+          <DialogTitle>
+            {translate("debt.addTitle")} - {debtorName}
+          </DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -80,7 +90,7 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
               name="amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Summa *</FormLabel>
+                  <FormLabel>{translate("debt.amount")} *</FormLabel>
                   <FormControl>
                     <Input
                       type="text"
@@ -102,10 +112,10 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Izoh</FormLabel>
+                  <FormLabel>{translate("debt.description")}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Qarz haqida qisqacha ma'lumot..."
+                      placeholder={translate("debt.descriptionPlaceholder")}
                       className="resize-none"
                       rows={3}
                       {...field}
@@ -115,6 +125,19 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
                 </FormItem>
               )}
             />
+            {canDueDate && (
+              <div className="space-y-2">
+                <Label htmlFor="quick_due_date">{translate("debt.dueDate")}</Label>
+                <Input
+                  id="quick_due_date"
+                  type="date"
+                  value={dueDate}
+                  min={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  disabled={isLoading}
+                />
+              </div>
+            )}
             <div className="flex gap-2">
               <Button
                 type="button"
@@ -123,10 +146,10 @@ export function QuickAddDebt({ debtorId, debtorName, open, onOpenChange, onSucce
                 onClick={() => onOpenChange(false)}
                 disabled={isLoading}
               >
-                Bekor qilish
+                {translate("common.cancel")}
               </Button>
               <Button type="submit" className="flex-1" disabled={isLoading}>
-                {isLoading ? "Saqlanmoqda..." : "Saqlash"}
+                {isLoading ? translate("common.saving") : translate("common.save")}
               </Button>
             </div>
           </form>

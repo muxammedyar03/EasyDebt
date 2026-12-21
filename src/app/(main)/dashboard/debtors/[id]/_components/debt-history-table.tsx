@@ -35,6 +35,7 @@ export function DebtHistoryTable({
 }: DebtHistoryTableProps) {
   const t = useTranslations("debtor");
   const tCommon = useTranslations("common");
+  const tDebt = useTranslations("debt");
   const currencyLabel = useCurrencyLabel();
   const tDash = useTranslations("dashboard");
   const [currentPage, setCurrentPage] = React.useState(1);
@@ -135,7 +136,16 @@ export function DebtHistoryTable({
                       +{debt.amount.toLocaleString()} {currencyLabel}
                     </Badge>
                   </TableCell>
-                  {!isMobile && <TableCell className="text-muted-foreground">{debt.description || "—"}</TableCell>}
+                  {!isMobile && (
+                    <TableCell className="text-muted-foreground">
+                      {debt.description || "—"}
+                      {debt.dueDate && (
+                        <span className="mt-1 block text-xs font-medium text-amber-700 dark:text-amber-400">
+                          {tDebt("dueOn", { date: formatDateUz(new Date(debt.dueDate)) })}
+                        </span>
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <div className="flex items-center gap-1">
                       {onPrintReceipt && <PrintReceiptButton onClick={() => handlePrintDebtReceipt(debt)} />}

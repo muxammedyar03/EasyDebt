@@ -178,7 +178,10 @@
     "editSuccess": "Qarz muvaffaqiyatli yangilandi",
     "editError": "Qarzni yangilashda xatolik yuz berdi",
     "editDateHint": "Qarzning yaratilgan sanasini o'zgartirish",
-    "dateDev": "Sana (Dev Mode)"
+    "dateDev": "Sana (Dev Mode)",
+    "dueDate": "To'lash muddati (ixtiyoriy)",
+    "dueDateHint": "Qarzdor qachon to'lashini aytgan bo'lsa, shu kunni belgilang.",
+    "dueOn": "Muddat: {date}"
   },
   "debtor": {
     "editTitle": "Qarzdor ma'lumotlarini o'zgartirish",
@@ -283,7 +286,15 @@
     "notifiedAt": "Bildirilgan: {time}",
     "previous": "Oldingi",
     "next": "Keyingi",
-    "notePrefix": "izoh: "
+    "notePrefix": "izoh: ",
+    "ownLimit": "Alohida qarz limiti",
+    "ownLimitPlaceholder": "Bo'sh qoldirilsa, magazin limiti ishlaydi",
+    "limitInvalid": "Limit faqat raqamlardan iborat bo'lsin",
+    "tags": "Teglar",
+    "tagsPlaceholder": "qo'shni, ustachi, ulgurji",
+    "note": "Izoh",
+    "notePlaceholder": "Faqat magazin xodimlari ko'radi",
+    "ownLimitShort": "Limit: {amount}"
   },
   "home": {
     "totalDebtors": "Jami qarzdorlar",

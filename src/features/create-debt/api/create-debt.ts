@@ -5,6 +5,8 @@ export type CreateDebtPayload = {
   debtor_id: number;
   amount: number;
   description?: string | null;
+  /** "Pays by" day, YYYY-MM-DD. Saved only when the shop allows due dates. */
+  due_date?: string | null;
   created_at?: string;
 };
 

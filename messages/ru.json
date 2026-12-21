@@ -178,7 +178,10 @@
     "editSuccess": "Долг успешно обновлён",
     "editError": "Ошибка при обновлении долга",
     "editDateHint": "Изменить дату создания долга",
-    "dateDev": "Дата (Dev Mode)"
+    "dateDev": "Дата (Dev Mode)",
+    "dueDate": "Срок оплаты (необязательно)",
+    "dueDateHint": "Если должник назвал дату оплаты, укажите её.",
+    "dueOn": "Срок: {date}"
   },
   "debtor": {
     "editTitle": "Изменить данные должника",
@@ -283,7 +286,15 @@
     "notifiedAt": "Уведомлено: {time}",
     "previous": "Назад",
     "next": "Далее",
-    "notePrefix": "комм.: "
+    "notePrefix": "комм.: ",
+    "ownLimit": "Свой лимит долга",
+    "ownLimitPlaceholder": "Если пусто, действует лимит магазина",
+    "limitInvalid": "Лимит должен состоять только из цифр",
+    "tags": "Теги",
+    "tagsPlaceholder": "сосед, мастер, оптовик",
+    "note": "Заметка",
+    "notePlaceholder": "Видят только сотрудники магазина",
+    "ownLimitShort": "Лимит: {amount}"
   },
   "home": {
     "totalDebtors": "Всего должников",

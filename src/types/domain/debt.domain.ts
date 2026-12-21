@@ -24,6 +24,8 @@ export type DebtDomain = {
   createdBy: number;
   /** Set on a cancellation row: the id of the debt it cancels. */
   reversesId?: number | null;
+  /** Day the debtor promised to pay by, if one was set. */
+  dueDate?: Date | string | null;
 
   // Relations (optional)
   debtor?: DebtorDomain;

@@ -20,6 +20,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useCan } from "@/lib/permissions-context";
 import type { DebtorView } from "@/types/view";
 
 type EditDebtorFormData = {
@@ -27,6 +29,9 @@ type EditDebtorFormData = {
   last_name: string;
   phone_number?: string;
   address?: string;
+  debt_limit?: string;
+  note?: string;
+  tags?: string;
 };
 
 interface EditDebtorDialogProps {
@@ -41,6 +46,9 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
   const tCommon = useTranslations("common");
   const [isLoading, setIsLoading] = React.useState(false);
   const [phone, setPhone] = React.useState("");
+  const canOwnLimit = useCan("debtors.own-limit");
+  const canNotes = useCan("debtors.notes");
+  const canTags = useCan("debtors.tags");
 
   const editDebtorSchema = React.useMemo(
     () =>
@@ -49,6 +57,12 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
         last_name: z.string().min(1, t("lastNameRequired")),
         phone_number: z.string().optional(),
         address: z.string().optional(),
+        debt_limit: z
+          .string()
+          .optional()
+          .refine((v) => !v || /^\d[\d\s]*$/.test(v.trim()), t("limitInvalid")),
+        note: z.string().max(2000).optional(),
+        tags: z.string().optional(),
       }),
     [t],
   );
@@ -56,7 +70,7 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, dirtyFields },
     reset,
     control,
   } = useForm<EditDebtorFormData>({
@@ -66,6 +80,9 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
       last_name: debtor.lastName,
       phone_number: debtor.phoneNumber || "",
       address: debtor.address || "",
+      debt_limit: debtor.debtLimit ? String(debtor.debtLimit) : "",
+      note: debtor.note || "",
+      tags: (debtor.tags ?? []).join(", "),
     },
   });
 
@@ -76,6 +93,9 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
         last_name: debtor.lastName,
         phone_number: debtor.phoneNumber || "",
         address: debtor.address || "",
+        debt_limit: debtor.debtLimit ? String(debtor.debtLimit) : "",
+        note: debtor.note || "",
+        tags: (debtor.tags ?? []).join(", "),
       });
       setPhone(formatUzPhone(debtor.phoneNumber || ""));
     }
@@ -95,6 +115,19 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
           last_name: data.last_name,
           phone_number: data.phone_number || null,
           address: data.address || null,
+          // Optional fields are sent only when changed, so a missing switch never blocks a plain edit.
+          ...(canOwnLimit && dirtyFields.debt_limit
+            ? { debt_limit: data.debt_limit?.trim() ? Number(data.debt_limit.replace(/\s/g, "")) : null }
+            : {}),
+          ...(canNotes && dirtyFields.note ? { note: data.note?.trim() || null } : {}),
+          ...(canTags && dirtyFields.tags
+            ? {
+                tags: (data.tags ?? "")
+                  .split(",")
+                  .map((tag) => tag.trim())
+                  .filter(Boolean),
+              }
+            : {}),
         }),
       });
 
@@ -177,6 +210,40 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
               <Label htmlFor="address">{t("address")}</Label>
               <Input id="address" placeholder={t("address")} {...register("address")} disabled={isLoading} />
             </div>
+
+            {canOwnLimit && (
+              <div className="grid gap-2">
+                <Label htmlFor="debt_limit">{t("ownLimit")}</Label>
+                <Input
+                  id="debt_limit"
+                  inputMode="numeric"
+                  placeholder={t("ownLimitPlaceholder")}
+                  {...register("debt_limit")}
+                  disabled={isLoading}
+                />
+                {errors.debt_limit && <p className="text-destructive text-sm">{errors.debt_limit.message}</p>}
+              </div>
+            )}
+
+            {canTags && (
+              <div className="grid gap-2">
+                <Label htmlFor="tags">{t("tags")}</Label>
+                <Input id="tags" placeholder={t("tagsPlaceholder")} {...register("tags")} disabled={isLoading} />
+              </div>
+            )}
+
+            {canNotes && (
+              <div className="grid gap-2">
+                <Label htmlFor="note">{t("note")}</Label>
+                <Textarea
+                  id="note"
+                  rows={3}
+                  placeholder={t("notePlaceholder")}
+                  {...register("note")}
+                  disabled={isLoading}
+                />
+              </div>
+            )}
           </div>
 
           <DialogFooter>

@@ -108,6 +108,7 @@ export function prismaToDomainDebt(prismaDebt: Debt): DebtDomain {
     createdAt: prismaDebt.created_at,
     createdBy: prismaDebt.created_by,
     reversesId: prismaDebt.reverses_debt_id,
+    dueDate: prismaDebt.due_date ?? null,
   };
 }
 
