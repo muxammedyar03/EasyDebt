@@ -6,7 +6,7 @@ describe("csvCell", () => {
   });
 
   it("neutralises spreadsheet formulas", () => {
-    expect(csvCell('=HYPERLINK("x")')).toBe('\'=HYPERLINK(""x"")"'.replace(/^'/, "'"));
+    expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
     expect(csvCell("+1")).toBe("'+1");
     expect(csvCell("-5")).toBe("'-5");
     expect(csvCell("@sum")).toBe("'@sum");
