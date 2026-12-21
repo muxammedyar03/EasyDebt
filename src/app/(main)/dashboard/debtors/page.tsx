@@ -5,7 +5,7 @@ import { BadgeDollarSign, HandCoinsIcon, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { debtorService } from "@/lib/services/debtor.service";
 import { domainToViewDebtor } from "@/lib/mappers";
-import type { DebtorDomainFilters, DebtorStatus } from "@/types/domain/debtor.domain";
+import { parseDebtorListParams } from "@/lib/debtors/list-params";
 import type { DebtorView } from "@/types/view";
 import { debtService } from "@/lib/services/debt.service";
 import { getSession } from "@/lib/auth";
@@ -30,32 +30,9 @@ export default async function DebtorsPage({
   const params = await searchParams;
   const page = Number(params.page) || 1;
   const limit = Number(params.limit) || 10;
-  const search = (params.search as string) || "";
-  const sortBy = (params.sortBy as string) || "created_at";
-  const sortOrder = (params.sortOrder === "asc" ? "asc" : "desc") as "asc" | "desc";
-  const status = (params.status as string) || "all";
   const debtLimit = await debtService.debtLimit(clientId);
   const canViewAudit = await hasPermission(session, "audit.view");
-
-  let domainStatus: DebtorStatus | undefined;
-  switch (status) {
-    case "tolangan":
-      domainStatus = "paid_off";
-      break;
-    case "qarzdor":
-      domainStatus = "inactive";
-      break;
-  }
-
-  const filters: DebtorDomainFilters = {
-    search,
-    status: domainStatus,
-    riskStatus: undefined,
-    isOverdue: status === "muddati_otgan" ? true : undefined,
-    minDebt: status === "qarzdor" ? 1 : status === "limitdan_oshgan" ? debtLimit : undefined,
-    maxDebt: status === "qarzdor" ? debtLimit - 1 : undefined,
-    createdBy: undefined,
-  };
+  const { filters, sortBy, sortOrder } = parseDebtorListParams(params, debtLimit);
 
   const debtorsFromService = await debtorService.findMany(clientId, filters, { page, limit, sortBy, sortOrder });
 

@@ -382,6 +382,52 @@
     "confirmDelete": "Qarzdorni o'chirmoqchimisiz?",
     "exportSuccess": "{count} ta qarzdor Excel fayliga yuklandi"
   },
+  "debtorFilters": {
+    "title": "Filtrlar",
+    "any": "Hammasi",
+    "from": "dan",
+    "to": "gacha",
+    "amountRange": "Qarz miqdori",
+    "overdueDays": "Muddati o'tgan kunlar",
+    "lastPayment": "Oxirgi to'lov",
+    "contact": "Aloqa",
+    "phoneYes": "Telefoni bor",
+    "phoneNo": "Telefoni yo'q",
+    "reset": "Filtrlarni tozalash",
+    "asc": "O'sish",
+    "desc": "Kamayish",
+    "quick": {
+      "week": "Bu hafta",
+      "big": "Katta qarz",
+      "small": "Kichik qarz"
+    },
+    "bucket": {
+      "7-30": "7–30 kun",
+      "30-60": "30–60 kun",
+      "60-90": "60–90 kun",
+      "90+": "90+ kun"
+    },
+    "paid": {
+      "30d": "Oxirgi 30 kunda",
+      "over30d": "30 kundan oldin",
+      "never": "Hech qachon to'lamagan"
+    },
+    "sort": {
+      "created_at": "Qo'shilgan sana",
+      "overdue_days": "Muddati o'tgan kunlar",
+      "last_payment": "Oxirgi to'lov"
+    },
+    "apply": "Qo'llash",
+    "sortBy": "Saralash",
+    "description": "Qarzdorlarni aniq shartlar bo'yicha saralang",
+    "clearAll": "Hammasini tozalash",
+    "amountLabel": "Qarz",
+    "contactLabel": "Aloqa",
+    "customDays": "Yoki o'zingiz kiriting",
+    "daysUnit": "kun",
+    "daysSincePayment": "To'lovdan beri",
+    "daysSincePaymentHint": "Oxirgi to'lovdan necha kun o'tgan"
+  },
   "forceDeleteDebtor": {
     "title": "Ishonchingiz komilmi?",
     "singleDescription": "{name} qarzdorda qarz yoki to'lov tarixi mavjud. O'chirish qarzdor va unga bog'liq barcha yozuvlarni butunlay o'chiradi.",

@@ -28,6 +28,7 @@ import type { DebtorView } from "@/types/view";
 import { createDashboardColumns } from "../../default/_components/columns";
 import { useDebtorsTableUrl } from "./hooks/use-debtors-table-url";
 import { DebtorsTableDesktop } from "./debtors-table-desktop";
+import { DebtorsAdvancedFilters } from "./debtors-advanced-filters";
 import { DebtorsTableFilters } from "./debtors-table-filters";
 import { DebtorsTablePagination } from "./debtors-table-pagination";
 import { DebtorsTableToolbar } from "./debtors-table-toolbar";
@@ -70,8 +71,15 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
   const router = useRouter();
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
-  const { searchParams, searchValue, setSearchValue, isSearching, handleStatusFilter, handlePageChange } =
-    useDebtorsTableUrl();
+  const {
+    searchParams,
+    searchValue,
+    setSearchValue,
+    isSearching,
+    handleStatusFilter,
+    setFilterParams,
+    handlePageChange,
+  } = useDebtorsTableUrl();
 
   const [quickDebtDialog, setQuickDebtDialog] = React.useState<{ open: boolean; debtorId: number; debtorName: string }>(
     { open: false, debtorId: 0, debtorName: "" },
@@ -238,6 +246,7 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
         />
 
         <DebtorsTableFilters isMobile={isMobile} statusValue={statusFilter} onStatusChange={handleStatusFilter} />
+        <DebtorsAdvancedFilters searchParams={searchParams} onChange={setFilterParams} />
 
         <DebtorsTablePagination
           className="md:hidden"

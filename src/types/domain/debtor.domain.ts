@@ -114,6 +114,14 @@ export type DebtorDomainFilters = {
   minDebt?: number;
   maxDebt?: number;
   createdBy?: number;
+  overdueBucket?: "7-30" | "30-60" | "60-90" | "90+";
+  lastPayment?: "30d" | "over30d" | "never";
+  hasPhone?: boolean;
+  overdueMinDays?: number;
+  overdueMaxDays?: number;
+  paidMinDays?: number;
+  paidMaxDays?: number;
+  activeThisWeek?: boolean;
 };
 
 /**

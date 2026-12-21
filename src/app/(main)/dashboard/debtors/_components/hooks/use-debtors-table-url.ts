@@ -106,6 +106,20 @@ export function useDebtorsTableUrl() {
     [searchParams, pushQueryString],
   );
 
+  /** Sets or clears several filter params at once (null/empty removes) and goes back to page 1. */
+  const setFilterParams = React.useCallback(
+    (updates: Record<string, string | null | undefined>) => {
+      const params = paramsFrom(searchParams);
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === null || value === undefined || value === "") params.delete(key);
+        else params.set(key, value);
+      }
+      params.set("page", "1");
+      pushQueryString(params);
+    },
+    [searchParams, pushQueryString],
+  );
+
   const handlePageChange = React.useCallback(
     (page: number) => {
       const params = paramsFrom(searchParams);
@@ -122,6 +136,7 @@ export function useDebtorsTableUrl() {
     isSearching: isSearching || isNavigating,
     handleSort,
     handleStatusFilter,
+    setFilterParams,
     handlePageChange,
   };
 }
