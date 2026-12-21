@@ -1,7 +1,17 @@
 import { signToken, verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getJwtKey, getShareKey } from "../secrets";
-jest.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: jest.fn() }, client: { findFirst: jest.fn() } } }));
+jest.mock("next/headers", () => ({
+  cookies: jest.fn(),
+  headers: jest.fn().mockRejectedValue(new Error("no request")),
+}));
+jest.mock("@/lib/prisma", () => ({
+  prisma: {
+    user: { findUnique: jest.fn() },
+    client: { findFirst: jest.fn() },
+    userSession: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
+  },
+}));
 const initial = {
   id: 1,
   username: "owner",
@@ -14,12 +24,40 @@ const initial = {
   client: { is_active: true },
 };
 const claims = { userId: 1, username: "owner", role: "ADMIN", clientId: 1 };
+const SID = "00000000-0000-4000-8000-000000000001";
 beforeEach(() => {
   jest.mocked(prisma.user.findUnique).mockResolvedValue({ ...initial } as never);
   jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 1 } as never);
+  jest.mocked(prisma.userSession.create).mockResolvedValue({ id: SID } as never);
+  jest.mocked(prisma.userSession.findUnique).mockResolvedValue({
+    id: SID,
+    user_id: 1,
+    revoked_at: null,
+    last_seen_at: new Date(),
+  } as never);
 });
 it("accepts an active current session", async () => {
-  expect(await verifyToken(await signToken(claims))).toEqual({ ...claims, email: null });
+  expect(await verifyToken(await signToken(claims))).toEqual({ ...claims, email: null, sessionId: SID });
+});
+it("rejects a device that was signed out", async () => {
+  const token = await signToken(claims);
+  jest.mocked(prisma.userSession.findUnique).mockResolvedValue({
+    id: SID,
+    user_id: 1,
+    revoked_at: new Date(),
+    last_seen_at: new Date(),
+  } as never);
+  expect(await verifyToken(token)).toBeNull();
+});
+it("rejects a device row that belongs to another user", async () => {
+  const token = await signToken(claims);
+  jest.mocked(prisma.userSession.findUnique).mockResolvedValue({
+    id: SID,
+    user_id: 2,
+    revoked_at: null,
+    last_seen_at: new Date(),
+  } as never);
+  expect(await verifyToken(token)).toBeNull();
 });
 it.each([
   { is_active: false },

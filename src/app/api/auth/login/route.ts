@@ -48,6 +48,8 @@ export async function POST(req: NextRequest) {
 
     // Set HTTP-only cookie
     await setAuthCookie(token);
+    // Raw update on purpose: changing updated_at would sign the user out on every other device.
+    await prisma.$executeRaw`UPDATE "users" SET "last_login_at" = NOW() WHERE "id" = ${user.id}`.catch(() => undefined);
 
     const userFullName = user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.username;
     const description = `${userFullName} tizimga kirdi`;

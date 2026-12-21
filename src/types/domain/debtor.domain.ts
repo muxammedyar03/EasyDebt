@@ -47,8 +47,14 @@ export type DebtorDomain = {
   totalDebt: number;
   isOverdue: boolean;
   lastPaymentDate: Date | null;
+  /** Own limit; null means the shop-wide limit applies. */
+  debtLimit?: number | null;
+  note?: string | null;
+  tags?: string[];
 
   // Computed business fields
+  /** Payment rating (same scale as the ratings view); set on list reads. */
+  rating?: DebtorPaymentRating;
   riskStatus: DebtorRiskStatus;
   status: DebtorStatus;
   daysOverdue: number | null;
@@ -101,6 +107,10 @@ export type UpdateDebtorDomainInput = {
   lastName?: string;
   phoneNumber?: string | null;
   address?: string | null;
+  /** undefined leaves the value as it is; null clears it. */
+  debtLimit?: number | null;
+  note?: string | null;
+  tags?: string[];
 };
 
 /**
@@ -122,7 +132,14 @@ export type DebtorDomainFilters = {
   paidMinDays?: number;
   paidMaxDays?: number;
   activeThisWeek?: boolean;
+  tag?: string;
+  overLimitOf?: number;
+  withinLimitOf?: number;
+  /** Payment rating; filtered after the ledger is read, like overdue. */
+  rating?: DebtorPaymentRating;
 };
+
+export type DebtorPaymentRating = "high" | "medium" | "critical";
 
 /**
  * Pagination options

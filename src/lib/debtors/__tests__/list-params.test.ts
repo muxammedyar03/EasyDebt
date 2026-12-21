@@ -29,9 +29,18 @@ describe("parseDebtorListParams", () => {
 
   it("combines tab, quick filter and manual range by narrowing", () => {
     const f = parseDebtorListParams({ status: "qarzdor", minDebt: "50", maxDebt: "5000" }, 1000).filters;
-    expect([f.minDebt, f.maxDebt]).toEqual([50, 999]);
+    // The limit itself is applied per debtor in SQL (own limit, else the shop limit).
+    expect([f.minDebt, f.maxDebt, f.withinLimitOf]).toEqual([50, 5000, 1000]);
     const g = parseDebtorListParams({ status: "limitdan_oshgan", quick: "big", minDebt: "2 500" }, 1000).filters;
     expect(g.minDebt).toBe(2500);
+    expect(g.overLimitOf).toBe(1000);
+  });
+
+  it("reads tag and rating filters", () => {
+    const f = parseDebtorListParams({ tag: " qo'shni ", rating: "critical" }, 1000).filters;
+    expect(f.tag).toBe("qo'shni");
+    expect(f.rating).toBe("critical");
+    expect(parseDebtorListParams({ rating: "evil" }, 1000).filters.rating).toBeUndefined();
   });
 
   it("reads custom day ranges and ignores bad numbers", () => {

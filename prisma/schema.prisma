@@ -12,12 +12,14 @@ datasource db {
 // ============================================================================
 
 model Client {
-  id         Int      @id @default(autoincrement())
+  id         Int       @id @default(autoincrement())
   name       String
-  slug       String   @unique
-  is_active  Boolean  @default(true)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  slug       String    @unique
+  is_active  Boolean   @default(true)
+  /// Day the shop's service is paid up to (set by the super admin); null when not tracked.
+  paid_until DateTime? @db.Date
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
 
   users                     User[]
   debtors                   Debtor[]
@@ -40,18 +42,19 @@ model Client {
 }
 
 model User {
-  id         Int      @id @default(autoincrement())
-  username   String   @unique
-  email      String?  @unique
-  password   String
-  role       UserRole @default(USER)
-  first_name String?
-  last_name  String?
-  is_active  Boolean  @default(true)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  pin        String?
-  client_id  Int
+  id            Int       @id @default(autoincrement())
+  username      String    @unique
+  email         String?   @unique
+  password      String
+  role          UserRole  @default(USER)
+  first_name    String?
+  last_name     String?
+  is_active     Boolean   @default(true)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  pin           String?
+  client_id     Int
+  last_login_at DateTime?
 
   client                   Client               @relation(fields: [client_id], references: [id])
   created_debtors          Debtor[]             @relation("CreatedBy")
@@ -64,6 +67,7 @@ model User {
   push_subscriptions       PushSubscription[]
   user_push_preferences    UserPushPreferences?
   permission_overrides     UserPermission[]
+  sessions                 UserSession[]
 
   @@unique([id, client_id])
   @@index([client_id])
@@ -120,6 +124,12 @@ model Debtor {
   last_payment_date DateTime?
   overdue_since     DateTime?
   is_overdue        Boolean   @default(false)
+  /// Own debt limit for this debtor; null means the shop-wide limit applies.
+  debt_limit        Decimal?  @db.Decimal(10, 2)
+  /// Free-text note about the debtor, visible to the shop only.
+  note              String?
+  /// Short labels used to group debtors (e.g. "qo'shni", "ustachi").
+  tags              String[]  @default([])
   created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt
   created_by        Int
@@ -140,20 +150,23 @@ model Debtor {
   @@index([last_payment_date])
   @@index([external_id])
   @@index([client_id])
+  @@index([tags], type: Gin)
   @@map("debtors")
 }
 
 model Debt {
-  id               Int      @id @default(autoincrement())
-  external_id      String   @unique @default(uuid())
+  id               Int       @id @default(autoincrement())
+  external_id      String    @unique @default(uuid())
   debtor_id        Int
-  amount           Decimal  @db.Decimal(10, 2)
+  amount           Decimal   @db.Decimal(10, 2)
   description      String?
   items            Json?
-  created_at       DateTime @default(now())
+  /// Optional day the debtor promised to pay this debt by.
+  due_date         DateTime? @db.Date
+  created_at       DateTime  @default(now())
   created_by       Int
   client_id        Int
-  reverses_debt_id Int?     @unique
+  reverses_debt_id Int?      @unique
 
   client    Client @relation(fields: [client_id], references: [id])
   debtor    Debtor @relation(fields: [debtor_id, client_id], references: [id, client_id], onDelete: Cascade, onUpdate: Restrict)
@@ -365,6 +378,22 @@ model UserPushPreferences {
 
   @@index([user_id])
   @@map("user_push_preferences")
+}
+
+/// One signed-in device. The session token carries this id, so revoking a row signs that device out.
+model UserSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  user_id      Int
+  user_agent   String?
+  ip_address   String?
+  created_at   DateTime  @default(now())
+  last_seen_at DateTime  @default(now())
+  revoked_at   DateTime?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, revoked_at])
+  @@map("user_sessions")
 }
 
 // ============================================================================

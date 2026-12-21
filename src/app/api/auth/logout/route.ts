@@ -8,6 +8,11 @@ export async function POST() {
   const session = await getSession();
   try {
     await clearAuthCookie();
+    if (session?.sessionId) {
+      await prisma.userSession
+        .updateMany({ where: { id: session.sessionId, user_id: session.userId }, data: { revoked_at: new Date() } })
+        .catch(() => undefined);
+    }
 
     if (session) {
       // Get user info for description

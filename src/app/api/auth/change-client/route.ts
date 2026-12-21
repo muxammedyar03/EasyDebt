@@ -40,6 +40,7 @@ export async function POST(req: NextRequest) {
       email: session.email,
       role: session.role,
       clientId: client.id,
+      sessionId: session.sessionId,
     });
     await createRequiredAuditLog(prisma, {
       userId: session.userId,
