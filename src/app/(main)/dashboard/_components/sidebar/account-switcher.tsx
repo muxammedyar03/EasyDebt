@@ -85,10 +85,6 @@ export function AccountSwitcher({
             <Bell />
             Push notificationlar
           </DropdownMenuItem> */}
-          <DropdownMenuItem onClick={() => router.push("/dashboard/layout-settings")}>
-            <Settings />
-            Настройки макета
-          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push("/dashboard/my-debts")}>
             <CreditCard />
             My debts

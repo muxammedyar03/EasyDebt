@@ -74,7 +74,7 @@ export function ChartAreaInteractive({ chartData }: ChartAreaInteractiveProps) {
     const startDate = new Date(now);
     startDate.setDate(startDate.getDate() - daysToSubtract);
 
-    return chartData.filter((item) => {
+    return (chartData ?? []).filter((item) => {
       const date = new Date(item.date);
       return date >= startDate;
     });
@@ -147,7 +147,7 @@ export function ChartAreaInteractive({ chartData }: ChartAreaInteractiveProps) {
             />
             <ChartTooltip
               cursor={false}
-              defaultIndex={isMobile ? -1 : 10}
+              defaultIndex={isMobile || filteredData.length === 0 ? undefined : Math.min(10, filteredData.length - 1)}
               content={
                 <ChartTooltipContent
                   labelFormatter={(value) => {

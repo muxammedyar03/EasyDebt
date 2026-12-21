@@ -987,10 +987,6 @@
     "description": "У вас нет разрешения на просмотр этой страницы. Если это ошибка, обратитесь к администратору.",
     "home": "Вернуться на главную"
   },
-  "comingSoon": {
-    "title": "Страница не найдена",
-    "description": "Этот раздел находится в разработке и появится в одном из следующих обновлений."
-  },
   "permissions": {
     "title": "Права доступа",
     "platformScope": "Платформа и магазины",
@@ -1027,36 +1023,6 @@
     "all": "Все",
     "expand": "Развернуть",
     "emptySearch": "Ничего не найдено."
-  },
-  "layoutSettings": {
-    "title": "Настройки оформления",
-    "description": "Выберите вид панели — результат сразу отображается в примере.",
-    "preset": "Тема",
-    "presetDefault": "Основная",
-    "presetWarm": "Тёплая",
-    "presetAccent": "Акцентная",
-    "presetBlue": "Синяя",
-    "presetDescriptionDefault": "Основная палитра",
-    "presetDescriptionWarm": "Тёплая палитра",
-    "presetDescriptionAccent": "Оранжевый акцент",
-    "presetDescriptionBlue": "Синий акцент",
-    "mode": "Цветовой режим",
-    "light": "Светлая",
-    "dark": "Тёмная",
-    "sidebar": "Боковая панель",
-    "sidebarInset": "Встроенная",
-    "sidebarDefault": "Боковая",
-    "sidebarFloating": "Плавающая",
-    "navigation": "Навигация",
-    "navigationSticky": "Закреплённая",
-    "navigationScroll": "Прокручиваемая",
-    "collapse": "Сворачивание панели",
-    "collapseIcon": "Иконки",
-    "collapseOffcanvas": "Скрытая",
-    "content": "Ширина содержимого",
-    "contentCentered": "По центру",
-    "contentFull": "На всю ширину",
-    "preview": "Предварительный просмотр"
   },
   "publicShare": {
     "brand": "EasyDebt",
