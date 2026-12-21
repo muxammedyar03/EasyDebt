@@ -8,6 +8,7 @@ export const backupTableLabels: Record<string, [string, string]> = {
   companies: ["Kompaniyalar", "Компании"],
   company_debts: ["Kompaniya qarzlari", "Долги компаниям"],
   company_payments: ["Kompaniya tolovlari", "Платежи компаниям"],
+  debtor_daily_snapshots: ["Qarzdorlar kunlik tarixi", "История долгов по дням"],
   company_daily_snapshots: ["Kunlik tarix", "История по дням"],
   push_deliveries: ["Push yuborish tarixi", "История отправки push"],
   notifications: ["Bildirishnomalar", "Уведомления"],

@@ -8,6 +8,7 @@ export const TENANT_BACKUP_TABLES = [
   "companies",
   "debts",
   "payments",
+  "debtor_daily_snapshots",
   "payment_reminders",
   "company_debts",
   "company_payments",
@@ -30,4 +31,5 @@ export const MONEY_COLUMNS: Partial<Record<BackupTable, string[]>> = {
   company_debts: ["amount"],
   company_payments: ["amount"],
   company_daily_snapshots: ["total_outstanding_debt", "debts_sum", "payments_sum"],
+  debtor_daily_snapshots: ["total_outstanding_debt", "debts_sum", "payments_sum"],
 };

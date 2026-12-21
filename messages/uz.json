@@ -460,6 +460,25 @@
     "selectRating": "Reytingni tanlang"
   },
   "reports": {
+    "overview": {
+      "title": "Qarz holati",
+      "closingDebt": "Davr oxiridagi umumiy qarz",
+      "openingLine": "Davr boshida: {amount}",
+      "debtsAdded": "Qo'shilgan qarz",
+      "paymentsReceived": "Olingan to'lov",
+      "entries": "{count} ta yozuv",
+      "efficiency": "Undirish samaradorligi",
+      "efficiencyHint": "To'lov / (boshlang'ich qarz + yangi qarz)",
+      "vsPrevious": "oldingi davrga nisbatan",
+      "noPrevious": "Oldingi davr bilan taqqoslab bo'lmaydi",
+      "weeklyTitle": "Haftalik xulosa",
+      "weeklyDebts": "Oxirgi 7 kunda qo'shilgan qarz oldingi 7 kunga nisbatan {percent}% {direction, select, up {ko'p} other {kam}}.",
+      "weeklyDebtsSame": "Oxirgi 7 kunda qo'shilgan qarz oldingi 7 kundagi bilan bir xil.",
+      "weeklyPayments": "Olingan to'lovlar oldingi 7 kunga nisbatan {percent}% {direction, select, up {ko'p} other {kam}}.",
+      "weeklyPaymentsSame": "Olingan to'lovlar oldingi 7 kundagi bilan bir xil.",
+      "weeklyNoData": "Oldingi 7 kun uchun taqqoslash ma'lumoti yo'q.",
+      "weeklyClosing": "Umumiy qarz hozir {now}, 7 kun oldin {before} edi."
+    },
     "exportCsv": "CSV eksport",
     "debtsAndPayments": "Qarz va to'lovlar",
     "reportsTab": "Hisobotlar",
