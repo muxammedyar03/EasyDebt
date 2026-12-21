@@ -14,7 +14,8 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatNumber, formatUzPhone } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
+import { usePhoneFormat } from "@/lib/shop-locale-context";
 import { cn } from "@/lib/utils";
 
 export const NOTCHED_INPUT_CLASS =
@@ -99,6 +100,7 @@ export function DebtorCardBase<TForm extends FieldValues>({
   children,
 }: DebtorCardBaseProps<TForm>) {
   const translate = useTranslations();
+  const phoneFormat = usePhoneFormat();
 
   const fullNamePreview = [firstName?.trim(), lastName?.trim()].filter(Boolean).join(" ");
   const formattedSubtotal = subtotalAmount > 0 ? formatNumber(String(Math.round(subtotalAmount))) : "";
@@ -217,9 +219,9 @@ export function DebtorCardBase<TForm extends FieldValues>({
               <Input
                 id={phoneId}
                 autoComplete="off"
-                placeholder="+998 90 123 45 67"
+                placeholder={phoneFormat.placeholder}
                 value={typeof field.value === "string" ? field.value : ""}
-                onChange={(e) => field.onChange(formatUzPhone(e.target.value))}
+                onChange={(e) => field.onChange(phoneFormat.format(e.target.value))}
                 onBlur={field.onBlur}
                 inputMode="tel"
                 maxLength={18}

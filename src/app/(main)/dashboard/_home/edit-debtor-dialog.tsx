@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { formatUzPhone } from "@/lib/format";
+import { usePhoneFormat } from "@/lib/shop-locale-context";
 
 import {
   Dialog,
@@ -27,7 +27,7 @@ import type { DebtorView } from "@/types/view";
 type EditDebtorFormData = {
   first_name: string;
   last_name: string;
-  phone_number?: string;
+  phoneFormatnumber?: string;
   address?: string;
   debt_limit?: string;
   note?: string;
@@ -46,6 +46,7 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
   const tCommon = useTranslations("common");
   const [isLoading, setIsLoading] = React.useState(false);
   const [phone, setPhone] = React.useState("");
+  const phoneFormat = usePhoneFormat();
   const canOwnLimit = useCan("debtors.own-limit");
   const canNotes = useCan("debtors.notes");
   const canTags = useCan("debtors.tags");
@@ -55,7 +56,7 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
       z.object({
         first_name: z.string().min(1, t("firstNameRequired")),
         last_name: z.string().min(1, t("lastNameRequired")),
-        phone_number: z.string().optional(),
+        phoneFormatnumber: z.string().optional(),
         address: z.string().optional(),
         debt_limit: z
           .string()
@@ -78,7 +79,7 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
     defaultValues: {
       first_name: debtor.firstName,
       last_name: debtor.lastName,
-      phone_number: debtor.phoneNumber || "",
+      phoneFormatnumber: debtor.phoneNumber || "",
       address: debtor.address || "",
       debt_limit: debtor.debtLimit ? String(debtor.debtLimit) : "",
       note: debtor.note || "",
@@ -91,13 +92,13 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
       reset({
         first_name: debtor.firstName,
         last_name: debtor.lastName,
-        phone_number: debtor.phoneNumber || "",
+        phoneFormatnumber: debtor.phoneNumber || "",
         address: debtor.address || "",
         debt_limit: debtor.debtLimit ? String(debtor.debtLimit) : "",
         note: debtor.note || "",
         tags: (debtor.tags ?? []).join(", "),
       });
-      setPhone(formatUzPhone(debtor.phoneNumber || ""));
+      setPhone(phoneFormat.format(debtor.phoneNumber || ""));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, debtor.id]);
@@ -113,7 +114,7 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
         body: JSON.stringify({
           first_name: data.first_name,
           last_name: data.last_name,
-          phone_number: data.phone_number || null,
+          phoneFormatnumber: data.phoneFormatnumber || null,
           address: data.address || null,
           // Optional fields are sent only when changed, so a missing switch never blocks a plain edit.
           ...(canOwnLimit && dirtyFields.debt_limit
@@ -184,17 +185,17 @@ export function EditDebtorDialog({ open, onOpenChange, debtor, onSuccess }: Edit
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="phone_number">{t("phone")}</Label>
+              <Label htmlFor="phoneFormatnumber">{t("phone")}</Label>
               <Controller
-                name="phone_number"
+                name="phoneFormatnumber"
                 control={control}
                 render={({ field }) => (
                   <Input
-                    id="phone_number"
-                    placeholder="+998 90 123 45 67"
+                    id="phoneFormatnumber"
+                    placeholder={phoneFormat.placeholder}
                     value={phone}
                     onChange={(e) => {
-                      const formatted = formatUzPhone(e.target.value);
+                      const formatted = phoneFormat.format(e.target.value);
                       setPhone(formatted);
                       field.onChange(formatted);
                     }}

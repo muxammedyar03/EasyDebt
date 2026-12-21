@@ -1,4 +1,5 @@
 "use client";
+import { usePaymentMethods } from "@/lib/shop-locale-context";
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -26,6 +27,7 @@ export function QuickAddPayment({
   onOpenChange,
   onSuccess,
 }: QuickAddPaymentProps) {
+  const methods = usePaymentMethods();
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const refreshAfterCloseRef = React.useRef(false);
@@ -33,7 +35,7 @@ export function QuickAddPayment({
 
   const form = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema),
-    defaultValues: { amount: "", payment_type: "CASH", note: "" },
+    defaultValues: { amount: "", payment_type: methods[0], note: "" },
   });
 
   const onSubmit = async (data: PaymentFormValues) => {

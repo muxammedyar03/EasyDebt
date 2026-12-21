@@ -58,6 +58,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
     unreadCount,
     currentClient,
     clients,
+    shopProfile,
   } = layoutData;
   if (!session) {
     redirect("/auth/login?reason=session_expired");
@@ -68,8 +69,18 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
 
   return (
     <PermissionsProvider permissions={allowedPermissions}>
-      <ShopLocaleProvider currency={currency} timeZone={timeZone}>
-        <ReceiptSettingsProvider storeName={receiptStoreName} autoPrintAfterPayment={autoPrintAfterPayment}>
+      <ShopLocaleProvider
+        currency={currency}
+        timeZone={timeZone}
+        country={shopProfile.country}
+        paymentMethods={shopProfile.paymentMethods}
+      >
+        <ReceiptSettingsProvider
+          storeName={receiptStoreName}
+          autoPrintAfterPayment={autoPrintAfterPayment}
+          logo={shopProfile.receiptLogo}
+          footer={shopProfile.receiptFooter}
+        >
           <SidebarProviderWithWidth defaultOpenFromCookie={defaultOpen}>
             <AppSidebar
               variant={sidebarVariant}

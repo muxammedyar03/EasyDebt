@@ -1,3 +1,4 @@
+import { SHOP_PROFILE_KEYS, shopProfileFromRows, type ShopProfile } from "@/lib/shop-profile";
 import { prisma } from "@/lib/prisma";
 import { DEBTOR_ENTRY_MODE_SETTING_KEY, parseDebtorEntryMode, type DebtorEntryMode } from "@/lib/debtor-entry-mode";
 import { STORE_NAME_SETTING_KEY } from "@/lib/store-name";
@@ -84,6 +85,12 @@ export class SettingsRepository {
       currency: parseCurrency(value(CURRENCY_SETTING_KEY)),
       timeZone: parseTimeZone(value(TIME_ZONE_SETTING_KEY)),
     };
+  }
+
+  /** Country, payment methods, receipt and public-page details, with one query. */
+  async getShopProfile(clientId: number, tx?: TxClient): Promise<ShopProfile> {
+    const rows = await this.findMany(clientId, { key: { in: [...SHOP_PROFILE_KEYS] } }, tx);
+    return shopProfileFromRows(rows);
   }
 
   /** Default "standard" (Method 1) if not set */

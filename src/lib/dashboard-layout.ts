@@ -1,3 +1,4 @@
+import { shopProfileFromRows, type ShopProfile } from "@/lib/shop-profile";
 import type { NotificationType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
@@ -42,6 +43,7 @@ export type DashboardLayoutData = {
   storeName: string;
   currency: CurrencyCode;
   timeZone: string;
+  shopProfile: ShopProfile;
   activeUser: DashboardLayoutUser;
   notifications: DashboardLayoutNotification[];
   unreadCount: number;
@@ -67,7 +69,7 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
 
   const isSuperAdmin = session?.role === "SUPER_ADMIN";
 
-  const [debtLimit, overdueDays, storeName, shopLocale, user, currentClient, clients] = await Promise.all([
+  const [debtLimit, overdueDays, storeName, shopLocale, user, currentClient, clients, shopProfile] = await Promise.all([
     clientId ? settingsRepository.getDebtLimit(clientId) : Promise.resolve(2_000_000),
     clientId ? settingsRepository.getOverdueDays(clientId) : Promise.resolve(45),
     clientId ? settingsRepository.getStoreName(clientId) : Promise.resolve(""),
@@ -99,6 +101,7 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
           select: { id: true, name: true, slug: true, is_active: true },
         })
       : Promise.resolve([]),
+    clientId ? settingsRepository.getShopProfile(clientId) : Promise.resolve(shopProfileFromRows([])),
   ]);
 
   if (!session || !clientId) {
@@ -109,6 +112,7 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
       storeName,
       currency: shopLocale.currency,
       timeZone: shopLocale.timeZone,
+      shopProfile,
       activeUser: DEFAULT_ACTIVE_USER,
       notifications: [],
       unreadCount: 0,
@@ -161,6 +165,7 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
     storeName,
     currency: shopLocale.currency,
     timeZone: shopLocale.timeZone,
+    shopProfile,
     activeUser,
     notifications,
     unreadCount,

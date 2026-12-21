@@ -927,7 +927,24 @@
     "storeName": "Название магазина (для чека)",
     "storeNamePlaceholder": "Например: Feat Market",
     "currency": "Валюта",
-    "timeZone": "Часовой пояс"
+    "timeZone": "Часовой пояс",
+    "countryHint": "Номера телефонов записываются в формате этой страны.",
+    "logoType": "Только PNG, JPG или WEBP",
+    "logoTooBig": "Картинка слишком большая (до 150 КБ)",
+    "logoRemove": "Убрать",
+    "receiptFooterPlaceholder": "Например: Спасибо за покупку! Тел: ...",
+    "paymentDetailsPlaceholder": "Например: Карта 8600 **** **** 1234 (Али В.)",
+    "publicHint": "Телефон, ссылка и реквизиты видны должнику на его открытой странице.",
+    "invalidField": "Поле «{field}» заполнено неверно",
+    "field": {
+      "country": "Страна",
+      "payment_methods": "Принимаемые способы оплаты",
+      "receipt_logo": "Логотип на чеке",
+      "receipt_footer": "Текст внизу чека",
+      "shop_phone": "Телефон магазина",
+      "payment_link": "Ссылка для оплаты (Click, Payme, Kaspi)",
+      "payment_details": "Реквизиты для оплаты"
+    }
   },
   "company": {
     "addTitle": "Новая компания",

@@ -927,7 +927,24 @@
     "storeName": "Magazin nomi (chek uchun)",
     "storeNamePlaceholder": "Masalan: Feat Market",
     "currency": "Valyuta",
-    "timeZone": "Vaqt zonasi"
+    "timeZone": "Vaqt zonasi",
+    "countryHint": "Telefon raqamlari shu mamlakat formatida yoziladi.",
+    "logoType": "Faqat PNG, JPG yoki WEBP rasm",
+    "logoTooBig": "Rasm juda katta (150 KB gacha bo'lsin)",
+    "logoRemove": "Olib tashlash",
+    "receiptFooterPlaceholder": "Masalan: Xaridingiz uchun rahmat! Tel: ...",
+    "paymentDetailsPlaceholder": "Masalan: Karta 8600 **** **** 1234 (Ali V.)",
+    "publicHint": "Telefon, havola va rekvizitlar qarzdorning ochiq sahifasida ko'rinadi.",
+    "invalidField": "«{field}» noto'g'ri to'ldirilgan",
+    "field": {
+      "country": "Mamlakat",
+      "payment_methods": "Qabul qilinadigan to'lov usullari",
+      "receipt_logo": "Chek logotipi",
+      "receipt_footer": "Chek pastki matni",
+      "shop_phone": "Magazin telefoni",
+      "payment_link": "To'lov havolasi (Click, Payme, Kaspi)",
+      "payment_details": "To'lov rekvizitlari"
+    }
   },
   "company": {
     "addTitle": "Yangi kompaniya",

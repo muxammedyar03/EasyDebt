@@ -11,6 +11,17 @@ import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { STORE_NAME_MAX_LENGTH, STORE_NAME_SETTING_KEY } from "@/lib/store-name";
 import { CURRENCY_SETTING_KEY, TIME_ZONE_SETTING_KEY, isCurrency, isTimeZone } from "@/lib/shop-locale";
+import { isValidShopProfileValue, RECEIPT_LOGO_SETTING_KEY } from "@/lib/shop-profile";
+
+const SHOP_PROFILE_LABELS: Record<string, string> = {
+  country: "Mamlakat",
+  payment_methods: "To'lov usullari",
+  receipt_footer: "Chek pastki matni",
+  receipt_logo: "Chek logotipi",
+  payment_details: "To'lov rekvizitlari",
+  payment_link: "To'lov havolasi",
+  shop_phone: "Magazin telefoni",
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -38,7 +49,7 @@ export async function POST(request: NextRequest) {
               ? isCurrency(value)
               : key === TIME_ZONE_SETTING_KEY
                 ? isTimeZone(value)
-                : false;
+                : isValidShopProfileValue(key, value);
     if (!valid) {
       return NextResponse.json({ error: "Key and value are required" }, { status: 400 });
     }
@@ -55,16 +66,21 @@ export async function POST(request: NextRequest) {
               ? "Valyuta"
               : key === TIME_ZONE_SETTING_KEY
                 ? "Vaqt zonasi"
-                : "Magazin nomi";
+                : key === STORE_NAME_SETTING_KEY
+                  ? "Magazin nomi"
+                  : (SHOP_PROFILE_LABELS[key] ?? key);
+      // The logo is a long data URL; the audit keeps only whether it was set.
+      const shown = (v: string | null | undefined) =>
+        key === RECEIPT_LOGO_SETTING_KEY ? (v ? "rasm" : "yo'q") : (v ?? null);
       await createRequiredAuditLog(tx, {
         clientId,
         userId: session.userId,
         action: "UPDATE",
         entityType: "SETTINGS",
         entityId: updated.id,
-        oldValue: { key, value: oldSettings?.value ?? null },
-        newValue: { key, value },
-        description: `${keyName} - "${oldSettings?.value ?? "mavjud emas"}" dan "${value}" ga o'zgartirildi`,
+        oldValue: { key, value: shown(oldSettings?.value) },
+        newValue: { key, value: shown(value) },
+        description: `${keyName} - "${shown(oldSettings?.value) ?? "mavjud emas"}" dan "${shown(value)}" ga o'zgartirildi`,
         ipAddress: request.headers.get("cf-connecting-ip") || "",
         userAgent: request.headers.get("user-agent") || "",
       });
@@ -83,7 +99,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (key === CURRENCY_SETTING_KEY || key === TIME_ZONE_SETTING_KEY) revalidatePath("/dashboard", "layout");
+    if (key === CURRENCY_SETTING_KEY || key === TIME_ZONE_SETTING_KEY || SHOP_PROFILE_LABELS[key])
+      revalidatePath("/dashboard", "layout");
 
     return NextResponse.json(setting);
   } catch (error) {
