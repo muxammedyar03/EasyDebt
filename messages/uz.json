@@ -1206,7 +1206,17 @@
     "card": "Karta",
     "inactiveTitle": "Havola faol emas",
     "inactiveDescription": "Ulashilgan profil havolasining muddati tugagan yoki havola noto‘g‘ri.",
-    "inactiveHint": "Yangi havola olish uchun do‘kon egasiga murojaat qiling."
+    "inactiveHint": "Yangi havola olish uchun do‘kon egasiga murojaat qiling.",
+    "hello": "Assalomu alaykum, {name}!",
+    "yourDebt": "Sizning qarzingiz",
+    "noDebt": "Sizda qarz yo'q. Rahmat!",
+    "payNow": "To'lash",
+    "callShop": "Do'konga qo'ng'iroq qilish",
+    "paymentDetails": "To'lov rekvizitlari",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "details": "Batafsil",
+    "poweredBy": "EasyDebt orqali yuritiladi"
   },
   "status": {
     "paid": "To'langan",
