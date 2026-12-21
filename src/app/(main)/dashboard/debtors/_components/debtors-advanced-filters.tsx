@@ -1,185 +1,284 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDownAZ, ListFilter, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, Check, SlidersHorizontal, TrendingDown, TrendingUp, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatAmountInput } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { LAST_PAYMENT_OPTIONS, OVERDUE_BUCKETS, QUICK_FILTERS, SORT_KEYS } from "@/lib/debtors/list-params";
 
-const ANY = "any";
-
+type ParamsReader = { get(name: string): string | null } | null;
 type Props = {
-  searchParams: URLSearchParams | { get(name: string): string | null } | null;
+  searchParams: ParamsReader;
   onChange: (updates: Record<string, string | null>) => void;
 };
 
-const FILTER_KEYS = ["minDebt", "maxDebt", "bucket", "lastPayment", "phone", "quick"] as const;
+const ADVANCED_KEYS = ["minDebt", "maxDebt", "bucket", "lastPayment", "phone"] as const;
+const QUICK_ICONS = { week: CalendarDays, big: TrendingUp, small: TrendingDown } as const;
+
+/** One choice out of several, shown as pills. Clicking the selected pill clears it. */
+function PillGroup({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(selected ? "" : option.value)}
+            className={cn(
+              "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors",
+              selected
+                ? "border-primary bg-primary/10 text-primary font-medium"
+                : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            {selected && <Check className="size-3.5" />}
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h3 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">{title}</h3>
+      {children}
+    </section>
+  );
+}
 
 export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
   const t = useTranslations("debtorFilters");
-  const get = (key: string) => searchParams?.get(key) ?? "";
-  const quick = get("quick");
-  const activeCount = FILTER_KEYS.filter((key) => get(key)).length;
+  const get = React.useCallback((key: string) => searchParams?.get(key) ?? "", [searchParams]);
 
-  const [minDebt, setMinDebt] = React.useState(get("minDebt"));
-  const [maxDebt, setMaxDebt] = React.useState(get("maxDebt"));
-  const minUrl = get("minDebt");
-  const maxUrl = get("maxDebt");
-  React.useEffect(() => setMinDebt(minUrl), [minUrl]);
-  React.useEffect(() => setMaxDebt(maxUrl), [maxUrl]);
+  const [open, setOpen] = React.useState(false);
+  const [draft, setDraft] = React.useState<Record<string, string>>({});
+  const openSheet = () => {
+    setDraft(Object.fromEntries(ADVANCED_KEYS.map((key) => [key, get(key)])));
+    setOpen(true);
+  };
+  const setDraftValue = (key: string, value: string) => setDraft((prev) => ({ ...prev, [key]: value }));
 
-  const applyRange = () => {
-    const clean = (v: string) => v.replace(/\s/g, "");
-    onChange({ minDebt: clean(minDebt) || null, maxDebt: clean(maxDebt) || null });
+  const apply = () => {
+    const clean = (v: string | undefined) => (v ?? "").replace(/\s/g, "") || null;
+    onChange({
+      minDebt: clean(draft.minDebt),
+      maxDebt: clean(draft.maxDebt),
+      bucket: draft.bucket || null,
+      lastPayment: draft.lastPayment || null,
+      phone: draft.phone || null,
+    });
+    setOpen(false);
   };
 
-  const selectValue = (key: string) => get(key) || ANY;
-  const pick = (key: string) => (value: string) => onChange({ [key]: value === ANY ? null : value });
+  const quick = get("quick");
+  const activeAdvanced = ADVANCED_KEYS.filter((key) => get(key));
+  const advancedCount =
+    (get("minDebt") || get("maxDebt") ? 1 : 0) +
+    activeAdvanced.filter((k) => k !== "minDebt" && k !== "maxDebt").length;
+
+  const sortBy = SORT_KEYS.find((k) => k === get("sortBy")) ?? "created_at";
+  const sortOrder = get("sortOrder") === "asc" ? "asc" : "desc";
+
+  const chips: { key: string; label: string; clear: Record<string, null> }[] = [];
+  if (get("minDebt") || get("maxDebt")) {
+    const range = `${get("minDebt") ? formatAmountInput(get("minDebt")) : "0"} – ${get("maxDebt") ? formatAmountInput(get("maxDebt")) : "∞"}`;
+    chips.push({ key: "range", label: `${t("amountLabel")}: ${range}`, clear: { minDebt: null, maxDebt: null } });
+  }
+  if (get("bucket")) chips.push({ key: "bucket", label: t(`bucket.${get("bucket")}`), clear: { bucket: null } });
+  if (get("lastPayment"))
+    chips.push({ key: "paid", label: t(`paid.${get("lastPayment")}`), clear: { lastPayment: null } });
+  if (get("phone"))
+    chips.push({ key: "phone", label: get("phone") === "yes" ? t("phoneYes") : t("phoneNo"), clear: { phone: null } });
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {QUICK_FILTERS.map((key) => (
-        <Button
-          key={key}
-          type="button"
-          size="sm"
-          variant={quick === key ? "default" : "outline"}
-          className="h-8 rounded-full"
-          onClick={() => onChange({ quick: quick === key ? null : key })}
-        >
-          {t(`quick.${key}`)}
-        </Button>
-      ))}
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Quick filters: one click, one at a time */}
+        <div className="bg-muted/60 flex flex-wrap items-center gap-1 rounded-xl p-1">
+          {QUICK_FILTERS.map((key) => {
+            const Icon = QUICK_ICONS[key];
+            const selected = quick === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onChange({ quick: selected ? null : key })}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm transition-all",
+                  selected
+                    ? "bg-background text-foreground font-medium shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="size-3.5" />
+                {t(`quick.${key}`)}
+              </button>
+            );
+          })}
+        </div>
 
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button type="button" size="sm" variant="outline" className="h-8">
-            <ListFilter className="size-4" />
-            {t("title")}
-            {activeCount > 0 && (
-              <Badge variant="secondary" className="ml-1 px-1.5">
-                {activeCount}
-              </Badge>
-            )}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-[min(92vw,360px)] space-y-4">
-          <div className="grid gap-2">
-            <Label>{t("amountRange")}</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                inputMode="decimal"
-                placeholder={t("from")}
-                value={minDebt}
-                onChange={(e) => setMinDebt(formatAmountInput(e.target.value))}
-                onBlur={applyRange}
-                onKeyDown={(e) => e.key === "Enter" && applyRange()}
-              />
-              <span className="text-muted-foreground">–</span>
-              <Input
-                inputMode="decimal"
-                placeholder={t("to")}
-                value={maxDebt}
-                onChange={(e) => setMaxDebt(formatAmountInput(e.target.value))}
-                onBlur={applyRange}
-                onKeyDown={(e) => e.key === "Enter" && applyRange()}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-2">
-            <Label>{t("overdueDays")}</Label>
-            <Select value={selectValue("bucket")} onValueChange={pick("bucket")}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ANY}>{t("any")}</SelectItem>
-                {OVERDUE_BUCKETS.map((b) => (
-                  <SelectItem key={b} value={b}>
-                    {t(`bucket.${b}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="grid gap-2">
-            <Label>{t("lastPayment")}</Label>
-            <Select value={selectValue("lastPayment")} onValueChange={pick("lastPayment")}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ANY}>{t("any")}</SelectItem>
-                {LAST_PAYMENT_OPTIONS.map((o) => (
-                  <SelectItem key={o} value={o}>
-                    {t(`paid.${o}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="grid gap-2">
-            <Label>{t("contact")}</Label>
-            <Select value={selectValue("phone")} onValueChange={pick("phone")}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ANY}>{t("any")}</SelectItem>
-                <SelectItem value="yes">{t("phoneYes")}</SelectItem>
-                <SelectItem value="no">{t("phoneNo")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {activeCount > 0 && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="w-full"
-              onClick={() => onChange(Object.fromEntries(FILTER_KEYS.map((k) => [k, null])))}
-            >
-              <X className="size-4" /> {t("reset")}
-            </Button>
+        <Button type="button" variant="outline" size="sm" className="h-10 gap-2 rounded-xl" onClick={openSheet}>
+          <SlidersHorizontal className="size-4" />
+          {t("title")}
+          {advancedCount > 0 && (
+            <span className="bg-primary text-primary-foreground flex size-5 items-center justify-center rounded-full text-[11px] font-semibold">
+              {advancedCount}
+            </span>
           )}
-        </PopoverContent>
-      </Popover>
+        </Button>
 
-      <div className="ml-auto flex items-center gap-2">
-        <ArrowDownAZ className="text-muted-foreground size-4" />
-        <Select value={get("sortBy") || "created_at"} onValueChange={(v) => onChange({ sortBy: v })}>
-          <SelectTrigger className="h-8 w-[170px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SORT_KEYS.map((k) => (
-              <SelectItem key={k} value={k}>
-                {t(`sort.${k}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={get("sortOrder") === "asc" ? "asc" : "desc"} onValueChange={(v) => onChange({ sortOrder: v })}>
-          <SelectTrigger className="h-8 w-[110px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="asc">{t("asc")}</SelectItem>
-            <SelectItem value="desc">{t("desc")}</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="ml-auto flex items-center gap-1.5">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" size="sm" className="h-10 gap-2 rounded-xl">
+                <span className="text-muted-foreground">{t("sortBy")}:</span>
+                <span className="font-medium">{t(`sort.${sortBy}`)}</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => onChange({ sortBy: v })}>
+                {SORT_KEYS.map((key) => (
+                  <DropdownMenuRadioItem key={key} value={key}>
+                    {t(`sort.${key}`)}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-10 rounded-xl"
+            aria-label={sortOrder === "asc" ? t("asc") : t("desc")}
+            title={sortOrder === "asc" ? t("asc") : t("desc")}
+            onClick={() => onChange({ sortOrder: sortOrder === "asc" ? "desc" : "asc" })}
+          >
+            {sortOrder === "asc" ? <ArrowUp className="size-4" /> : <ArrowDown className="size-4" />}
+          </Button>
+        </div>
       </div>
+
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {chips.map((chip) => (
+            <span
+              key={chip.key}
+              className="bg-primary/10 text-primary inline-flex h-7 items-center gap-1 rounded-full pr-1 pl-3 text-xs font-medium"
+            >
+              {chip.label}
+              <button
+                type="button"
+                aria-label={t("reset")}
+                className="hover:bg-primary/20 flex size-5 items-center justify-center rounded-full"
+                onClick={() => onChange(chip.clear)}
+              >
+                <X className="size-3" />
+              </button>
+            </span>
+          ))}
+          <button
+            type="button"
+            className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
+            onClick={() => onChange(Object.fromEntries(ADVANCED_KEYS.map((k) => [k, null])))}
+          >
+            {t("clearAll")}
+          </button>
+        </div>
+      )}
+
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+          <SheetHeader className="border-b p-5">
+            <SheetTitle>{t("title")}</SheetTitle>
+            <SheetDescription>{t("description")}</SheetDescription>
+          </SheetHeader>
+
+          <div className="flex-1 space-y-7 overflow-y-auto p-5">
+            <Section title={t("amountRange")}>
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  inputMode="decimal"
+                  placeholder={t("from")}
+                  value={draft.minDebt ?? ""}
+                  onChange={(e) => setDraftValue("minDebt", formatAmountInput(e.target.value))}
+                  className="h-10"
+                />
+                <Input
+                  inputMode="decimal"
+                  placeholder={t("to")}
+                  value={draft.maxDebt ?? ""}
+                  onChange={(e) => setDraftValue("maxDebt", formatAmountInput(e.target.value))}
+                  className="h-10"
+                />
+              </div>
+            </Section>
+
+            <Section title={t("overdueDays")}>
+              <PillGroup
+                value={draft.bucket ?? ""}
+                onChange={(v) => setDraftValue("bucket", v)}
+                options={OVERDUE_BUCKETS.map((b) => ({ value: b, label: t(`bucket.${b}`) }))}
+              />
+            </Section>
+
+            <Section title={t("lastPayment")}>
+              <PillGroup
+                value={draft.lastPayment ?? ""}
+                onChange={(v) => setDraftValue("lastPayment", v)}
+                options={LAST_PAYMENT_OPTIONS.map((o) => ({ value: o, label: t(`paid.${o}`) }))}
+              />
+            </Section>
+
+            <Section title={t("contact")}>
+              <PillGroup
+                value={draft.phone ?? ""}
+                onChange={(v) => setDraftValue("phone", v)}
+                options={[
+                  { value: "yes", label: t("phoneYes") },
+                  { value: "no", label: t("phoneNo") },
+                ]}
+              />
+            </Section>
+          </div>
+
+          <SheetFooter className="flex-row gap-2 border-t p-4">
+            <Button type="button" variant="ghost" className="flex-1" onClick={() => setDraft({})}>
+              {t("reset")}
+            </Button>
+            <Button type="button" className="flex-1" onClick={apply}>
+              {t("apply")}
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

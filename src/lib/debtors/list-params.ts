@@ -2,8 +2,8 @@ import type { DebtorDomainFilters } from "@/types/domain/debtor.domain";
 
 export const OVERDUE_BUCKETS = ["7-30", "30-60", "60-90", "90+"] as const;
 export const LAST_PAYMENT_OPTIONS = ["30d", "over30d", "never"] as const;
-export const QUICK_FILTERS = ["overdue", "week", "big", "small"] as const;
-export const SORT_KEYS = ["created_at", "name", "total_debt", "overdue_days", "last_payment"] as const;
+export const QUICK_FILTERS = ["week", "big", "small"] as const;
+export const SORT_KEYS = ["created_at", "overdue_days", "last_payment"] as const;
 
 /** A "small" debt is up to this share of the debt limit. */
 export const SMALL_DEBT_SHARE = 0.2;
@@ -57,7 +57,7 @@ export function parseDebtorListParams(params: Params, debtLimit: number): Debtor
     filters: {
       search: one(params.search) || "",
       status: domainStatus,
-      isOverdue: status === "muddati_otgan" || quick === "overdue" ? true : undefined,
+      isOverdue: status === "muddati_otgan" ? true : undefined,
       minDebt,
       maxDebt,
       overdueBucket: oneOf(OVERDUE_BUCKETS, one(params.bucket)),

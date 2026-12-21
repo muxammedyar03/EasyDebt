@@ -397,7 +397,6 @@
     "asc": "O'sish",
     "desc": "Kamayish",
     "quick": {
-      "overdue": "Muddati o'tgan",
       "week": "Bu hafta",
       "big": "Katta qarz",
       "small": "Kichik qarz"
@@ -415,11 +414,15 @@
     },
     "sort": {
       "created_at": "Qo'shilgan sana",
-      "name": "Ism",
-      "total_debt": "Qarz miqdori",
       "overdue_days": "Muddati o'tgan kunlar",
       "last_payment": "Oxirgi to'lov"
-    }
+    },
+    "apply": "Qo'llash",
+    "sortBy": "Saralash",
+    "description": "Qarzdorlarni aniq shartlar bo'yicha saralang",
+    "clearAll": "Hammasini tozalash",
+    "amountLabel": "Qarz",
+    "contactLabel": "Aloqa"
   },
   "forceDeleteDebtor": {
     "title": "Ishonchingiz komilmi?",

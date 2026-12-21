@@ -23,7 +23,7 @@ describe("parseDebtorListParams", () => {
     expect(parseDebtorListParams({ quick: "big" }, 1000).filters.minDebt).toBe(1000);
     const small = parseDebtorListParams({ quick: "small" }, 1000).filters;
     expect([small.minDebt, small.maxDebt]).toEqual([1, 200]);
-    expect(parseDebtorListParams({ quick: "overdue" }, 1000).filters.isOverdue).toBe(true);
+    expect(parseDebtorListParams({ quick: "overdue" }, 1000).filters.isOverdue).toBeUndefined();
     expect(parseDebtorListParams({ quick: "week" }, 1000).filters.activeThisWeek).toBe(true);
   });
 
