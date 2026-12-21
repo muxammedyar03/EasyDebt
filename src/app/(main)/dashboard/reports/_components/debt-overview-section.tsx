@@ -102,12 +102,12 @@ export async function DebtOverviewSection({ period, weekly }: Props) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-1 text-sm">
-          {weeklyLines.length === 0 ? (
+          {/* {weeklyLines.length === 0 ? (
             <p className="text-muted-foreground">{t("weeklyNoData")}</p>
           ) : (
             weeklyLines.map((line) => <p key={line}>{line}</p>)
-          )}
-          <p className="text-muted-foreground">
+          )} */}
+          <p className="text-foreground">
             {t("weeklyClosing", { now: money(weekly.current.closing), before: money(weekly.previous.closing) })}
           </p>
         </CardContent>
