@@ -1,5 +1,6 @@
 {
   "common": {
+    "fillFullBalance": "To'liq qoldiqni kiritish ({amount})",
     "cancel": "Bekor qilish",
     "save": "Saqlash",
     "add": "Qo'shish",
@@ -118,6 +119,10 @@
     "totalPaid": "Umumiy to'lov",
     "remaining": "Qolgan qarz",
     "rating": "Reyting",
+    "lastPayment": "Oxirgi to'lov",
+    "noPayments": "To'lovlar yo'q",
+    "nextDue": "Keyingi muddat",
+    "noDue": "Muddat yo'q",
     "avgDays": "O'rtacha kun: {score}"
   },
   "rating": {
@@ -307,8 +312,17 @@
     "companies": "Kompaniyalar",
     "totalDebt": "Jami qarz",
     "totalPayments": "Jami to'lovlar",
-    "todayActivity": "Bugungi harakat",
-    "todayActivityDesc": "Qarz: {debts} · To'lov: {payments}",
+    "todayDebts": "Bugungi qarzlar",
+    "todayPayments": "Bugungi to'lovlar",
+    "colIndex": "№",
+    "colCompany": "Kompaniya",
+    "colPhone": "Telefon",
+    "colDebt": "Qarz miqdori",
+    "colLastPayment": "Oxirgi to'lov",
+    "colStatus": "Holati",
+    "colActions": "Amallar",
+    "todayDebtsCount": "{count} ta qarz",
+    "todayPaymentsCount": "{count} ta to'lov",
     "searchPlaceholder": "Kompaniya, telefon yoki manzil...",
     "addCompany": "Kompaniya",
     "exportSuccess": "{count} ta kompaniya Excelga yuklandi",

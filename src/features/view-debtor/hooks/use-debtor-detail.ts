@@ -45,7 +45,7 @@ export function useDebtorDetail({
 
   const computed = useComputedViewValue(debtor, overdueDays);
   const useServerComputed = Boolean(initialViewValue && !hasRefetchedRef.current);
-  const { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt } = useServerComputed
+  const { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate } = useServerComputed
     ? initialViewValue!
     : computed;
 
@@ -61,6 +61,8 @@ export function useDebtorDetail({
     timeline,
     firstDebtDate,
     daysSinceFirstDebt,
+    lastPayment,
+    nextDueDate,
     refresh,
   };
 

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { DebtorDomain } from "@/types/domain";
-import { calculatePaymentRating, computeOverdueCycle } from "@/entities/debtor/model";
-import type { TimelineEvent, ViewDebtorStats } from "./types";
+import { calculatePaymentRating, computeOverdueCycle, withoutCancelledEntries } from "@/entities/debtor/model";
+import type { LastPaymentSummary, TimelineEvent, ViewDebtorStats } from "./types";
 
 /** Result of stats/rating/timeline computation – shared by sync (server) and hook (client after refetch) */
 export type ViewDebtorComputed = {
@@ -10,7 +10,27 @@ export type ViewDebtorComputed = {
   timeline: TimelineEvent[];
   firstDebtDate: Date;
   daysSinceFirstDebt: number;
+  lastPayment: LastPaymentSummary | null;
+  nextDueDate: Date | null;
 };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Last real payment and the date the count reaches the overdue limit, from the shared cycle rule. */
+export function summarizePaymentDates(
+  debts: DebtorDomain["debts"],
+  payments: DebtorDomain["payments"],
+  overdueDays: number,
+): { lastPayment: LastPaymentSummary | null; nextDueDate: Date | null } {
+  const latest = withoutCancelledEntries(payments ?? [])
+    .filter((p) => p.amount > 0)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+  const cycle = computeOverdueCycle(debts ?? [], payments ?? []);
+  return {
+    lastPayment: latest ? { amount: latest.amount, date: new Date(latest.createdAt) } : null,
+    nextDueDate: cycle.startedAt ? new Date(cycle.startedAt.getTime() + overdueDays * DAY_MS) : null,
+  };
+}
 
 /**
  * Pure computation for debtor detail view (stats, rating, timeline).
@@ -47,7 +67,14 @@ export function computeViewValueSync(debtor: DebtorDomain, overdueDays: number):
     createdAt: new Date(p.createdAt),
   }));
   const timeline = [...debtEvents, ...paymentEvents].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  return { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt };
+  return {
+    stats,
+    rating,
+    timeline,
+    firstDebtDate,
+    daysSinceFirstDebt,
+    ...summarizePaymentDates(debts, payments, overdueDays),
+  };
 }
 
 export function useComputedViewValue(
@@ -59,6 +86,8 @@ export function useComputedViewValue(
   timeline: TimelineEvent[];
   firstDebtDate: Date;
   daysSinceFirstDebt: number;
+  lastPayment: LastPaymentSummary | null;
+  nextDueDate: Date | null;
 } {
   const debts = useMemo(() => debtor?.debts ?? [], [debtor?.debts]);
   const payments = useMemo(() => debtor?.payments ?? [], [debtor?.payments]);
@@ -102,5 +131,10 @@ export function useComputedViewValue(
     return [...debtEvents, ...paymentEvents].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }, [debts, payments]);
 
-  return { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt };
+  const { lastPayment, nextDueDate } = useMemo(
+    () => summarizePaymentDates(debts, payments, overdueDays),
+    [debts, payments, overdueDays],
+  );
+
+  return { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate };
 }

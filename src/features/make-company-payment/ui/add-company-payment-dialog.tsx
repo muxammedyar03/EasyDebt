@@ -10,7 +10,8 @@ import { Loader2, PaperclipIcon, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { getErrorMessage } from "@/lib/errors";
-import { formatNumber } from "@/lib/format";
+import { balanceToAmountInput, formatAmountInput } from "@/lib/format";
+import { FillBalanceButton } from "@/components/payments/fill-balance-button";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +34,8 @@ export interface AddCompanyPaymentDialogProps {
   onOpenChange: (open: boolean) => void;
   companyId: number;
   companyName: string;
+  /** Current debt to the company; enables the "fill full balance" button. */
+  balance?: number;
   onSuccess?: () => void;
 }
 
@@ -41,6 +44,7 @@ export function AddCompanyPaymentDialog({
   onOpenChange,
   companyId,
   companyName,
+  balance,
   onSuccess,
 }: AddCompanyPaymentDialogProps) {
   const t = useTranslations("companyTransactions");
@@ -127,17 +131,29 @@ export function AddCompanyPaymentDialog({
               <Label htmlFor="amount">
                 {tCommon("amount")} <span className="text-destructive">*</span>
               </Label>
-              <Input
-                id="amount"
-                value={amount}
-                disabled={isLoading}
-                placeholder="0"
-                onChange={(e) => {
-                  const formatted = formatNumber(e.target.value);
-                  setAmount(formatted);
-                  setValue("amount", formatted, { shouldValidate: true });
-                }}
-              />
+              <div className="flex gap-2">
+                <Input
+                  id="amount"
+                  value={amount}
+                  disabled={isLoading}
+                  placeholder="0"
+                  inputMode="decimal"
+                  onChange={(e) => {
+                    const formatted = formatAmountInput(e.target.value);
+                    setAmount(formatted);
+                    setValue("amount", formatted, { shouldValidate: true });
+                  }}
+                />
+                <FillBalanceButton
+                  balance={balance}
+                  disabled={isLoading}
+                  onFill={() => {
+                    const full = balanceToAmountInput(balance ?? 0);
+                    setAmount(full);
+                    setValue("amount", full, { shouldValidate: true });
+                  }}
+                />
+              </div>
               {errors.amount && <p className="text-destructive text-sm">{t("paymentAmountRequired")}</p>}
             </div>
 

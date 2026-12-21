@@ -1,5 +1,6 @@
 {
   "common": {
+    "fillFullBalance": "Подставить весь остаток ({amount})",
     "cancel": "Отмена",
     "save": "Сохранить",
     "add": "Добавить",
@@ -118,6 +119,10 @@
     "totalPaid": "Всего оплачено",
     "remaining": "Остаток долга",
     "rating": "Рейтинг",
+    "lastPayment": "Последний платёж",
+    "noPayments": "Платежей нет",
+    "nextDue": "Следующий срок",
+    "noDue": "Срока нет",
     "avgDays": "Средние дни: {score}"
   },
   "rating": {
@@ -307,8 +312,17 @@
     "companies": "Компании",
     "totalDebt": "Общий долг",
     "totalPayments": "Всего платежей",
-    "todayActivity": "Активность сегодня",
-    "todayActivityDesc": "Долг: {debts} · Платёж: {payments}",
+    "todayDebts": "Долги сегодня",
+    "todayPayments": "Платежи сегодня",
+    "colIndex": "№",
+    "colCompany": "Компания",
+    "colPhone": "Телефон",
+    "colDebt": "Сумма долга",
+    "colLastPayment": "Последний платёж",
+    "colStatus": "Статус",
+    "colActions": "Действия",
+    "todayDebtsCount": "Долгов: {count}",
+    "todayPaymentsCount": "Платежей: {count}",
     "searchPlaceholder": "Компания, телефон или адрес...",
     "addCompany": "Компания",
     "exportSuccess": "{count} компаний загружено в Excel",

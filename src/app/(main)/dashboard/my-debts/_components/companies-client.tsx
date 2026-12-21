@@ -6,6 +6,7 @@ import { AddCompanyDialog } from "@/features/create-company";
 import type { CompanyView } from "@/types/view/company.view";
 import { CompaniesToolbar } from "./companies-toolbar";
 import { CompaniesAccordionList } from "./companies-accordion-list";
+import { CompaniesTable } from "./companies-table";
 import { CompaniesPagination } from "./companies-pagination";
 import { CompanyDebtsOverviewChart } from "./company-debts-overview-chart";
 import { useCompaniesUrl } from "./hooks/use-companies-url";
@@ -48,7 +49,13 @@ export function CompaniesClient({ companies, currentPage, totalPages }: Companie
         onAddCompany={() => setAddOpen(true)}
       />
 
-      <CompaniesAccordionList companies={companies} />
+      {/* Phones get the card list, wider screens get the same table as the debtors page. */}
+      <div className="md:hidden">
+        <CompaniesAccordionList companies={companies} />
+      </div>
+      <div className="hidden md:block">
+        <CompaniesTable companies={companies} />
+      </div>
       <CompanyDebtsOverviewChart />
       <CompaniesPagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
 

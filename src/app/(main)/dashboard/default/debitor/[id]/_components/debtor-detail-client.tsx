@@ -55,7 +55,8 @@ function DebtorDetailContent({
     initialViewValue,
   });
 
-  const { debtor, refresh, stats, rating, timeline, firstDebtDate, daysSinceFirstDebt } = detail;
+  const { debtor, refresh, stats, rating, timeline, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate } =
+    detail;
   const viewValue = {
     debtor: detail.debtor,
     stats,
@@ -63,6 +64,8 @@ function DebtorDetailContent({
     timeline,
     firstDebtDate,
     daysSinceFirstDebt,
+    lastPayment,
+    nextDueDate,
     refresh,
   };
   const [debtDialogOpen, setDebtDialogOpen] = React.useState(false);
@@ -287,6 +290,7 @@ function DebtorDetailContent({
       <AddPaymentDialog
         open={paymentDialogOpen}
         onOpenChange={setPaymentDialogOpen}
+        balance={stats.remaining}
         debtorId={debtor.id}
         debtorName={`${debtor.firstName} ${debtor.lastName}`}
         onSuccess={handleDialogSuccess}

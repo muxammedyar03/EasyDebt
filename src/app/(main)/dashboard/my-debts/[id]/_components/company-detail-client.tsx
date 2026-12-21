@@ -338,6 +338,7 @@ export function CompanyDetailClient({ company: initialCompany }: Props) {
       <AddCompanyPaymentDialog
         open={payOpen}
         onOpenChange={setPayOpen}
+        balance={current.totalDebt}
         companyId={current.id}
         companyName={current.name}
         onSuccess={() => void refresh()}
