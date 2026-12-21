@@ -370,7 +370,8 @@
     "chartMetricPayments": "Платежи",
     "chartDetails": "Подробнее",
     "chartLoading": "Загрузка...",
-    "chartLoadError": "Ошибка загрузки графика"
+    "chartLoadError": "Ошибка загрузки графика",
+    "receipts": "Чеки"
   },
   "debtorsPage": {
     "title": "Должники",
@@ -765,7 +766,17 @@
       "company_debts": "Долги компаний",
       "company_payments": "Платежи компаний",
       "all": "Все таблицы (ZIP)"
-    }
+    },
+    "paidUntil": "Оплачено до (дата)",
+    "paidUntilHint": "Если оставить пустым, статус оплаты не отслеживается.",
+    "growth": "Новые должники (6 мес.)",
+    "growthLabel": "{total} новых должников за 6 месяцев",
+    "payment": "Оплата",
+    "lastActivity": "Последняя активность",
+    "paymentNone": "Не указано",
+    "payment_paid": "Оплачено до {date}",
+    "payment_dueSoon": "Осталось {days} дн.",
+    "payment_overdue": "Просрочено на {days} дн."
   },
   "pinGate": {
     "tagline": "Design. Build. Launch. Repeat.",
@@ -946,7 +957,8 @@
     "receiptDeleteError": "Ошибка удаления файла",
     "debtDocument": "Документ долга",
     "paymentReceipt": "Чек платежа",
-    "receiptPreview": "Прикреплённый файл"
+    "receiptPreview": "Прикреплённый файл",
+    "receiptsForCompany": "{name}: чеки"
   },
   "dataExport": {
     "exportTitle": "Экспорт данных",

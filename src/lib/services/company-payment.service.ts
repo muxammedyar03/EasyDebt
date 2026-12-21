@@ -252,12 +252,16 @@ export class CompanyPaymentService {
     });
   }
 
-  async listWithReceipts(clientId: number, options?: { page?: number; limit?: number }) {
+  async listWithReceipts(clientId: number, options?: { page?: number; limit?: number; companyId?: number }) {
     const page = options?.page ?? 1;
     const limit = options?.limit ?? 20;
     const skip = (page - 1) * limit;
 
-    const where = { client_id: clientId, receipt_path: { not: null } };
+    const where = {
+      client_id: clientId,
+      receipt_path: { not: null },
+      ...(options?.companyId ? { company_id: options.companyId } : {}),
+    };
     const [rows, total] = await Promise.all([
       companyPaymentRepository.findWithReceipt(where, {
         skip,

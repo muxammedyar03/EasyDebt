@@ -190,8 +190,8 @@ export class CompanyDebtService {
     });
   }
 
-  async listWithReceipts(clientId: number, limit: number) {
-    const where = { client_id: clientId, receipt_path: { not: null } };
+  async listWithReceipts(clientId: number, limit: number, companyId?: number) {
+    const where = { client_id: clientId, receipt_path: { not: null }, ...(companyId ? { company_id: companyId } : {}) };
     const [rows, total] = await Promise.all([
       companyDebtRepository.findMany(where, {
         take: limit,

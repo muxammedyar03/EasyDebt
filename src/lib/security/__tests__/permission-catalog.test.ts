@@ -68,3 +68,14 @@ describe("role templates", () => {
     expect(denied).not.toContain("users.view"); // already off for USER, nothing to deny
   });
 });
+
+describe("company receipts", () => {
+  it("stay closed until the shop or the user is given them", () => {
+    expect(effectivePermission("ADMIN", "company-receipts.view", undefined, undefined, undefined)).toBe(false);
+    expect(effectivePermission("ADMIN", "company-receipts.view", undefined, true, undefined)).toBe(true);
+    expect(effectivePermission("USER", "company-receipts.view", undefined, true, undefined)).toBe(false);
+    expect(effectivePermission("USER", "company-receipts.view", undefined, true, true)).toBe(true);
+    expect(effectivePermission("ADMIN", "company-receipts.view", false, true, true)).toBe(false);
+    expect(effectivePermission("SUPER_ADMIN", "company-receipts.view", undefined, undefined, undefined)).toBe(true);
+  });
+});

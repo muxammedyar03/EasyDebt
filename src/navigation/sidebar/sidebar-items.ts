@@ -83,7 +83,6 @@ export const sidebarItems: NavGroup[] = [
         title: "nav.companyReceipts",
         url: "/dashboard/company-receipts",
         icon: ImageIcon,
-        roles: ["SUPER_ADMIN"],
         permission: "company-receipts.view",
       },
     ],

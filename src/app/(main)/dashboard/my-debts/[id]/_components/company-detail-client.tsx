@@ -1,10 +1,11 @@
 "use client";
+import { useCan } from "@/lib/permissions-context";
 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, FileDown, Minus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, FileDown, ImageIcon, Minus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
@@ -40,6 +41,7 @@ type Props = {
 export function CompanyDetailClient({ company: initialCompany }: Props) {
   const money = useMoney();
   const tDebtor = useTranslations("debtor");
+  const canViewReceipts = useCan("company-receipts.view");
   const tMyDebts = useTranslations("myDebts");
   const tExport = useTranslations("dataExport");
   const tCommon = useTranslations("common");
@@ -220,6 +222,14 @@ export function CompanyDetailClient({ company: initialCompany }: Props) {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {canViewReceipts && (
+            <Button variant="outline" asChild>
+              <Link href={`/dashboard/company-receipts?company=${current.id}`}>
+                <ImageIcon className="mr-2 h-4 w-4" />
+                {tMyDebts("receipts")}
+              </Link>
+            </Button>
+          )}
           <Button variant="outline" onClick={() => setDebtOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             {tMyDebts("debtShort")}

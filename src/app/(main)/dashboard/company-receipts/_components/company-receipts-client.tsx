@@ -36,8 +36,10 @@ type ListResponse = {
   totalPages: number;
 };
 
-async function fetchReceipts(page: number, fallbackError: string): Promise<ListResponse> {
-  const res = await fetch(`/api/admin/company-receipts?page=${page}&limit=20`);
+async function fetchReceipts(page: number, fallbackError: string, companyId?: number): Promise<ListResponse> {
+  const res = await fetch(
+    `/api/admin/company-receipts?page=${page}&limit=20${companyId ? `&company=${companyId}` : ""}`,
+  );
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { error?: string }).error || fallbackError);
@@ -45,7 +47,7 @@ async function fetchReceipts(page: number, fallbackError: string): Promise<ListR
   return res.json();
 }
 
-export function CompanyReceiptsClient() {
+export function CompanyReceiptsClient({ companyId, companyName }: { companyId?: number; companyName?: string } = {}) {
   const money = useMoney();
   const t = useTranslations("companyTransactions");
   const queryClient = useQueryClient();
@@ -54,8 +56,8 @@ export function CompanyReceiptsClient() {
   const [deletingKey, setDeletingKey] = React.useState<string | null>(null);
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ["admin-company-receipts", page],
-    queryFn: () => fetchReceipts(page, t("receiptLoadError")),
+    queryKey: ["admin-company-receipts", page, companyId ?? null],
+    queryFn: () => fetchReceipts(page, t("receiptLoadError"), companyId),
   });
 
   const handleDelete = async (row: ReceiptRow) => {
@@ -93,7 +95,9 @@ export function CompanyReceiptsClient() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-xl font-medium tracking-tight sm:text-2xl">{t("receiptsTitle")}</h1>
+          <h1 className="text-xl font-medium tracking-tight sm:text-2xl">
+            {companyName ? t("receiptsForCompany", { name: companyName }) : t("receiptsTitle")}
+          </h1>
           <p className="text-muted-foreground mt-1 text-sm">{t("receiptsSubtitle")}</p>
         </div>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>

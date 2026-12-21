@@ -370,7 +370,8 @@
     "chartMetricPayments": "To'lovlar",
     "chartDetails": "Batafsil",
     "chartLoading": "Yuklanmoqda...",
-    "chartLoadError": "Grafik yuklashda xatolik"
+    "chartLoadError": "Grafik yuklashda xatolik",
+    "receipts": "Cheklar"
   },
   "debtorsPage": {
     "title": "Qarzdorlar",
@@ -765,7 +766,17 @@
       "company_debts": "Kompaniya qarzlari",
       "company_payments": "Kompaniya to'lovlari",
       "all": "Barcha jadvallar (ZIP)"
-    }
+    },
+    "paidUntil": "To'langan muddat (qaysi kungacha)",
+    "paidUntilHint": "Bo'sh qoldirilsa, to'lov holati kuzatilmaydi.",
+    "growth": "Yangi qarzdorlar (6 oy)",
+    "growthLabel": "Oxirgi 6 oyda {total} ta yangi qarzdor",
+    "payment": "To'lov holati",
+    "lastActivity": "Oxirgi faollik",
+    "paymentNone": "Belgilanmagan",
+    "payment_paid": "{date} gacha to'langan",
+    "payment_dueSoon": "{days} kun qoldi",
+    "payment_overdue": "{days} kun kechikdi"
   },
   "pinGate": {
     "tagline": "Design. Build. Launch. Repeat.",
@@ -946,7 +957,8 @@
     "receiptDeleteError": "Faylni o'chirishda xatolik",
     "debtDocument": "Qarz hujjati",
     "paymentReceipt": "To'lov cheki",
-    "receiptPreview": "Biriktirilgan fayl"
+    "receiptPreview": "Biriktirilgan fayl",
+    "receiptsForCompany": "{name}: cheklar"
   },
   "dataExport": {
     "exportTitle": "Ma'lumotlarni Export qilish",

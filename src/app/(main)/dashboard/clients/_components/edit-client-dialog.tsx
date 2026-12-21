@@ -33,12 +33,14 @@ export function EditClientDialog({ client, open, onOpenChange }: EditClientDialo
   const router = useRouter();
   const [name, setName] = React.useState("");
   const [isActive, setIsActive] = React.useState(true);
+  const [paidUntil, setPaidUntil] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
 
   React.useEffect(() => {
     if (client && open) {
       setName(client.name);
       setIsActive(client.is_active);
+      setPaidUntil(client.paid_until ?? "");
     }
   }, [client, open]);
 
@@ -56,7 +58,7 @@ export function EditClientDialog({ client, open, onOpenChange }: EditClientDialo
       const response = await fetch(`/api/clients/${client.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), is_active: isActive }),
+        body: JSON.stringify({ name: name.trim(), is_active: isActive, paid_until: paidUntil || null }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -94,6 +96,16 @@ export function EditClientDialog({ client, open, onOpenChange }: EditClientDialo
             <div className="space-y-2">
               <Label htmlFor="edit-client-slug">{t("slug")}</Label>
               <Input id="edit-client-slug" value={client.slug} disabled className="bg-muted" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-client-paid-until">{t("paidUntil")}</Label>
+              <Input
+                id="edit-client-paid-until"
+                type="date"
+                value={paidUntil}
+                onChange={(e) => setPaidUntil(e.target.value)}
+              />
+              <p className="text-muted-foreground text-xs">{t("paidUntilHint")}</p>
             </div>
             <div className="flex items-center justify-between rounded-md border p-3">
               <div className="space-y-0.5">

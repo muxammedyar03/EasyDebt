@@ -134,7 +134,7 @@ export async function PATCH(request: NextRequest) {
             if (
               platform?.enabled === false ||
               shop?.enabled === false ||
-              ["clients.view", "clients.manage", "tenant.backup", "company-receipts.view"].includes(key)
+              ["clients.view", "clients.manage", "tenant.backup"].includes(key)
             )
               throw new Error("PARENT_DENIED");
           }

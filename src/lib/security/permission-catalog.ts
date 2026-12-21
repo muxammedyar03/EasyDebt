@@ -171,13 +171,9 @@ export function permissionParentKey(key: PermissionKey): PermissionKey | undefin
 // Role defaults preserve access for existing shops until an override is saved.
 export function roleDefault(role: string, key: PermissionKey): boolean {
   if (role === "SUPER_ADMIN") return true;
-  if (
-    key === "clients.view" ||
-    key === "clients.manage" ||
-    key === "tenant.backup" ||
-    key.startsWith("company-receipts.")
-  )
-    return false;
+  if (key === "clients.view" || key === "clients.manage" || key === "tenant.backup") return false;
+  // Receipts are off until the shop turns them on for someone on the permissions page.
+  if (key.startsWith("company-receipts.")) return false;
   if (role === "ADMIN") return true;
   if (role !== "USER") return false;
   if (
@@ -200,11 +196,14 @@ export function effectivePermission(
   client: boolean | undefined,
   user: boolean | undefined,
 ): boolean {
-  if (key === "clients.view" || key === "clients.manage" || key === "tenant.backup" || key === "company-receipts.view")
+  if (key === "clients.view" || key === "clients.manage" || key === "tenant.backup")
     return role === "SUPER_ADMIN" && platform !== false;
   if ((key.startsWith("users.") || key.startsWith("permissions.")) && role !== "ADMIN" && role !== "SUPER_ADMIN")
     return false;
   if (role === "SUPER_ADMIN" && (key === "permissions.view" || key === "permissions.manage")) return platform !== false;
+  // Turning receipts on for a shop opens them to its admins; staff still need their own grant.
+  if (key.startsWith("company-receipts.") && role === "ADMIN" && user === undefined)
+    return platform !== false && client === true;
   return platform !== false && client !== false && (user ?? roleDefault(role, key));
 }
 

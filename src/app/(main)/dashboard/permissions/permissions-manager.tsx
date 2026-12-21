@@ -117,7 +117,7 @@ export function PermissionsManager({ isSuperAdmin }: { isSuperAdmin: boolean }) 
         selectedUser?.role === "USER" &&
         (key.startsWith("users.") ||
           key.startsWith("permissions.") ||
-          ["clients.view", "clients.manage", "tenant.backup", "company-receipts.view"].includes(key))
+          ["clients.view", "clients.manage", "tenant.backup"].includes(key))
       ));
   const editableKey = (key: PermissionKey) =>
     editable &&
