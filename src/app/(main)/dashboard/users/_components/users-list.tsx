@@ -38,6 +38,7 @@ interface User {
   last_name: string | null;
   is_active: boolean;
   created_at: string;
+  last_login_at?: string | null;
   client_id?: number;
 }
 
@@ -147,6 +148,14 @@ export function UsersList({ users, role }: UsersListProps) {
     }
   };
 
+  const formatDateTime = (dateString: string) =>
+    new Date(dateString).toLocaleString(dateLocale, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString(dateLocale, {
       year: "numeric",
@@ -166,13 +175,14 @@ export function UsersList({ users, role }: UsersListProps) {
               <TableHead>{t("columnRole")}</TableHead>
               <TableHead>{t("columnStatus")}</TableHead>
               <TableHead>{t("columnCreated")}</TableHead>
+              <TableHead>{t("columnLastLogin")}</TableHead>
               <TableHead className="text-right">{tCommon("actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-muted-foreground text-center">
+                <TableCell colSpan={7} className="text-muted-foreground text-center">
                   {t("noUsers")}
                 </TableCell>
               </TableRow>
@@ -218,6 +228,9 @@ export function UsersList({ users, role }: UsersListProps) {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{formatDate(user.created_at)}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {user.last_login_at ? formatDateTime(user.last_login_at) : t("neverLoggedIn")}
+                  </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

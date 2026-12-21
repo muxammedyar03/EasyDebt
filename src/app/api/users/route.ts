@@ -1,3 +1,4 @@
+import { isRoleTemplate, templateDenials } from "@/lib/security/permission-catalog";
 import { hasPermission } from "@/lib/security/permission-access";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
@@ -18,7 +19,9 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { username, email, password, role, first_name, last_name, is_active, client_id } = body;
+    const { username, email, password, role, first_name, last_name, is_active, client_id, template } = body;
+    if (template != null && template !== "" && !isRoleTemplate(template))
+      return NextResponse.json({ error: "Noma'lum shablon" }, { status: 400 });
 
     if (!username || !password || !role) {
       return NextResponse.json({ error: "Username, parol va rol majburiy" }, { status: 400 });
@@ -87,6 +90,17 @@ export async function POST(request: NextRequest) {
           client_id: true,
         },
       });
+      // A template only switches permissions off, so it can never give more than the role allows.
+      if (isRoleTemplate(template) && role !== "SUPER_ADMIN") {
+        await tx.userPermission.createMany({
+          data: templateDenials(role, template).map((key) => ({
+            client_id: targetClientId,
+            user_id: created.id,
+            key,
+            enabled: false,
+          })),
+        });
+      }
       await createRequiredAuditLog(tx, {
         clientId: targetClientId,
         userId: session.userId,

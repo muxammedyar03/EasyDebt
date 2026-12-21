@@ -1,4 +1,4 @@
-import { dateLimits, listOrder } from "../debtor-list-query";
+import { dateLimits, listOrder, listPredicate } from "../debtor-list-query";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = new Date("2026-12-21T12:00:00Z");
@@ -55,8 +55,6 @@ describe("listOrder", () => {
 });
 
 describe("listPredicate tag and limit filters", () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { listPredicate } = require("../debtor-list-query") as typeof import("../debtor-list-query");
   it("binds the tag as a parameter and compares each debtor with its own limit first", () => {
     const sql = listPredicate(1, { tag: "qo'shni", overLimitOf: 1000 }, now);
     expect(sql.sql).toContain("= ANY(tags)");

@@ -710,7 +710,14 @@
     "openMenu": "Menu ochish",
     "client": "Magazin / Client",
     "selectClient": "Clientni tanlang",
-    "clientHint": "Foydalanuvchi qaysi magazin/clientga tegishli"
+    "clientHint": "Foydalanuvchi qaysi magazin/clientga tegishli",
+    "template": "Tayyor shablon",
+    "templateNone": "Shablonsiz (rol bo'yicha)",
+    "templateSeller": "Sotuvchi: faqat qarz va to'lov qo'shadi",
+    "templateAccountant": "Hisobchi: faqat hisobotlar",
+    "templateHint": "Shablon keraksiz ruxsatlarni o'chiradi. Keyin Ruxsatlar sahifasida o'zgartirish mumkin.",
+    "columnLastLogin": "Oxirgi kirish",
+    "neverLoggedIn": "Hali kirmagan"
   },
   "clients": {
     "pageTitle": "Magazinlar",

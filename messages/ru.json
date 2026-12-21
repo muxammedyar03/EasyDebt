@@ -710,7 +710,14 @@
     "openMenu": "Открыть меню",
     "client": "Магазин / Client",
     "selectClient": "Выберите client",
-    "clientHint": "К какому магазину/client принадлежит пользователь"
+    "clientHint": "К какому магазину/client принадлежит пользователь",
+    "template": "Готовый шаблон",
+    "templateNone": "Без шаблона (по роли)",
+    "templateSeller": "Продавец: только долги и оплаты",
+    "templateAccountant": "Бухгалтер: только отчёты",
+    "templateHint": "Шаблон отключает лишние разрешения. Потом их можно изменить на странице «Разрешения».",
+    "columnLastLogin": "Последний вход",
+    "neverLoggedIn": "Ещё не входил"
   },
   "clients": {
     "pageTitle": "Магазины",

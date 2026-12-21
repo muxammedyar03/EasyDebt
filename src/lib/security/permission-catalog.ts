@@ -219,3 +219,45 @@ export function permissionLabel(key: string): string | null {
   }
   return null;
 }
+
+/**
+ * Ready-made staff profiles. A template only switches permissions off for the new user
+ * (it never grants more than the role already has), so any admin may apply one.
+ */
+export const ROLE_TEMPLATES = {
+  seller: [
+    "dashboard.view",
+    "debtors.view",
+    "debtors.create",
+    "debts.create",
+    "payments.create",
+    "receipts.auto-print",
+    "reminders.view",
+    "notifications.view",
+    "profile.view",
+    "profile.edit",
+    "push-settings.view",
+    "push-settings.manage",
+  ],
+  accountant: [
+    "dashboard.view",
+    "reports.view",
+    "reports.export",
+    "company-reports.view",
+    "company-reports.export",
+    "notifications.view",
+    "profile.view",
+    "profile.edit",
+    "push-settings.view",
+    "push-settings.manage",
+  ],
+} as const satisfies Record<string, readonly PermissionKey[]>;
+export type RoleTemplate = keyof typeof ROLE_TEMPLATES;
+export const isRoleTemplate = (value: unknown): value is RoleTemplate =>
+  typeof value === "string" && value in ROLE_TEMPLATES;
+
+/** Keys a template turns off for a user of this role. */
+export function templateDenials(role: string, template: RoleTemplate): PermissionKey[] {
+  const allowed = new Set<string>(ROLE_TEMPLATES[template]);
+  return PERMISSION_KEYS.filter((key) => !allowed.has(key) && roleDefault(role, key));
+}
