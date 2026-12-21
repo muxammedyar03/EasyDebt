@@ -12,6 +12,11 @@ export type ListFilters = {
   overdueBucket?: OverdueBucket;
   lastPayment?: LastPaymentFilter;
   hasPhone?: boolean;
+  /** Any number of days (inclusive): counted overdue days, and days since the last payment. */
+  overdueMinDays?: number;
+  overdueMaxDays?: number;
+  paidMinDays?: number;
+  paidMaxDays?: number;
   /** Created or paid within the last 7 days. */
   activeThisWeek?: boolean;
 };
@@ -33,6 +38,11 @@ export function dateLimits(filters: ListFilters, now: Date = new Date()) {
     overdueStartedBefore: bucket ? daysAgo(bucket.from) : undefined,
     // overdue_since > startedAfter  means "fewer than `to` days"
     overdueStartedAfter: bucket?.to ? daysAgo(bucket.to) : undefined,
+    // inclusive custom day range: n days means the start is within (now - (n+1) days, now - n days]
+    overdueCustomBefore: filters.overdueMinDays !== undefined ? daysAgo(filters.overdueMinDays) : undefined,
+    overdueCustomAfter: filters.overdueMaxDays !== undefined ? daysAgo(filters.overdueMaxDays + 1) : undefined,
+    paidCustomBefore: filters.paidMinDays !== undefined ? daysAgo(filters.paidMinDays) : undefined,
+    paidCustomAfter: filters.paidMaxDays !== undefined ? daysAgo(filters.paidMaxDays + 1) : undefined,
     paidSince: filters.lastPayment === "30d" ? daysAgo(30) : undefined,
     paidBefore: filters.lastPayment === "over30d" ? daysAgo(30) : undefined,
     weekStart: filters.activeThisWeek ? daysAgo(7) : undefined,
@@ -66,6 +76,11 @@ export function listPredicate(clientId: number, filters: ListFilters = {}, now: 
     if (limits.overdueStartedBefore) clauses.push(Prisma.sql`overdue_since <= ${limits.overdueStartedBefore}`);
     if (limits.overdueStartedAfter) clauses.push(Prisma.sql`overdue_since > ${limits.overdueStartedAfter}`);
   }
+  if (limits.overdueCustomBefore || limits.overdueCustomAfter) clauses.push(Prisma.sql`total_debt > 0`);
+  if (limits.overdueCustomBefore) clauses.push(Prisma.sql`overdue_since <= ${limits.overdueCustomBefore}`);
+  if (limits.overdueCustomAfter) clauses.push(Prisma.sql`overdue_since > ${limits.overdueCustomAfter}`);
+  if (limits.paidCustomBefore) clauses.push(Prisma.sql`last_payment_date <= ${limits.paidCustomBefore}`);
+  if (limits.paidCustomAfter) clauses.push(Prisma.sql`last_payment_date > ${limits.paidCustomAfter}`);
   if (filters.lastPayment === "30d") clauses.push(Prisma.sql`last_payment_date >= ${limits.paidSince}`);
   if (filters.lastPayment === "over30d") clauses.push(Prisma.sql`last_payment_date < ${limits.paidBefore}`);
   if (filters.lastPayment === "never") clauses.push(Prisma.sql`last_payment_date IS NULL`);

@@ -17,6 +17,13 @@ const amount = (v: string | undefined) => {
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 };
 
+const MAX_DAYS = 3650;
+const days = (v: string | undefined) => {
+  if (!v || !/^\d+$/.test(v.trim())) return undefined;
+  const n = Number(v);
+  return n <= MAX_DAYS ? n : undefined;
+};
+
 export type DebtorListQuery = {
   filters: DebtorDomainFilters;
   sortBy: (typeof SORT_KEYS)[number];
@@ -63,6 +70,10 @@ export function parseDebtorListParams(params: Params, debtLimit: number): Debtor
       overdueBucket: oneOf(OVERDUE_BUCKETS, one(params.bucket)),
       lastPayment: oneOf(LAST_PAYMENT_OPTIONS, one(params.lastPayment)),
       hasPhone: hasPhoneParam === "yes" ? true : hasPhoneParam === "no" ? false : undefined,
+      overdueMinDays: days(one(params.overdueFrom)),
+      overdueMaxDays: days(one(params.overdueTo)),
+      paidMinDays: days(one(params.paidFrom)),
+      paidMaxDays: days(one(params.paidTo)),
       activeThisWeek: quick === "week" ? true : undefined,
     },
     sortBy,

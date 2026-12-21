@@ -422,7 +422,11 @@
     "description": "Qarzdorlarni aniq shartlar bo'yicha saralang",
     "clearAll": "Hammasini tozalash",
     "amountLabel": "Qarz",
-    "contactLabel": "Aloqa"
+    "contactLabel": "Aloqa",
+    "customDays": "Yoki o'zingiz kiriting",
+    "daysUnit": "kun",
+    "daysSincePayment": "To'lovdan beri",
+    "daysSincePaymentHint": "Oxirgi to'lovdan necha kun o'tgan"
   },
   "forceDeleteDebtor": {
     "title": "Ishonchingiz komilmi?",

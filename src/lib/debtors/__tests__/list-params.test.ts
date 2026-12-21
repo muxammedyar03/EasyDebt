@@ -34,6 +34,14 @@ describe("parseDebtorListParams", () => {
     expect(g.minDebt).toBe(2500);
   });
 
+  it("reads custom day ranges and ignores bad numbers", () => {
+    const f = parseDebtorListParams({ overdueFrom: "15", overdueTo: "45", paidFrom: "0", paidTo: "abc" }, 1000).filters;
+    expect([f.overdueMinDays, f.overdueMaxDays, f.paidMinDays, f.paidMaxDays]).toEqual([15, 45, 0, undefined]);
+    expect(
+      parseDebtorListParams({ overdueFrom: "99999", paidFrom: "-3" }, 1000).filters.overdueMinDays,
+    ).toBeUndefined();
+  });
+
   it("reads paid, phone and sort options", () => {
     const q = parseDebtorListParams(
       {

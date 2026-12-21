@@ -422,7 +422,11 @@
     "description": "Отберите должников по точным условиям",
     "clearAll": "Очистить всё",
     "amountLabel": "Долг",
-    "contactLabel": "Контакты"
+    "contactLabel": "Контакты",
+    "customDays": "Или введите своё",
+    "daysUnit": "дн.",
+    "daysSincePayment": "С последнего платежа",
+    "daysSincePaymentHint": "Сколько дней прошло с последнего платежа"
   },
   "forceDeleteDebtor": {
     "title": "Вы уверены?",

@@ -28,7 +28,21 @@ describe("dateLimits", () => {
       paidSince: undefined,
       paidBefore: undefined,
       weekStart: undefined,
+      overdueCustomBefore: undefined,
+      overdueCustomAfter: undefined,
+      paidCustomBefore: undefined,
+      paidCustomAfter: undefined,
     });
+  });
+});
+
+describe("custom day ranges", () => {
+  it("includes both ends: 5..10 days means the start is in (now-11d, now-5d]", () => {
+    const l = dateLimits({ overdueMinDays: 5, overdueMaxDays: 10, paidMinDays: 0, paidMaxDays: 2 }, now);
+    expect(l.overdueCustomBefore?.getTime()).toBe(ago(5));
+    expect(l.overdueCustomAfter?.getTime()).toBe(ago(11));
+    expect(l.paidCustomBefore?.getTime()).toBe(ago(0));
+    expect(l.paidCustomAfter?.getTime()).toBe(ago(3));
   });
 });
 

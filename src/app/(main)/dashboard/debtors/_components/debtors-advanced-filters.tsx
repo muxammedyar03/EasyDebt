@@ -24,7 +24,19 @@ type Props = {
   onChange: (updates: Record<string, string | null>) => void;
 };
 
-const ADVANCED_KEYS = ["minDebt", "maxDebt", "bucket", "lastPayment", "phone"] as const;
+const ADVANCED_KEYS = [
+  "minDebt",
+  "maxDebt",
+  "bucket",
+  "overdueFrom",
+  "overdueTo",
+  "lastPayment",
+  "paidFrom",
+  "paidTo",
+  "phone",
+] as const;
+
+const digitsOnly = (v: string) => v.replace(/\D/g, "").slice(0, 4);
 const QUICK_ICONS = { week: CalendarDays, big: TrendingUp, small: TrendingDown } as const;
 
 /** One choice out of several, shown as pills. Clicking the selected pill clears it. */
@@ -63,6 +75,52 @@ function PillGroup({
   );
 }
 
+/** "from – to" whole-day inputs, used next to the preset pills. */
+function DaysRange({
+  label,
+  from,
+  to,
+  onFrom,
+  onTo,
+  fromPlaceholder,
+  toPlaceholder,
+  unit,
+}: {
+  label: string;
+  from: string;
+  to: string;
+  onFrom: (v: string) => void;
+  onTo: (v: string) => void;
+  fromPlaceholder: string;
+  toPlaceholder: string;
+  unit: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-muted-foreground text-xs">{label}</p>
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { value: from, set: onFrom, placeholder: fromPlaceholder },
+          { value: to, set: onTo, placeholder: toPlaceholder },
+        ].map((field) => (
+          <div key={field.placeholder} className="relative">
+            <Input
+              inputMode="numeric"
+              placeholder={field.placeholder}
+              value={field.value}
+              onChange={(e) => field.set(digitsOnly(e.target.value))}
+              className="h-10 pr-12"
+            />
+            <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs">
+              {unit}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
@@ -90,17 +148,23 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
       minDebt: clean(draft.minDebt),
       maxDebt: clean(draft.maxDebt),
       bucket: draft.bucket || null,
+      overdueFrom: draft.overdueFrom || null,
+      overdueTo: draft.overdueTo || null,
       lastPayment: draft.lastPayment || null,
+      paidFrom: draft.paidFrom || null,
+      paidTo: draft.paidTo || null,
       phone: draft.phone || null,
     });
     setOpen(false);
   };
 
   const quick = get("quick");
-  const activeAdvanced = ADVANCED_KEYS.filter((key) => get(key));
+  const group = (...keys: string[]) => (keys.some((k) => get(k)) ? 1 : 0);
   const advancedCount =
-    (get("minDebt") || get("maxDebt") ? 1 : 0) +
-    activeAdvanced.filter((k) => k !== "minDebt" && k !== "maxDebt").length;
+    group("minDebt", "maxDebt") +
+    group("bucket", "overdueFrom", "overdueTo") +
+    group("lastPayment", "paidFrom", "paidTo") +
+    group("phone");
 
   const sortBy = SORT_KEYS.find((k) => k === get("sortBy")) ?? "created_at";
   const sortOrder = get("sortOrder") === "asc" ? "asc" : "desc";
@@ -110,9 +174,22 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
     const range = `${get("minDebt") ? formatAmountInput(get("minDebt")) : "0"} – ${get("maxDebt") ? formatAmountInput(get("maxDebt")) : "∞"}`;
     chips.push({ key: "range", label: `${t("amountLabel")}: ${range}`, clear: { minDebt: null, maxDebt: null } });
   }
+  const dayRange = (from: string, to: string) => (from && to ? `${from}–${to}` : from ? `${from}+` : `≤ ${to}`);
   if (get("bucket")) chips.push({ key: "bucket", label: t(`bucket.${get("bucket")}`), clear: { bucket: null } });
+  if (get("overdueFrom") || get("overdueTo"))
+    chips.push({
+      key: "overdueDays",
+      label: `${t("overdueDays")}: ${dayRange(get("overdueFrom"), get("overdueTo"))} ${t("daysUnit")}`,
+      clear: { overdueFrom: null, overdueTo: null },
+    });
   if (get("lastPayment"))
     chips.push({ key: "paid", label: t(`paid.${get("lastPayment")}`), clear: { lastPayment: null } });
+  if (get("paidFrom") || get("paidTo"))
+    chips.push({
+      key: "paidDays",
+      label: `${t("daysSincePayment")}: ${dayRange(get("paidFrom"), get("paidTo"))} ${t("daysUnit")}`,
+      clear: { paidFrom: null, paidTo: null },
+    });
   if (get("phone"))
     chips.push({ key: "phone", label: get("phone") === "yes" ? t("phoneYes") : t("phoneNo"), clear: { phone: null } });
 
@@ -244,16 +321,36 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
             <Section title={t("overdueDays")}>
               <PillGroup
                 value={draft.bucket ?? ""}
-                onChange={(v) => setDraftValue("bucket", v)}
+                onChange={(v) => setDraft((prev) => ({ ...prev, bucket: v, overdueFrom: "", overdueTo: "" }))}
                 options={OVERDUE_BUCKETS.map((b) => ({ value: b, label: t(`bucket.${b}`) }))}
+              />
+              <DaysRange
+                label={t("customDays")}
+                from={draft.overdueFrom ?? ""}
+                to={draft.overdueTo ?? ""}
+                onFrom={(v) => setDraft((prev) => ({ ...prev, overdueFrom: v, bucket: "" }))}
+                onTo={(v) => setDraft((prev) => ({ ...prev, overdueTo: v, bucket: "" }))}
+                fromPlaceholder={t("from")}
+                toPlaceholder={t("to")}
+                unit={t("daysUnit")}
               />
             </Section>
 
             <Section title={t("lastPayment")}>
               <PillGroup
                 value={draft.lastPayment ?? ""}
-                onChange={(v) => setDraftValue("lastPayment", v)}
+                onChange={(v) => setDraft((prev) => ({ ...prev, lastPayment: v, paidFrom: "", paidTo: "" }))}
                 options={LAST_PAYMENT_OPTIONS.map((o) => ({ value: o, label: t(`paid.${o}`) }))}
+              />
+              <DaysRange
+                label={t("daysSincePaymentHint")}
+                from={draft.paidFrom ?? ""}
+                to={draft.paidTo ?? ""}
+                onFrom={(v) => setDraft((prev) => ({ ...prev, paidFrom: v, lastPayment: "" }))}
+                onTo={(v) => setDraft((prev) => ({ ...prev, paidTo: v, lastPayment: "" }))}
+                fromPlaceholder={t("from")}
+                toPlaceholder={t("to")}
+                unit={t("daysUnit")}
               />
             </Section>
 
