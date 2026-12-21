@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { MoreHorizontal, Pencil } from "lucide-react";
+import { Download, MoreHorizontal, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,11 +12,23 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import { EditClientDialog } from "./edit-client-dialog";
+
+const EXPORT_TABLE_OPTIONS = [
+  "debtors",
+  "debts",
+  "payments",
+  "companies",
+  "company_debts",
+  "company_payments",
+] as const;
 
 export type ClientRow = {
   id: number;
@@ -160,6 +172,21 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
                       <DropdownMenuItem onClick={() => toggleActive(client)}>
                         {client.is_active ? t("deactivate") : t("activate")}
                       </DropdownMenuItem>
+                      <DropdownMenuSub>
+                        <DropdownMenuSubTrigger>
+                          <Download className="mr-2 h-4 w-4" />
+                          {t("exportCsv")}
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuSubContent>
+                          {EXPORT_TABLE_OPTIONS.map((table) => (
+                            <DropdownMenuItem key={table} asChild>
+                              <a href={`/api/clients/${client.id}/export?table=${table}`} download>
+                                {t(`exportTable.${table}`)}
+                              </a>
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuSubContent>
+                      </DropdownMenuSub>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
