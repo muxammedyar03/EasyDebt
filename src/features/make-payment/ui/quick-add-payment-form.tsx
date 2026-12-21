@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { UseFormReturn } from "react-hook-form";
-import { formatCurrencyUzs, formatNumber } from "@/lib/format";
+import { balanceToAmountInput, formatAmountInput, formatCurrencyUzs } from "@/lib/format";
+import { FillBalanceButton } from "@/components/payments/fill-balance-button";
 import type { PaymentFormValues } from "@/lib/validation";
 
 export interface QuickAddPaymentFormProps {
@@ -46,16 +47,23 @@ export function QuickAddPaymentForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Summa *</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="text"
-                      placeholder="0"
-                      {...field}
-                      onChange={(e) => field.onChange(formatNumber(e.target.value))}
-                      autoFocus
-                      inputMode="numeric"
+                  <div className="flex gap-2">
+                    <FormControl>
+                      <Input
+                        type="text"
+                        placeholder="0"
+                        {...field}
+                        onChange={(e) => field.onChange(formatAmountInput(e.target.value))}
+                        autoFocus
+                        inputMode="decimal"
+                      />
+                    </FormControl>
+                    <FillBalanceButton
+                      balance={totalDebt}
+                      disabled={isLoading}
+                      onFill={() => form.setValue("amount", balanceToAmountInput(totalDebt), { shouldValidate: true })}
                     />
-                  </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

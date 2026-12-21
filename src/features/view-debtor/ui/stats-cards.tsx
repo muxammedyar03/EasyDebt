@@ -2,7 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BadgeDollarSign, Banknote, Calendar1Icon, ChartNoAxesCombined, FileText, HandCoinsIcon } from "lucide-react";
+import {
+  BadgeDollarSign,
+  Banknote,
+  Calendar1Icon,
+  CalendarClock,
+  ChartNoAxesCombined,
+  FileText,
+  HandCoinsIcon,
+} from "lucide-react";
 import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
 import type { ViewDebtorValue } from "../model";
 
@@ -19,7 +27,7 @@ const RATING_LABEL_KEYS = {
 } as const;
 
 export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProps) {
-  const { debtor, stats, rating, firstDebtDate, daysSinceFirstDebt } = value;
+  const { debtor, stats, rating, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate } = value;
   const t = useTranslations("stats");
   const tRating = useTranslations("rating");
   const tCommon = useTranslations("common");
@@ -67,41 +75,88 @@ export function ViewStatsCards({ value, variant = "public" }: ViewStatsCardsProp
         </CardContent>
       </Card>
 
-      <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
-        <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
-          <CardTitle className="text-sm font-medium">{t("totalDebt")}</CardTitle>
-          <BadgeDollarSign className={iconClass} />
-        </CardHeader>
-        <CardContent>
-          <div className={`${amountClass} break-words`}>{formatCurrencyUzs(stats.totalDebtAdded || 0)}</div>
-        </CardContent>
-      </Card>
+      {dashboardStyle ? (
+        <>
+          <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
+            <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
+              <CardTitle className="text-sm font-medium">{t("remaining")}</CardTitle>
+              <Banknote className={iconClass} />
+            </CardHeader>
+            <CardContent>
+              <div className={`${amountClass} break-words`}>{formatCurrencyUzs(stats.remaining)}</div>
+            </CardContent>
+          </Card>
 
-      <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
-        <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
-          <CardTitle className="text-sm font-medium">{t("totalPaid")}</CardTitle>
-          <HandCoinsIcon className={iconClass} />
-        </CardHeader>
-        <CardContent>
-          <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-green-600"}`}>
-            {formatCurrencyUzs(stats.totalPaid)}
-          </div>
-        </CardContent>
-      </Card>
+          <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
+            <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
+              <CardTitle className="text-sm font-medium">{t("lastPayment")}</CardTitle>
+              <HandCoinsIcon className={iconClass} />
+            </CardHeader>
+            <CardContent>
+              {lastPayment ? (
+                <>
+                  <div className={`${amountClass} break-words`}>{formatCurrencyUzs(lastPayment.amount)}</div>
+                  <div className="text-muted-foreground text-xs tabular-nums">{formatDateUz(lastPayment.date)}</div>
+                </>
+              ) : (
+                <div className="text-muted-foreground text-lg">{t("noPayments")}</div>
+              )}
+            </CardContent>
+          </Card>
 
-      <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
-        <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
-          <CardTitle className="text-sm font-medium">{t("remaining")}</CardTitle>
-          <Banknote className={iconClass} />
-        </CardHeader>
-        <CardContent>
-          <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-red-600"}`}>
-            {formatCurrencyUzs(stats.remaining)}
-          </div>
-        </CardContent>
-      </Card>
+          <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
+            <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
+              <CardTitle className="text-sm font-medium">{t("nextDue")}</CardTitle>
+              <CalendarClock className={iconClass} />
+            </CardHeader>
+            <CardContent>
+              {nextDueDate ? (
+                <div className={`${amountClass} break-words`}>{formatDateUz(nextDueDate)}</div>
+              ) : (
+                <div className="text-muted-foreground text-lg">{t("noDue")}</div>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      ) : (
+        <>
+          <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
+            <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
+              <CardTitle className="text-sm font-medium">{t("totalDebt")}</CardTitle>
+              <BadgeDollarSign className={iconClass} />
+            </CardHeader>
+            <CardContent>
+              <div className={`${amountClass} break-words`}>{formatCurrencyUzs(stats.totalDebtAdded || 0)}</div>
+            </CardContent>
+          </Card>
 
-      <Card className={`col-span-full gap-1 py-4 xl:col-span-1 ${cardSurface}`}>
+          <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
+            <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
+              <CardTitle className="text-sm font-medium">{t("totalPaid")}</CardTitle>
+              <HandCoinsIcon className={iconClass} />
+            </CardHeader>
+            <CardContent>
+              <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-green-600"}`}>
+                {formatCurrencyUzs(stats.totalPaid)}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className={`gap-1 py-4 xl:gap-2 ${cardSurface}`}>
+            <CardHeader className="flex items-center justify-between !py-0 md:pb-3 xl:!pb-4">
+              <CardTitle className="text-sm font-medium">{t("remaining")}</CardTitle>
+              <Banknote className={iconClass} />
+            </CardHeader>
+            <CardContent>
+              <div className={`${amountClass} break-words ${dashboardStyle ? "" : "text-red-600"}`}>
+                {formatCurrencyUzs(stats.remaining)}
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      <Card className={`col-span-full gap-1 py-4 md:col-span-1 ${cardSurface}`}>
         <CardHeader className="flex items-center justify-between">
           <CardTitle>{t("rating")}</CardTitle>
           <ChartNoAxesCombined className={iconClass} />

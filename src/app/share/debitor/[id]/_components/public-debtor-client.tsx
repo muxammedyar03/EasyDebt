@@ -21,7 +21,7 @@ interface PublicDebtorClientProps {
 
 export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorClientProps) {
   const t = useTranslations("publicShare");
-  const { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt } = initialViewValue;
+  const { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate } = initialViewValue;
 
   const viewValue = {
     debtor,
@@ -30,6 +30,8 @@ export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorCli
     timeline,
     firstDebtDate,
     daysSinceFirstDebt,
+    lastPayment,
+    nextDueDate,
     refresh: async () => {},
   };
 

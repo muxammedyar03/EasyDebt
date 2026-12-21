@@ -144,6 +144,7 @@ const ActionButtonsCell = ({ row, context }: { row: Row<DebtorView>; context?: C
       <AddPaymentDialog
         open={paymentDialogOpen}
         onOpenChange={setPaymentDialogOpen}
+        balance={row.original.totalDebt}
         debtorId={row.original.id}
         debtorName={`${row.original.firstName} ${row.original.lastName}`}
         onSuccess={handleSuccess}

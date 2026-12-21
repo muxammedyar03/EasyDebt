@@ -27,7 +27,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { formatNumber } from "@/lib/format";
+import { balanceToAmountInput, formatAmountInput } from "@/lib/format";
+import { FillBalanceButton } from "@/components/payments/fill-balance-button";
 import { addPaymentSchema, type AddPaymentFormData } from "@/lib/validation";
 import { createPayment } from "../api";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -37,11 +38,19 @@ export interface AddPaymentDialogProps {
   onOpenChange: (open: boolean) => void;
   debtorId: number;
   debtorName: string;
-
+  /** Current balance of the debtor; enables the "fill full balance" button. */
+  balance?: number;
   onSuccess?: (receiptInfo?: unknown) => void;
 }
 
-export function AddPaymentDialog({ open, onOpenChange, debtorId, debtorName, onSuccess }: AddPaymentDialogProps) {
+export function AddPaymentDialog({
+  open,
+  onOpenChange,
+  debtorId,
+  debtorName,
+  balance,
+  onSuccess,
+}: AddPaymentDialogProps) {
   const router = useRouter();
   const t = useTranslations("payment");
   const tCommon = useTranslations("common");
@@ -67,8 +76,15 @@ export function AddPaymentDialog({ open, onOpenChange, debtorId, debtorName, onS
   const paymentType = watch("payment_type");
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAmount(formatNumber(e.target.value));
-    setValue("amount", formatNumber(e.target.value));
+    const formatted = formatAmountInput(e.target.value);
+    setAmount(formatted);
+    setValue("amount", formatted);
+  };
+
+  const fillFullBalance = () => {
+    const full = balanceToAmountInput(balance ?? 0);
+    setAmount(full);
+    setValue("amount", full, { shouldValidate: true });
   };
 
   const onSubmit = async (data: AddPaymentFormData) => {
@@ -148,16 +164,19 @@ export function AddPaymentDialog({ open, onOpenChange, debtorId, debtorName, onS
               <Label htmlFor="amount">
                 {t("amount")} <span className="text-destructive">*</span>
               </Label>
-              <Input
-                id="amount"
-                type="text"
-                placeholder="0"
-                value={amount}
-                onChange={handleAmountChange}
-                disabled={isLoading}
-                inputMode="numeric"
-                className="border-border h-9 border"
-              />
+              <div className="flex gap-2">
+                <Input
+                  id="amount"
+                  type="text"
+                  placeholder="0"
+                  value={amount}
+                  onChange={handleAmountChange}
+                  disabled={isLoading}
+                  inputMode="decimal"
+                  className="border-border h-9 border"
+                />
+                <FillBalanceButton balance={balance} disabled={isLoading} onFill={fillFullBalance} />
+              </div>
               {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
             </div>
             <div className="grid gap-2">

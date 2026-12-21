@@ -81,6 +81,7 @@ export function CompaniesAccordionList({ companies }: CompaniesAccordionListProp
         <AddCompanyPaymentDialog
           open={Boolean(payCompany)}
           onOpenChange={(open) => !open && setPayCompany(null)}
+          balance={payCompany.totalDebt}
           companyId={payCompany.id}
           companyName={payCompany.name}
           onSuccess={() => refresh(payCompany.id)}
