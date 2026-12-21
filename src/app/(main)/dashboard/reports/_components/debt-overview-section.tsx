@@ -55,10 +55,6 @@ export async function DebtOverviewSection({ period, weekly }: Props) {
     if (value === 0) return t(`${key}Same`);
     return t(key, { percent: Math.abs(value), direction: value > 0 ? "up" : "down" });
   };
-  const weeklyLines = [
-    weeklyLine(weekly.debtsAddedChange, "weeklyDebts"),
-    weeklyLine(weekly.paymentsChange, "weeklyPayments"),
-  ].filter((line): line is string => Boolean(line));
 
   return (
     <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
