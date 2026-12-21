@@ -55,6 +55,8 @@ model User {
   pin           String?
   client_id     Int
   last_login_at DateTime?
+  /// Interface language last picked by the user ("uz" or "ru"); used for texts made without a request.
+  locale        String?
 
   client                   Client               @relation(fields: [client_id], references: [id])
   created_debtors          Debtor[]             @relation("CreatedBy")

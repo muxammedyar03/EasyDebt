@@ -95,7 +95,7 @@
     "deleteCancelled": "Qarzdorni o'chirish bekor qilindi",
     "deleteSuccess": "Qarzdor muvaffaqiyatli o'chirildi",
     "deleteError": "Qarzdorni o'chirishda xatolik yuz berdi",
-    "reminderSent": "Eslatma yuborilgan",
+    "reminderSent": "Sizga eslatildi",
     "reminderTime": "Eslatma vaqti",
     "ago": "{time} o'tdi",
     "columns": "Ustunlar",
@@ -253,9 +253,9 @@
     "reminderTitle": "To'lov eslatmasi",
     "reminderDescription": "{name} uchun to'lov eslatmasini belgilang",
     "reminderNotSet": "To'lov eslatmasi o'rnatilmagan",
-    "reminderNotSetHint": "Qarzdorga to'lov sanasini eslatish uchun eslatma qo'shing",
+    "reminderNotSetHint": "To'lov sanasini o'zingizga eslatish uchun eslatma qo'shing",
     "reminderAdd": "Eslatma qo'shish",
-    "reminderSent": "Eslatma yuborilgan",
+    "reminderSent": "Sizga eslatildi",
     "reminderManage": "Boshqarish",
     "reminderComplete": "Tugallash",
     "reminderActive": "Faol eslatma",
@@ -267,7 +267,7 @@
     "reminderDeleted": "Eslatma o'chirildi",
     "reminderConfirmCancel": "Eslatmani bekor qilmoqchimisiz?",
     "reminderConfirmDelete": "Eslatmani o'chirmoqchimisiz?",
-    "reminderNotifiedHint": "Qarzdorga eslatma yuborildi. Agar muammo hal bo'lgan bo'lsa, \"Tugallash\" tugmasini bosing.",
+    "reminderNotifiedHint": "Eslatma vaqti keldi va sizga bildirishnoma yuborildi (qarzdorga SMS hozircha yuborilmaydi). Masala hal bo'lgan bo'lsa, \"Tugallash\" tugmasini bosing.",
     "reminderStatusPending": "Kutilmoqda",
     "reminderStatusNotified": "Bildirildi",
     "reminderStatusCompleted": "Bajarildi",
@@ -992,7 +992,8 @@
   "unauthorized": {
     "title": "Kirishga ruxsat yo‘q",
     "description": "Bu sahifani ko‘rish uchun ruxsatingiz yo‘q. Agar bu xato deb hisoblasangiz, administratorga murojaat qiling.",
-    "home": "Bosh sahifaga qaytish"
+    "home": "Bosh sahifaga qaytish",
+    "needPermission": "Bu sahifa uchun «{permission}» ruxsati kerak. Uni magazin administratori berishi mumkin."
   },
   "permissions": {
     "title": "Ruxsatlar",
@@ -1070,5 +1071,10 @@
     "overdue": "Muddati o'tgan",
     "overLimit": "Limitdan oshgan",
     "debtor": "Qarzdor"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "description": "Manzil noto'g'ri yoki sahifa o'chirilgan bo'lishi mumkin.",
+    "home": "Bosh sahifaga qaytish"
   }
 }

@@ -17,7 +17,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 export default async function DebtorDetailPage({ params }: PageProps) {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "debtors.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "debtors.view"))) redirect("/unauthorized?need=debtors.view");
   const clientId = requireClientId(session);
   const { id } = await params;
 

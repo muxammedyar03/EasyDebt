@@ -13,7 +13,7 @@ export default async function UsersPage() {
   const session = await getSession();
 
   if (!session || !(await hasPermission(session, "users.view"))) {
-    redirect("/unauthorized");
+    redirect("/unauthorized?need=users.view");
   }
 
   const isSuperAdmin = session.role === "SUPER_ADMIN";

@@ -25,7 +25,7 @@ export default async function DebtorsPage({
   const t = await getTranslations("debtorsPage");
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "debtors.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "debtors.view"))) redirect("/unauthorized?need=debtors.view");
   const clientId = requireClientId(session);
   const params = await searchParams;
   const page = Number(params.page) || 1;

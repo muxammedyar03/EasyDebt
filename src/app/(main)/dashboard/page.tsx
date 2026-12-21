@@ -24,7 +24,7 @@ const DASHBOARD_DEFAULT_DEBTOR_LIMIT = 100;
 export default async function Page() {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "dashboard.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "dashboard.view"))) redirect("/unauthorized?need=dashboard.view");
   const clientId = requireClientId(session);
   const canViewAudit = await hasPermission(session, "audit.view");
   const tHome = await getTranslations("home");

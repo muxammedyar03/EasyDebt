@@ -15,7 +15,7 @@ export default async function ClientsPage() {
   const session = await getSession();
 
   if (!session || !(await hasPermission(session, "clients.view"))) {
-    redirect("/unauthorized");
+    redirect("/unauthorized?need=clients.view");
   }
 
   const clients = await prisma.client.findMany({

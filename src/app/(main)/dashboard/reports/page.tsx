@@ -20,7 +20,7 @@ export default async function ReportsPage({
 }) {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "reports.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "reports.view"))) redirect("/unauthorized?need=reports.view");
   const clientId = requireClientId(session);
   const { currency, timeZone } = await settingsRepository.getShopLocale(clientId);
   let query;

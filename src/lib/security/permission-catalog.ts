@@ -207,3 +207,15 @@ export function effectivePermission(
   if (role === "SUPER_ADMIN" && (key === "permissions.view" || key === "permissions.manage")) return platform !== false;
   return platform !== false && client !== false && (user ?? roleDefault(role, key));
 }
+
+/** "Page · action" label of a permission, for telling a user which one they are missing. */
+export function permissionLabel(key: string): string | null {
+  for (const group of PERMISSION_GROUPS) {
+    for (const page of group.pages) {
+      if (page.key === key) return page.label;
+      const action = page.actions.find((item) => item.key === key);
+      if (action) return `${page.label} · ${action.label}`;
+    }
+  }
+  return null;
+}

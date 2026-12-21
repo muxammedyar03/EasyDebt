@@ -15,7 +15,7 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
   const session = await getSession();
 
   if (!session || !(await hasPermission(session, "users.edit")) || session.role !== "SUPER_ADMIN") {
-    redirect("/unauthorized");
+    redirect("/unauthorized?need=users.edit");
   }
 
   const { id } = await params;

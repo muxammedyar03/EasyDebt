@@ -9,7 +9,7 @@ export const revalidate = 0;
 export default async function CompanyReceiptsPage() {
   const session = await getSession();
   if (!session || !(await hasPermission(session, "company-receipts.view"))) {
-    redirect("/unauthorized");
+    redirect("/unauthorized?need=company-receipts.view");
   }
 
   return <CompanyReceiptsClient />;

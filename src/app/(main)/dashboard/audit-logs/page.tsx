@@ -21,7 +21,7 @@ export default async function AuditLogsPage({
 }) {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "audit.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "audit.view"))) redirect("/unauthorized?need=audit.view");
   const clientId = requireClientId(session);
 
   const t = await getTranslations("audit");

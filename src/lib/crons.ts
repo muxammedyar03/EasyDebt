@@ -24,11 +24,10 @@ import { paymentReminderRepository } from "@/entities/payment-reminder/api";
 import { prisma } from "@/lib/prisma";
 import { createNotificationInTransaction } from "@/lib/notifications";
 import { paymentReminderService } from "@/lib/services/payment-reminder.service";
-import { uz } from "date-fns/locale";
-import { format } from "date-fns";
 
 import { settingsRepository } from "@/entities/settings/api/settings.repository";
 import { wallClockIn } from "@/lib/company-report-date";
+import { paymentReminderText } from "@/lib/notifications/reminder-text";
 // Re-export existing cron functions for backward compatibility
 export { checkOverdueDebtors, reEvaluateOverdueDebtors } from "./overdue-checker";
 export { checkHostingReminder } from "./hosting-reminder";
@@ -63,12 +62,15 @@ export async function checkPaymentReminders(): Promise<number> {
         const debtorFullName = `${debtor.firstName} ${debtor.lastName}`;
         const timeZone = await settingsRepository.getTimeZone(reminder.clientId);
         const localReminderTime = wallClockIn(reminder.reminderAt, timeZone);
-        const reminderTimeISO = format(localReminderTime, "d-MMMM yyyy, HH:mm", { locale: uz });
-
-        const title = "To'lov eslatmasi";
-        const message = reminder.note
-          ? `${debtorFullName} - ${reminder.note} (${reminderTimeISO})`
-          : `${debtorFullName} uchun to'lov eslatmasi (${reminderTimeISO})`;
+        // Written in the language the user who set the reminder last picked.
+        const owner = await prisma.user
+          .findFirst({ where: { id: reminder.createdBy, client_id: reminder.clientId }, select: { locale: true } })
+          .catch(() => null);
+        const { title, message } = paymentReminderText(owner?.locale, {
+          debtorName: debtorFullName,
+          note: reminder.note,
+          localTime: localReminderTime,
+        });
 
         // The conditional update locks the reminder row. Concurrent workers wait;
         // only the first creates a notification. A failed insert rolls back PENDING.

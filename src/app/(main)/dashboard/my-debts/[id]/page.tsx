@@ -17,7 +17,7 @@ export const revalidate = 0;
 export default async function CompanyDetailPage({ params }: PageProps) {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "companies.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "companies.view"))) redirect("/unauthorized?need=companies.view");
   const clientId = requireClientId(session);
   const { id } = await params;
 

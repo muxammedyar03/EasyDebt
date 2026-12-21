@@ -11,7 +11,7 @@ export default async function CustomersPage(props: {
 }) {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "customers.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "customers.view"))) redirect("/unauthorized?need=customers.view");
   const clientId = requireClientId(session);
 
   const t = await getTranslations("customers");

@@ -4,7 +4,8 @@
 ALTER TABLE "clients" ADD COLUMN     "paid_until" DATE;
 
 -- AlterTable
-ALTER TABLE "users" ADD COLUMN     "last_login_at" TIMESTAMP(3);
+ALTER TABLE "users" ADD COLUMN     "last_login_at" TIMESTAMP(3),
+ADD COLUMN     "locale" TEXT;
 
 -- AlterTable
 ALTER TABLE "debtors" ADD COLUMN     "debt_limit" DECIMAL(10,2),
