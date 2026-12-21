@@ -4,6 +4,7 @@ import React, { useTransition } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
 import {
   ChevronLeft,
   ChevronRight,
@@ -30,7 +31,6 @@ export default function CashClient({ report, debtLimit }: Props) {
   const money = useMoney();
   const { timeZone } = useShopLocale();
   const t = useTranslations("reports");
-  const tDashboard = useTranslations("dashboard");
   const tPayment = useTranslations("payment");
   const common = useTranslations("common");
   const locale = useLocale();
@@ -99,22 +99,11 @@ export default function CashClient({ report, debtLimit }: Props) {
   };
 
   function debtLimitStatus(data: CashReportRow) {
-    if (Number(data.debitor_total_debt) > debtLimit) {
-      return {
-        className: "bg-red-600/15 text-red-700 dark:text-red-500 hover:bg-red-600/15",
-        label: tDashboard("statusOverLimit"),
-      };
-    } else if (Number(data.debitor_total_debt) <= 0) {
-      return {
-        className: "bg-green-600/15 text-green-700 dark:text-green-500 hover:bg-green-600/15",
-        label: tDashboard("statusPaid"),
-      };
-    } else {
-      return {
-        className: "bg-gray-500/20 dark:bg-gray-500/30 text-gray-900 dark:text-white hover:bg-gray-700/20",
-        label: tDashboard("statusDebtor"),
-      };
-    }
+    return getDebtStatus({
+      totalDebt: Number(data.debitor_total_debt),
+      isOverdue: Boolean(data.debitor_is_overdue),
+      debtLimit,
+    });
   }
 
   const paymentTypeLabel = (type: CashReportRow["payment_type"]) => {
@@ -291,19 +280,9 @@ export default function CashClient({ report, debtLimit }: Props) {
                             {money(Number(payment.debitor_total_debt))}
                           </p>
                         </div>
-                        <Badge
-                          variant="default"
-                          className={`hidden h-8 px-3 lg:flex ${debtLimitStatus(payment).className}`}
-                        >
-                          {debtLimitStatus(payment).label}
-                        </Badge>
+                        <DebtStatusBadge status={debtLimitStatus(payment)} className="hidden h-8 lg:flex" />
                         <div className="flex items-center justify-end gap-3">
-                          <Badge
-                            variant="default"
-                            className={`flex h-8 px-3 lg:hidden ${debtLimitStatus(payment).className}`}
-                          >
-                            {debtLimitStatus(payment).label}
-                          </Badge>
+                          <DebtStatusBadge status={debtLimitStatus(payment)} className="flex h-8 lg:hidden" />
                           <Badge
                             variant="default"
                             className={`h-8 px-3 ${getPaymentTypeClass(payment.payment_type ?? "CASH")}`}
@@ -349,12 +328,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                               </p>
                               {debt.note && <p className="text-muted-foreground text-sm">{debt.note}</p>}
                             </div>
-                            <Badge
-                              variant="default"
-                              className={`flex h-8 px-3 lg:hidden ${debtLimitStatus(debt).className}`}
-                            >
-                              {debtLimitStatus(debt).label}
-                            </Badge>
+                            <DebtStatusBadge status={debtLimitStatus(debt)} className="flex h-8 lg:hidden" />
                           </div>
                           <div className="flex items-center justify-between space-y-2">
                             <div>
@@ -367,12 +341,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                               {money(Number(debt.amount))}
                             </span>
                           </div>
-                          <Badge
-                            variant="default"
-                            className={`hidden h-8 px-3 lg:flex ${debtLimitStatus(debt).className}`}
-                          >
-                            {debtLimitStatus(debt).label}
-                          </Badge>
+                          <DebtStatusBadge status={debtLimitStatus(debt)} className="hidden h-8 lg:flex" />
                           <span className="text-foreground hidden font-semibold tabular-nums lg:flex lg:justify-end lg:text-end">
                             {money(Number(debt.amount))}
                           </span>

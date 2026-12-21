@@ -28,6 +28,7 @@ import { deleteDebtorById, shouldPromptForceDelete } from "@/lib/debtors";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { DebtorView } from "@/types/view";
+import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
 import { formatDateUz } from "@/lib/format";
 import {
   PrintConfirmDialog,
@@ -243,42 +244,12 @@ const ReminderIndicatorCell = ({ row }: { row: Row<DebtorView> }) => {
 };
 
 const StatusCell = ({ row, context }: { row: Row<DebtorView>; context?: ColumnsContext }) => {
-  const t = useTranslations("dashboard");
-  const debtLimit = context?.debtLimit || 2000000;
-  const totalDebt = row.original.totalDebt;
-
-  let variant: "default" | "destructive" | "secondary" = "secondary";
-  let label = t("statusDebtor");
-  const redColor = "font-medium bg-red-600/15 text-red-700 dark:text-red-500";
-  const greenColor = "font-medium bg-green-600/20 text-green-700 dark:text-green-500";
-  const defaultColor = "font-semibold bg-gray-600/15 text-gray-700 dark:text-gray-300 ";
-  let color = "";
-
-  if (totalDebt <= 0) {
-    variant = "default";
-    label = t("statusPaid");
-    color = greenColor;
-  } else if (totalDebt > debtLimit) {
-    variant = "default";
-    label = t("statusOverLimit");
-    color = redColor;
-  } else {
-    variant = "default";
-    label = t("statusDebtor");
-    color = defaultColor;
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <Badge
-        variant={"default"}
-        className={`h-5 w-5 rounded-full ${row.original.isOverdue ? "bg-red-500" : "bg-green-500"}`}
-      ></Badge>
-      <Badge variant={variant} className={`h-7 rounded-xl px-2 font-medium ${color}`}>
-        {label}
-      </Badge>
-    </div>
-  );
+  const status = getDebtStatus({
+    totalDebt: row.original.totalDebt,
+    isOverdue: row.original.isOverdue,
+    debtLimit: row.original.debtLimit ?? context?.debtLimit ?? 2000000,
+  });
+  return <DebtStatusBadge status={status} />;
 };
 
 const DebtAmountCell = ({ row }: { row: Row<DebtorView> }) => {

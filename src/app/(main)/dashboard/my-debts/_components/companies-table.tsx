@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
 
 import { DataTable } from "@/components/data-table/data-table";
+import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AddCompanyDebtDialog } from "@/features/create-company-debt";
@@ -89,21 +90,11 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
       {
         id: "status",
         header: () => t("colStatus"),
-        cell: ({ row }) => {
-          const isDebtor = row.original.totalDebt > 0;
-          return (
-            <Badge
-              variant="default"
-              className={
-                isDebtor
-                  ? "border-red-500/50 bg-red-600/10 py-1 text-red-700"
-                  : "border-green-500/50 bg-green-600/10 py-1 text-green-700"
-              }
-            >
-              {row.original.statusBadge.label}
-            </Badge>
-          );
-        },
+        cell: ({ row }) => (
+          <DebtStatusBadge
+            status={getDebtStatus({ totalDebt: row.original.totalDebt, isOverdue: row.original.isOverdue })}
+          />
+        ),
       },
       {
         id: "actions-buttons",

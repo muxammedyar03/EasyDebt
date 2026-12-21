@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Download, FileDown, Minus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -209,7 +210,7 @@ export function CompanyDetailClient({ company: initialCompany }: Props) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold">{current.name}</h1>
-              {current.isOverdue && <Badge variant="destructive">{tMyDebts("statusOverdue")}</Badge>}
+              <DebtStatusBadge status={getDebtStatus({ totalDebt: current.totalDebt, isOverdue: current.isOverdue })} />
             </div>
             <p className="text-muted-foreground text-sm">
               {current.phoneNumber ? formatUzPhone(current.phoneNumber) : tMyDebts("noPhone")}

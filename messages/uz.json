@@ -1064,5 +1064,11 @@
     "inactiveTitle": "Havola faol emas",
     "inactiveDescription": "Ulashilgan profil havolasining muddati tugagan yoki havola noto‘g‘ri.",
     "inactiveHint": "Yangi havola olish uchun do‘kon egasiga murojaat qiling."
+  },
+  "status": {
+    "paid": "To'langan",
+    "overdue": "Muddati o'tgan",
+    "overLimit": "Limitdan oshgan",
+    "debtor": "Qarzdor"
   }
 }
