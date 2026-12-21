@@ -713,7 +713,8 @@
       "payments": "To'lovlar",
       "companies": "Kompaniyalar",
       "company_debts": "Kompaniya qarzlari",
-      "company_payments": "Kompaniya to'lovlari"
+      "company_payments": "Kompaniya to'lovlari",
+      "all": "Barcha jadvallar (ZIP)"
     }
   },
   "pinGate": {

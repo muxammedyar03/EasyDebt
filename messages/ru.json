@@ -713,7 +713,8 @@
       "payments": "Платежи",
       "companies": "Компании",
       "company_debts": "Долги компаний",
-      "company_payments": "Платежи компаний"
+      "company_payments": "Платежи компаний",
+      "all": "Все таблицы (ZIP)"
     }
   },
   "pinGate": {
