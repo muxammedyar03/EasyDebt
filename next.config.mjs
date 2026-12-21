@@ -34,6 +34,12 @@ const nextConfig = {
         destination: "/dashboard",
         permanent: true,
       },
+      // Push settings now live in the profile, under the notifications tab.
+      {
+        source: "/dashboard/push-notifications",
+        destination: "/dashboard/profile/me?tab=notifications",
+        permanent: true,
+      },
     ];
   },
   async headers() {

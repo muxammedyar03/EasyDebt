@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 
 import { useState } from "react";
 
@@ -36,6 +37,8 @@ export function AccountSwitcher({
   };
 }) {
   const router = useRouter();
+  const tNav = useTranslations("nav");
+  const tCommon = useTranslations("common");
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -75,19 +78,15 @@ export function AccountSwitcher({
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={() => router.push("/dashboard/profile/me")}>
             <BadgeCheck />
-            Profile
+            {tNav("profile")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
             <Settings />
-            Sozlamalar
+            {tNav("shopSettings")}
           </DropdownMenuItem>
-          {/* <DropdownMenuItem onClick={() => router.push("/dashboard/push-notifications")} disabled>
-            <Bell />
-            Push notificationlar
-          </DropdownMenuItem> */}
           <DropdownMenuItem onClick={() => router.push("/dashboard/my-debts")}>
             <CreditCard />
-            My debts
+            {tNav("myDebts")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -97,7 +96,7 @@ export function AccountSwitcher({
           }}
         >
           <LogOut />
-          Log out
+          {tCommon("logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
       <SettingsDialog
