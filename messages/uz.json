@@ -984,10 +984,6 @@
     "description": "Bu sahifani ko‘rish uchun ruxsatingiz yo‘q. Agar bu xato deb hisoblasangiz, administratorga murojaat qiling.",
     "home": "Bosh sahifaga qaytish"
   },
-  "comingSoon": {
-    "title": "Sahifa topilmadi",
-    "description": "Bu bo‘lim ishlab chiqilmoqda va keyingi yangilanishlarda mavjud bo‘ladi."
-  },
   "permissions": {
     "title": "Ruxsatlar",
     "platformScope": "Platforma va magazinlar",
@@ -1024,36 +1020,6 @@
     "all": "Barchasi",
     "expand": "Kengaytirish",
     "emptySearch": "Natija topilmadi."
-  },
-  "layoutSettings": {
-    "title": "Ko‘rinish sozlamalari",
-    "description": "Panel ko‘rinishini tanlang — natija yonidagi namunada darhol ko‘rinadi.",
-    "preset": "Mavzu",
-    "presetDefault": "Asosiy",
-    "presetWarm": "Iliq",
-    "presetAccent": "Urg‘u",
-    "presetBlue": "Ko‘k",
-    "presetDescriptionDefault": "Asosiy palitra",
-    "presetDescriptionWarm": "Iliq ranglar",
-    "presetDescriptionAccent": "To‘q sariq urg‘u",
-    "presetDescriptionBlue": "Ko‘k urg‘u",
-    "mode": "Rang rejimi",
-    "light": "Yorug‘",
-    "dark": "Qorong‘i",
-    "sidebar": "Yon panel",
-    "sidebarInset": "Ichki",
-    "sidebarDefault": "Yon panel",
-    "sidebarFloating": "Suzuvchi",
-    "navigation": "Navigatsiya",
-    "navigationSticky": "Qotirilgan",
-    "navigationScroll": "Siljiydigan",
-    "collapse": "Yon panel holati",
-    "collapseIcon": "Belgilar",
-    "collapseOffcanvas": "Yashirin",
-    "content": "Kontent kengligi",
-    "contentCentered": "Markazlangan",
-    "contentFull": "To‘liq kenglik",
-    "preview": "Jonli ko‘rinish"
   },
   "publicShare": {
     "brand": "EasyDebt",

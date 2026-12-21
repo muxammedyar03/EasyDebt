@@ -142,12 +142,6 @@ export const PERMISSION_GROUPS = [
         route: "/dashboard/push-notifications",
         actions: [{ key: "push-settings.manage", label: "Push sozlamalarini o‘zgartirish" }],
       },
-      {
-        key: "layout-settings.view",
-        label: "Interfeys sozlamalari",
-        route: "/dashboard/layout-settings",
-        actions: [{ key: "layout-settings.manage", label: "Interfeysni o‘zgartirish" }],
-      },
     ],
   },
 ] as const satisfies readonly { label: string; pages: readonly PermissionPage[] }[];
