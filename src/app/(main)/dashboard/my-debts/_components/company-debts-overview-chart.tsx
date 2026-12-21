@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatCurrencyUzs } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import type { ChartPeriod } from "@/lib/period-date-range";
 import type { CompanyChartMetric, CompanyChartPoint } from "@/types/domain/company-daily-snapshot.domain";
 
@@ -25,6 +25,7 @@ const PERIODS: ChartPeriod[] = ["week", "3months", "year"];
 const METRICS: CompanyChartMetric[] = ["debt", "payments"];
 
 export function CompanyDebtsOverviewChart() {
+  const money = useMoney();
   const t = useTranslations("myDebts");
   const [period, setPeriod] = React.useState<ChartPeriod>("week");
   const [metric, setMetric] = React.useState<CompanyChartMetric>("debt");
@@ -184,7 +185,7 @@ export function CompanyDebtsOverviewChart() {
                       const item = payload?.[0]?.payload as CompanyChartPoint | undefined;
                       return item?.date ?? "";
                     }}
-                    formatter={(value) => formatCurrencyUzs(Number(value))}
+                    formatter={(value) => money(Number(value))}
                     indicator="dot"
                   />
                 }

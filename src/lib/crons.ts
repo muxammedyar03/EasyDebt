@@ -11,13 +11,13 @@
  * - /api/cron/payment-reminders - Every 5 minutes
  * - /api/cron/check-overdue - Every hour
  * - /api/cron/hosting-reminder - Every hour
- * - /api/cron/debtor-daily-snapshot - Once a day, shortly after midnight (Asia/Tashkent)
+ * - /api/cron/debtor-daily-snapshot - Hourly or daily; idempotent, each shop is handled in its own time zone
  *
  * Example crontab entries (with authentication):
  *   *\/5 * * * * curl -s "https://yoursite.com/api/cron/payment-reminders?key=YOUR_CRON_SECRET" > /dev/null
  *   0 * * * * curl -s "https://yoursite.com/api/cron/check-overdue?key=YOUR_CRON_SECRET" > /dev/null
  *   0 * * * * curl -s "https://yoursite.com/api/cron/hosting-reminder?key=YOUR_CRON_SECRET" > /dev/null
- *   10 19 * * * curl -s "https://yoursite.com/api/cron/debtor-daily-snapshot?key=YOUR_CRON_SECRET" > /dev/null
+ *   10 * * * * curl -s "https://yoursite.com/api/cron/debtor-daily-snapshot?key=YOUR_CRON_SECRET" > /dev/null
  */
 
 import { paymentReminderRepository } from "@/entities/payment-reminder/api";
@@ -27,21 +27,11 @@ import { paymentReminderService } from "@/lib/services/payment-reminder.service"
 import { uz } from "date-fns/locale";
 import { format } from "date-fns";
 
+import { settingsRepository } from "@/entities/settings/api/settings.repository";
+import { wallClockIn } from "@/lib/company-report-date";
 // Re-export existing cron functions for backward compatibility
 export { checkOverdueDebtors, reEvaluateOverdueDebtors } from "./overdue-checker";
 export { checkHostingReminder } from "./hosting-reminder";
-
-/**
- * Convert UTC date to Uzbekistan local time (UTC+5)
- * The date from database is in UTC, we need to add 5 hours to get local time
- */
-function toLocalTime(date: Date): Date {
-  // Create a new date object to avoid mutating the original
-  const localDate = new Date(date);
-  // Add 5 hours (Uzbekistan is UTC+5)
-  localDate.setHours(localDate.getHours() + 5);
-  return localDate;
-}
 
 /**
  * Payment Reminders Cron Job
@@ -71,7 +61,8 @@ export async function checkPaymentReminders(): Promise<number> {
         }
 
         const debtorFullName = `${debtor.firstName} ${debtor.lastName}`;
-        const localReminderTime = toLocalTime(reminder.reminderAt);
+        const timeZone = await settingsRepository.getTimeZone(reminder.clientId);
+        const localReminderTime = wallClockIn(reminder.reminderAt, timeZone);
         const reminderTimeISO = format(localReminderTime, "d-MMMM yyyy, HH:mm", { locale: uz });
 
         const title = "To'lov eslatmasi";

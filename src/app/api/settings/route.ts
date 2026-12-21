@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { STORE_NAME_MAX_LENGTH, STORE_NAME_SETTING_KEY } from "@/lib/store-name";
+import { CURRENCY_SETTING_KEY, TIME_ZONE_SETTING_KEY, isCurrency, isTimeZone } from "@/lib/shop-locale";
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,7 +34,11 @@ export async function POST(request: NextRequest) {
           ? Number.isInteger(numeric) && numeric >= 1 && numeric <= 3650
           : key === STORE_NAME_SETTING_KEY
             ? typeof value === "string" && value.length <= STORE_NAME_MAX_LENGTH
-            : false;
+            : key === CURRENCY_SETTING_KEY
+              ? isCurrency(value)
+              : key === TIME_ZONE_SETTING_KEY
+                ? isTimeZone(value)
+                : false;
     if (!valid) {
       return NextResponse.json({ error: "Key and value are required" }, { status: 400 });
     }
@@ -42,7 +47,15 @@ export async function POST(request: NextRequest) {
       const oldSettings = await settingsRepository.findByKey(clientId, key, tx);
       const updated = await settingsRepository.upsert(clientId, key, value, tx);
       const keyName =
-        key === "debt_limit" ? "Qarz limiti" : key === "overdue_days" ? "Muddati o'tish kuni" : "Magazin nomi";
+        key === "debt_limit"
+          ? "Qarz limiti"
+          : key === "overdue_days"
+            ? "Muddati o'tish kuni"
+            : key === CURRENCY_SETTING_KEY
+              ? "Valyuta"
+              : key === TIME_ZONE_SETTING_KEY
+                ? "Vaqt zonasi"
+                : "Magazin nomi";
       await createRequiredAuditLog(tx, {
         clientId,
         userId: session.userId,
@@ -69,6 +82,8 @@ export async function POST(request: NextRequest) {
         console.error("Failed to re-evaluate overdue debtors after settings update:", e);
       }
     }
+
+    if (key === CURRENCY_SETTING_KEY || key === TIME_ZONE_SETTING_KEY) revalidatePath("/dashboard", "layout");
 
     return NextResponse.json(setting);
   } catch (error) {

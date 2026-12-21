@@ -6,7 +6,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
+import { formatDateUz } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { useCompanyDetail, computeCompanySummary } from "@/features/view-company";
 import { exportCompaniesListToExcel } from "@/lib/companies/export-companies-excel-client";
 import { getErrorMessage } from "@/lib/errors";
@@ -19,6 +20,7 @@ type CompanyAccordionDetailProps = {
 };
 
 export function CompanyAccordionDetail({ company, open }: CompanyAccordionDetailProps) {
+  const money = useMoney();
   const t = useTranslations("myDebts");
   const tCommon = useTranslations("common");
   const tExport = useTranslations("dataExport");
@@ -95,17 +97,15 @@ export function CompanyAccordionDetail({ company, open }: CompanyAccordionDetail
         <div className="bg-border grid grid-cols-2 gap-px sm:grid-cols-4">
           <div className="bg-background px-4 py-4">
             <p className="text-muted-foreground text-[11px] tracking-wide uppercase">Umumiy qarz</p>
-            <p className="mt-1 text-lg font-bold tabular-nums">{formatCurrencyUzs(summary.totalDebtAdded)}</p>
+            <p className="mt-1 text-lg font-bold tabular-nums">{money(summary.totalDebtAdded)}</p>
           </div>
           <div className="bg-background px-4 py-4">
             <p className="text-muted-foreground text-[11px] tracking-wide uppercase">To&apos;langan</p>
-            <p className="mt-1 text-lg font-bold text-emerald-600 tabular-nums">
-              {formatCurrencyUzs(summary.totalPaid)}
-            </p>
+            <p className="mt-1 text-lg font-bold text-emerald-600 tabular-nums">{money(summary.totalPaid)}</p>
           </div>
           <div className="bg-background px-4 py-4">
             <p className="text-muted-foreground text-[11px] tracking-wide uppercase">Qolgan</p>
-            <p className="mt-1 text-lg font-bold tabular-nums">{formatCurrencyUzs(summary.remaining)}</p>
+            <p className="mt-1 text-lg font-bold tabular-nums">{money(summary.remaining)}</p>
           </div>
           <div className="bg-background px-4 py-4">
             <p className="text-muted-foreground text-[11px] tracking-wide uppercase">Oxirgi to&apos;lov</p>

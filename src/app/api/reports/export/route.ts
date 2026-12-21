@@ -1,3 +1,4 @@
+import { settingsRepository } from "@/entities/settings/api/settings.repository";
 import { hasPermission } from "@/lib/security/permission-access";
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
@@ -23,9 +24,10 @@ export async function GET(request: NextRequest) {
       { status: error instanceof TenantError ? error.status : 403 },
     );
   }
+  const timeZone = await settingsRepository.getTimeZone(clientId);
   let query;
   try {
-    query = parseReportQuery(Object.fromEntries(request.nextUrl.searchParams));
+    query = parseReportQuery(Object.fromEntries(request.nextUrl.searchParams), timeZone);
   } catch {
     return NextResponse.json({ error: "Invalid report period" }, { status: 400 });
   }
@@ -41,9 +43,14 @@ export async function GET(request: NextRequest) {
   void (async () => {
     try {
       await writer.write(encoder.encode(REPORT_CSV_HEADER));
-      await reportsService.exportReport(clientId, query, async (rows) => {
-        await writer.write(encoder.encode(reportCsvRows(rows)));
-      });
+      await reportsService.exportReport(
+        clientId,
+        query,
+        async (rows) => {
+          await writer.write(encoder.encode(reportCsvRows(rows)));
+        },
+        timeZone,
+      );
       await writer.close();
     } catch {
       // Fail the download, never present a truncated financial export as complete.

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrencyLabel } from "@/lib/shop-locale-context";
 import * as React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,6 +35,7 @@ export function DebtHistoryTable({
 }: DebtHistoryTableProps) {
   const t = useTranslations("debtor");
   const tCommon = useTranslations("common");
+  const currencyLabel = useCurrencyLabel();
   const tDash = useTranslations("dashboard");
   const [currentPage, setCurrentPage] = React.useState(1);
   const itemsPerPage = 10;
@@ -130,7 +132,7 @@ export function DebtHistoryTable({
                   <TableCell width={400}>{formatDateUz(debt.createdAt, true)}</TableCell>
                   <TableCell width={500}>
                     <Badge className="h-6 border-red-600/20 bg-red-500/10 px-3 text-xs text-red-700 dark:text-red-500">
-                      +{debt.amount.toLocaleString()} {tCommon("som")}
+                      +{debt.amount.toLocaleString()} {currencyLabel}
                     </Badge>
                   </TableCell>
                   {!isMobile && <TableCell className="text-muted-foreground">{debt.description || "—"}</TableCell>}

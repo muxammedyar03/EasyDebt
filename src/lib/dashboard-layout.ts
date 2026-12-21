@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { settingsRepository } from "@/entities/settings/api";
 import { buildHeaderNotificationsWhere } from "@/lib/notifications/header-query";
+import { DEFAULT_CURRENCY, DEFAULT_TIME_ZONE, type CurrencyCode } from "@/lib/shop-locale";
 
 export type DashboardLayoutUser = {
   id: string;
@@ -39,6 +40,8 @@ export type DashboardLayoutData = {
   overdueDays: number;
   /** Raw store_name setting; empty when not configured. */
   storeName: string;
+  currency: CurrencyCode;
+  timeZone: string;
   activeUser: DashboardLayoutUser;
   notifications: DashboardLayoutNotification[];
   unreadCount: number;
@@ -64,10 +67,13 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
 
   const isSuperAdmin = session?.role === "SUPER_ADMIN";
 
-  const [debtLimit, overdueDays, storeName, user, currentClient, clients] = await Promise.all([
+  const [debtLimit, overdueDays, storeName, shopLocale, user, currentClient, clients] = await Promise.all([
     clientId ? settingsRepository.getDebtLimit(clientId) : Promise.resolve(2_000_000),
     clientId ? settingsRepository.getOverdueDays(clientId) : Promise.resolve(45),
     clientId ? settingsRepository.getStoreName(clientId) : Promise.resolve(""),
+    clientId
+      ? settingsRepository.getShopLocale(clientId)
+      : Promise.resolve({ currency: DEFAULT_CURRENCY as CurrencyCode, timeZone: DEFAULT_TIME_ZONE }),
     session
       ? prisma.user.findUnique({
           where: { id: session.userId },
@@ -101,6 +107,8 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
       debtLimit,
       overdueDays,
       storeName,
+      currency: shopLocale.currency,
+      timeZone: shopLocale.timeZone,
       activeUser: DEFAULT_ACTIVE_USER,
       notifications: [],
       unreadCount: 0,
@@ -151,6 +159,8 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
     debtLimit,
     overdueDays,
     storeName,
+    currency: shopLocale.currency,
+    timeZone: shopLocale.timeZone,
     activeUser,
     notifications,
     unreadCount,

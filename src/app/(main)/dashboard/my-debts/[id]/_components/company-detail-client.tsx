@@ -20,7 +20,8 @@ import { AddCompanyDialog, deleteCompany } from "@/features/create-company";
 import { AddCompanyDebtDialog } from "@/features/create-company-debt";
 import { AddCompanyPaymentDialog } from "@/features/make-company-payment";
 import { useCompanyDetail, computeCompanySummary, COMPANY_QUERY_KEY } from "@/features/view-company";
-import { formatCurrencyUzs, formatDateUz, formatUzPhone } from "@/lib/format";
+import { formatDateUz, formatUzPhone } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { getErrorMessage } from "@/lib/errors";
 import { exportCompaniesListToExcel } from "@/lib/companies/export-companies-excel-client";
 import { exportCompanyReceipt } from "@/lib/companies/export-company-pdf";
@@ -36,6 +37,7 @@ type Props = {
 };
 
 export function CompanyDetailClient({ company: initialCompany }: Props) {
+  const money = useMoney();
   const tDebtor = useTranslations("debtor");
   const tMyDebts = useTranslations("myDebts");
   const tExport = useTranslations("dataExport");
@@ -277,15 +279,15 @@ export function CompanyDetailClient({ company: initialCompany }: Props) {
         </div>
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-xs">{tMyDebts("totalDebtAdded")}</p>
-          <p className="mt-1 text-xl font-bold">{formatCurrencyUzs(summary.totalDebtAdded)}</p>
+          <p className="mt-1 text-xl font-bold">{money(summary.totalDebtAdded)}</p>
         </div>
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-xs">{tMyDebts("totalPaid")}</p>
-          <p className="mt-1 text-xl font-bold text-emerald-600">{formatCurrencyUzs(summary.totalPaid)}</p>
+          <p className="mt-1 text-xl font-bold text-emerald-600">{money(summary.totalPaid)}</p>
         </div>
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-xs">{tMyDebts("remaining")}</p>
-          <p className="mt-1 text-xl font-bold">{formatCurrencyUzs(summary.remaining)}</p>
+          <p className="mt-1 text-xl font-bold">{money(summary.remaining)}</p>
         </div>
       </section>
 

@@ -1,6 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { DEBTOR_ENTRY_MODE_SETTING_KEY, parseDebtorEntryMode, type DebtorEntryMode } from "@/lib/debtor-entry-mode";
 import { STORE_NAME_SETTING_KEY } from "@/lib/store-name";
+import {
+  CURRENCY_SETTING_KEY,
+  TIME_ZONE_SETTING_KEY,
+  parseCurrency,
+  parseTimeZone,
+  type CurrencyCode,
+} from "@/lib/shop-locale";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 type TxClient = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">;
@@ -55,6 +62,28 @@ export class SettingsRepository {
   async getStoreName(clientId: number, tx?: TxClient): Promise<string> {
     const row = await this.findByKey(clientId, STORE_NAME_SETTING_KEY, tx);
     return row?.value.trim() ?? "";
+  }
+
+  /** Default UZS if not set or not recognised. */
+  async getCurrency(clientId: number, tx?: TxClient): Promise<CurrencyCode> {
+    const row = await this.findByKey(clientId, CURRENCY_SETTING_KEY, tx);
+    return parseCurrency(row?.value);
+  }
+
+  /** Default Asia/Tashkent if not set or not recognised. */
+  async getTimeZone(clientId: number, tx?: TxClient): Promise<string> {
+    const row = await this.findByKey(clientId, TIME_ZONE_SETTING_KEY, tx);
+    return parseTimeZone(row?.value);
+  }
+
+  /** Both locale settings with one query. */
+  async getShopLocale(clientId: number, tx?: TxClient): Promise<{ currency: CurrencyCode; timeZone: string }> {
+    const rows = await this.findMany(clientId, { key: { in: [CURRENCY_SETTING_KEY, TIME_ZONE_SETTING_KEY] } }, tx);
+    const value = (key: string) => rows.find((row) => row.key === key)?.value;
+    return {
+      currency: parseCurrency(value(CURRENCY_SETTING_KEY)),
+      timeZone: parseTimeZone(value(TIME_ZONE_SETTING_KEY)),
+    };
   }
 
   /** Default "standard" (Method 1) if not set */

@@ -51,7 +51,7 @@ describe("refreshSnapshots", () => {
     p.debt.aggregate.mockResolvedValue(sum(300, 2));
     p.payment.aggregate.mockResolvedValue(sum(100, 1));
     await new DebtorReportService().refreshSnapshots(9);
-    expect(p.$executeRawUnsafe.mock.calls[0].slice(1)).toEqual([9, iso(0)]);
+    expect(p.$executeRawUnsafe.mock.calls[0].slice(1)).toEqual([9, iso(0), "Asia/Tashkent"]);
     const upsert = p.debtorDailySnapshot.upsert.mock.calls[0][0];
     expect(upsert.where.client_id_date.client_id).toBe(9);
     expect(upsert.create.total_outstanding_debt.toNumber()).toBe(200);

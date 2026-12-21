@@ -41,7 +41,11 @@ jest.mock("@/entities/settings/api", () => ({
   settingsRepository: {
     getDebtLimit: () => mockGetDebtLimit(),
     getOverdueDays: () => mockGetOverdueDays(),
+    getTimeZone: async () => "Asia/Tashkent",
   },
+}));
+jest.mock("@/entities/settings/api/settings.repository", () => ({
+  settingsRepository: { getTimeZone: async () => "Asia/Tashkent" },
 }));
 
 function decimal(n: number) {

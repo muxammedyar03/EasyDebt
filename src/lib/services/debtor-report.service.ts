@@ -7,7 +7,7 @@
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { companyDay, companyDayRange, parseCompanyDay } from "@/lib/company-report-date";
+import { COMPANY_TIME_ZONE, companyDay, companyDayRange, parseCompanyDay } from "@/lib/company-report-date";
 import { collectionEfficiency, percentChange } from "@/lib/reports/debt-comparison";
 import { backfillDebtorSnapshotsSql } from "./debtor-snapshot-history";
 
@@ -42,8 +42,13 @@ const labelOf = (value: string) => {
 
 export class DebtorReportService {
   /** Net ledger total up to the end of the business day. */
-  private async ledgerOutstanding(clientId: number, day: Date, tx: Prisma.TransactionClient | typeof prisma = prisma) {
-    const until = companyDayRange(day).lte;
+  private async ledgerOutstanding(
+    clientId: number,
+    day: Date,
+    timeZone?: string,
+    tx: Prisma.TransactionClient | typeof prisma = prisma,
+  ) {
+    const until = companyDayRange(day, timeZone).lte;
     const [debts, payments] = await Promise.all([
       tx.debt.aggregate({ where: { client_id: clientId, created_at: { lte: until } }, _sum: { amount: true } }),
       tx.payment.aggregate({ where: { client_id: clientId, created_at: { lte: until } }, _sum: { amount: true } }),
@@ -52,21 +57,24 @@ export class DebtorReportService {
   }
 
   /** Total debt of all debtors at the end of `day` (a YYYY-MM-DD business date). */
-  async outstandingOn(clientId: number, dayValue: string): Promise<number> {
+  async outstandingOn(clientId: number, dayValue: string, timeZone?: string): Promise<number> {
     const day = labelOf(dayValue);
-    if (day.getTime() < companyDay().getTime()) {
+    if (day.getTime() < companyDay(new Date(), timeZone).getTime()) {
       const row = await prisma.debtorDailySnapshot.findUnique({
         where: { client_id_date: { client_id: clientId, date: day } },
         select: { total_outstanding_debt: true },
       });
       if (row) return row.total_outstanding_debt.toNumber();
     }
-    return this.ledgerOutstanding(clientId, day);
+    return this.ledgerOutstanding(clientId, day, timeZone);
   }
 
   /** Debts and payments created in the period that were not cancelled. */
-  private async activity(clientId: number, from: string, to: string) {
-    const created_at = { gte: companyDayRange(labelOf(from)).gte, lte: companyDayRange(labelOf(to)).lte };
+  private async activity(clientId: number, from: string, to: string, timeZone?: string) {
+    const created_at = {
+      gte: companyDayRange(labelOf(from), timeZone).gte,
+      lte: companyDayRange(labelOf(to), timeZone).lte,
+    };
     const [debts, payments] = await Promise.all([
       prisma.debt.aggregate({
         where: { client_id: clientId, created_at, reverses_debt_id: null, reversals: { none: {} } },
@@ -87,12 +95,12 @@ export class DebtorReportService {
     };
   }
 
-  async getPeriod(clientId: number, from: string, to: string): Promise<DebtPeriod> {
+  async getPeriod(clientId: number, from: string, to: string, timeZone?: string): Promise<DebtPeriod> {
     const dayBefore = new Date(labelOf(from).getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const [opening, closing, activity] = await Promise.all([
-      this.outstandingOn(clientId, dayBefore),
-      this.outstandingOn(clientId, to),
-      this.activity(clientId, from, to),
+      this.outstandingOn(clientId, dayBefore, timeZone),
+      this.outstandingOn(clientId, to, timeZone),
+      this.activity(clientId, from, to, timeZone),
     ]);
     return {
       from,
@@ -108,10 +116,11 @@ export class DebtorReportService {
     clientId: number,
     current: { from: string; to: string },
     previous: { from: string; to: string },
+    timeZone?: string,
   ): Promise<DebtPeriodComparison> {
     const [cur, prev] = await Promise.all([
-      this.getPeriod(clientId, current.from, current.to),
-      this.getPeriod(clientId, previous.from, previous.to),
+      this.getPeriod(clientId, current.from, current.to, timeZone),
+      this.getPeriod(clientId, previous.from, previous.to, timeZone),
     ]);
     return {
       current: cur,
@@ -130,13 +139,14 @@ export class DebtorReportService {
    * Daily job: fill missing past days once, then write today with exact live numbers.
    * Safe to run any number of times.
    */
-  async refreshSnapshots(clientId: number, now: Date = new Date()): Promise<void> {
-    const today = companyDay(now);
+  async refreshSnapshots(clientId: number, now: Date = new Date(), timeZone?: string): Promise<void> {
+    const zone = timeZone ?? COMPANY_TIME_ZONE;
+    const today = companyDay(now, zone);
     const todayValue = today.toISOString().slice(0, 10);
-    await prisma.$executeRawUnsafe(backfillDebtorSnapshotsSql, clientId, todayValue);
+    await prisma.$executeRawUnsafe(backfillDebtorSnapshotsSql, clientId, todayValue, zone);
     const [closing, activity] = await Promise.all([
-      this.ledgerOutstanding(clientId, today),
-      this.activity(clientId, todayValue, todayValue),
+      this.ledgerOutstanding(clientId, today, zone),
+      this.activity(clientId, todayValue, todayValue, zone),
     ]);
     const data = {
       total_outstanding_debt: new Prisma.Decimal(closing),

@@ -1,4 +1,5 @@
 "use client";
+import { useCurrencyLabel } from "@/lib/shop-locale-context";
 
 import * as React from "react";
 import { Column, ColumnDef, Row } from "@tanstack/react-table";
@@ -281,15 +282,16 @@ const StatusCell = ({ row, context }: { row: Row<DebtorView>; context?: ColumnsC
 };
 
 const DebtAmountCell = ({ row }: { row: Row<DebtorView> }) => {
-  const t = useTranslations("common");
+  const currencyLabel = useCurrencyLabel();
   return (
     <div className="text-base font-semibold">
-      {row.original.totalDebt.toLocaleString()} {t("som")}
+      {row.original.totalDebt.toLocaleString()} {currencyLabel}
     </div>
   );
 };
 
 const DropdownActionsCell = ({ row, context }: { row: Row<DebtorView>; context?: ColumnsContext }) => {
+  const currencyLabel = useCurrencyLabel();
   const t = useTranslations("dashboard");
   const tCommon = useTranslations("common");
   const [editDialogOpen, setEditDialogOpen] = React.useState(false);
@@ -307,7 +309,7 @@ const DropdownActionsCell = ({ row, context }: { row: Row<DebtorView>; context?:
     phoneDisplay: row.original.phoneNumber,
     address: row.original.address,
     totalDebt: row.original.totalDebt,
-    totalDebtFormatted: `${row.original.totalDebt.toLocaleString()} ${tCommon("som")}`,
+    totalDebtFormatted: `${row.original.totalDebt.toLocaleString()} ${currencyLabel}`,
     isOverdue: row.original.riskStatus === "low",
     lastPaymentDate: null,
     lastPaymentDateFormatted: null,

@@ -4,7 +4,7 @@ import { Magnet } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { formatCurrencyUzs } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 
 interface FillBalanceButtonProps {
   balance?: number;
@@ -14,10 +14,11 @@ interface FillBalanceButtonProps {
 
 /** Magnet button next to a payment amount field: puts the whole remaining balance into the field. */
 export function FillBalanceButton({ balance, disabled, onFill }: FillBalanceButtonProps) {
+  const money = useMoney();
   const t = useTranslations("common");
   if (balance === undefined || !Number.isFinite(balance) || balance <= 0) return null;
 
-  const title = t("fillFullBalance", { amount: formatCurrencyUzs(balance) });
+  const title = t("fillFullBalance", { amount: money(balance) });
   return (
     <Button
       type="button"
