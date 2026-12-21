@@ -1,5 +1,6 @@
 import type { JWTPayload } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isClientWritable, WRITE_PERMISSION_KEYS } from "@/lib/billing/subscription";
 import {
   effectivePermission,
   isPermissionKey,
@@ -24,13 +25,17 @@ export async function hasPermission(session: JWTPayload | null, key: PermissionK
       select: { enabled: true, client_id: true },
     }),
   ]);
-  return effectivePermission(
+  const allowed = effectivePermission(
     session.role,
     key,
     platform?.enabled,
     client?.enabled,
     user?.client_id === session.clientId ? user.enabled : undefined,
   );
+  if (!allowed) return false;
+  // An expired subscription makes the shop read-only (the super admin is never blocked).
+  if (session.role !== "SUPER_ADMIN" && WRITE_PERMISSION_KEYS.has(key)) return isClientWritable(session.clientId);
+  return true;
 }
 
 export async function requirePermission(session: JWTPayload | null, key: PermissionKey): Promise<void> {
@@ -52,8 +57,10 @@ export async function getEffectivePermissionKeys(session: JWTPayload | null): Pr
   const p = new Map(platform.map(({ key, enabled }) => [key, enabled]));
   const c = new Map(client.map(({ key, enabled }) => [key, enabled]));
   const u = new Map(user.map(({ key, enabled }) => [key, enabled]));
+  const writable = session.role === "SUPER_ADMIN" || (await isClientWritable(session.clientId));
   return PERMISSION_KEYS.filter((key) => {
     const parent = permissionParentKey(key);
+    if (!writable && WRITE_PERMISSION_KEYS.has(key)) return false;
     return (
       (!parent || effectivePermission(session.role, parent, p.get(parent), c.get(parent), u.get(parent))) &&
       effectivePermission(session.role, key, p.get(key), c.get(key), u.get(key))

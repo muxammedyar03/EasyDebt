@@ -24,6 +24,7 @@ import { getDashboardLayoutData } from "@/lib/dashboard-layout";
 import { getEffectivePermissionKeys } from "@/lib/security/permission-access";
 import { ReceiptSettingsProvider } from "@/features/receipt-printer/model/receipt-settings-context";
 import { ShopLocaleProvider } from "@/lib/shop-locale-context";
+import { getSubscriptionState } from "@/lib/billing/subscription";
 
 import { AccountSwitcher } from "./_components/sidebar/account-switcher";
 import { ClientSwitcher } from "./_components/client-switcher";
@@ -32,6 +33,7 @@ import { DesktopSyncBar } from "./_components/desktop-sync-bar";
 import HeaderLockButton from "../_components/HeaderLockButton.client";
 import PinGate from "../_components/PinGate.client";
 import { ThemeSwitcher } from "./_components/sidebar/theme-switcher";
+import { SubscriptionBanner } from "./_components/subscription-banner";
 
 export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
   const cookieStore = await cookies();
@@ -61,7 +63,10 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
   if (!session) {
     redirect("/auth/login?reason=session_expired");
   }
-  const allowedPermissions = await getEffectivePermissionKeys(session);
+  const [allowedPermissions, subscription] = await Promise.all([
+    getEffectivePermissionKeys(session),
+    getSubscriptionState(session.clientId),
+  ]);
   const receiptStoreName = storeName || currentClient?.name || "";
   const autoPrintAfterPayment = allowedPermissions.includes("receipts.auto-print");
 
@@ -109,7 +114,10 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                 </div>
               </div>
             </header>
-            <div className="h-full p-4 xl:p-6">{children}</div>
+            <div className="h-full p-4 xl:p-6">
+              <SubscriptionBanner state={subscription} canOpenBilling={allowedPermissions.includes("billing.view")} />
+              {children}
+            </div>
             {session?.userId ? <PinGate userId={session.userId} pinLength={4} /> : null}
           </SidebarInset>
         </SidebarProviderWithWidth>

@@ -7,6 +7,7 @@ import { CreateClientDialog } from "@/app/(main)/dashboard/users/_components/cre
 import { CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { subscriptionState } from "@/lib/billing/subscription-state";
 
 import { ClientsList } from "./_components/clients-list";
 
@@ -27,6 +28,7 @@ export default async function ClientsPage() {
       is_active: true,
       created_at: true,
       _count: { select: { users: true, debtors: true } },
+      subscription: { select: { plan: true, status: true, trial_ends_at: true, current_period_end: true } },
     },
   });
 
@@ -38,6 +40,18 @@ export default async function ClientsPage() {
     created_at: c.created_at.toISOString(),
     users_count: c._count.users,
     debtors_count: c._count.debtors,
+    subscription: c.subscription
+      ? {
+          plan: c.subscription.plan,
+          status: c.subscription.status,
+          ends_at:
+            (c.subscription.status === "TRIAL"
+              ? c.subscription.trial_ends_at
+              : c.subscription.current_period_end
+            )?.toISOString() ?? null,
+          kind: subscriptionState(c.subscription).kind,
+        }
+      : null,
   }));
 
   return (

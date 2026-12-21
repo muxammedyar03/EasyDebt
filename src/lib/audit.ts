@@ -26,7 +26,8 @@ export type EntityType =
   | "COMPANY_PAYMENT"
   | "COMPANY_DEBT_RECEIPT"
   | "COMPANY_PAYMENT_RECEIPT"
-  | "CLIENT";
+  | "CLIENT"
+  | "SUBSCRIPTION";
 
 interface AuditLogData {
   userId?: number;

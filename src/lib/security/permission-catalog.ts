@@ -137,6 +137,12 @@ export const PERMISSION_GROUPS = [
         actions: [{ key: "profile.edit", label: "Profilni o‘zgartirish" }],
       },
       {
+        key: "billing.view",
+        label: "Obuna va to‘lov",
+        route: "/dashboard/billing",
+        actions: [{ key: "billing.manage", label: "Obunani to‘lash" }],
+      },
+      {
         key: "push-settings.view",
         label: "Push xabarnomalar",
         route: "/dashboard/push-notifications",
@@ -178,6 +184,7 @@ export function roleDefault(role: string, key: PermissionKey): boolean {
   if (
     key.startsWith("users.") ||
     key.startsWith("permissions.") ||
+    key.startsWith("billing.") ||
     key === "settings.manage" ||
     key === "audit.undo" ||
     key === "audit.cancel"

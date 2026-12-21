@@ -1,4 +1,6 @@
 import { hasPermission } from "@/lib/security/permission-access";
+import { fitsPlanLimit } from "@/lib/billing/subscription";
+import { PLAN_LIMIT_DEBTORS_ERROR } from "@/lib/billing/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { gunzipSync } from "zlib";
 import { getSession } from "@/lib/auth";
@@ -135,6 +137,14 @@ export async function POST(request: NextRequest) {
         },
         { status: 409 },
       );
+    }
+
+    // Tarif limiti: faqat yangi qarzdorlar hisoblanadi
+    const alreadyThere = await prisma.debtor.count({
+      where: { client_id: clientId, external_id: { in: importData.debtors.map((d) => d.external_id) } },
+    });
+    if (!(await fitsPlanLimit(clientId, "debtors", importData.debtors.length - alreadyThere))) {
+      return NextResponse.json({ error: PLAN_LIMIT_DEBTORS_ERROR, code: "PLAN_LIMIT" }, { status: 402 });
     }
 
     // 4. Transaction bilan import qilish (5 daqiqa timeout)

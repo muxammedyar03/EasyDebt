@@ -6,6 +6,7 @@ jest.mock("@/lib/prisma", () => ({
     platformPermission: { findUnique: jest.fn() },
     clientPermission: { findUnique: jest.fn() },
     userPermission: { findUnique: jest.fn() },
+    subscription: { findUnique: jest.fn() },
   },
 }));
 
@@ -16,6 +17,7 @@ beforeEach(() => {
   (prisma.platformPermission.findUnique as jest.Mock).mockResolvedValue(null);
   (prisma.clientPermission.findUnique as jest.Mock).mockResolvedValue(null);
   (prisma.userPermission.findUnique as jest.Mock).mockResolvedValue(null);
+  (prisma.subscription.findUnique as jest.Mock).mockResolvedValue(null);
 });
 
 it("requires a page grant for its action", async () => {

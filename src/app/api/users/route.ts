@@ -6,6 +6,8 @@ import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { userAuditFields } from "@/lib/user-audit";
+import { fitsPlanLimit } from "@/lib/billing/subscription";
+import { PLAN_LIMIT_USERS_ERROR } from "@/lib/billing/messages";
 
 export async function POST(request: NextRequest) {
   try {
@@ -41,6 +43,10 @@ export async function POST(request: NextRequest) {
     const clientExists = await prisma.client.findUnique({ where: { id: targetClientId } });
     if (!clientExists || !clientExists.is_active) {
       return NextResponse.json({ error: "Client topilmadi" }, { status: 400 });
+    }
+
+    if (role !== "SUPER_ADMIN" && !(await fitsPlanLimit(targetClientId, "users"))) {
+      return NextResponse.json({ error: PLAN_LIMIT_USERS_ERROR, code: "PLAN_LIMIT" }, { status: 402 });
     }
 
     const existingUser = await prisma.user.findUnique({

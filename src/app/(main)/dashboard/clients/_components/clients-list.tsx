@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, MoreHorizontal, Pencil } from "lucide-react";
+import { CreditCard, Download, MoreHorizontal, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import type { SubscriptionKind } from "@/lib/billing/subscription-state";
+
 import { EditClientDialog } from "./edit-client-dialog";
+import { EditSubscriptionDialog } from "./edit-subscription-dialog";
 
 const EXPORT_TABLE_OPTIONS = [
   "debtors",
@@ -39,6 +42,12 @@ export type ClientRow = {
   created_at: string;
   users_count: number;
   debtors_count: number;
+  subscription: {
+    plan: string;
+    status: "TRIAL" | "ACTIVE" | "EXPIRED" | "CANCELED";
+    ends_at: string | null;
+    kind: SubscriptionKind;
+  } | null;
 };
 
 type ClientsListProps = {
@@ -48,11 +57,14 @@ type ClientsListProps = {
 
 export function ClientsList({ clients, currentClientId }: ClientsListProps) {
   const t = useTranslations("clients");
+  const tb = useTranslations("clientsBilling");
+  const tPlans = useTranslations("billing");
   const locale = useLocale();
   const dateLocale = locale === "ru" ? "ru-RU" : "uz-UZ";
   const router = useRouter();
   const [pendingId, setPendingId] = React.useState<number | null>(null);
   const [editingClient, setEditingClient] = React.useState<ClientRow | null>(null);
+  const [billingClient, setBillingClient] = React.useState<ClientRow | null>(null);
 
   const toggleActive = async (client: ClientRow) => {
     setPendingId(client.id);
@@ -109,6 +121,13 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
           if (!open) setEditingClient(null);
         }}
       />
+      <EditSubscriptionDialog
+        client={billingClient}
+        open={billingClient !== null}
+        onOpenChange={(open) => {
+          if (!open) setBillingClient(null);
+        }}
+      />
       <div className="overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
@@ -118,6 +137,7 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
               <TableHead>{t("usersCount")}</TableHead>
               <TableHead>{t("debtorsCount")}</TableHead>
               <TableHead>{t("status")}</TableHead>
+              <TableHead>{tb("subscription")}</TableHead>
               <TableHead>{t("created")}</TableHead>
               <TableHead className="w-[60px]">
                 <span className="sr-only">{t("moreActions")}</span>
@@ -144,6 +164,43 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
                   </Badge>
                 </TableCell>
                 <TableCell>
+                  {client.subscription ? (
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <span>
+                          {["start", "business", "pro"].includes(client.subscription.plan)
+                            ? tPlans(`plans.${client.subscription.plan as "start" | "business" | "pro"}`)
+                            : client.subscription.plan}
+                        </span>
+                        <Badge
+                          variant={
+                            client.subscription.kind === "expired" || client.subscription.kind === "grace"
+                              ? "destructive"
+                              : client.subscription.kind === "active"
+                                ? "default"
+                                : "secondary"
+                          }
+                        >
+                          {tPlans(`status.${client.subscription.kind}`)}
+                        </Badge>
+                      </div>
+                      {client.subscription.ends_at ? (
+                        <div className="text-muted-foreground text-xs">
+                          {tb("until", {
+                            date: new Date(client.subscription.ends_at).toLocaleDateString(dateLocale, {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            }),
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <Badge variant="outline">{tb("legacy")}</Badge>
+                  )}
+                </TableCell>
+                <TableCell>
                   {new Date(client.created_at).toLocaleDateString(dateLocale, {
                     day: "numeric",
                     month: "short",
@@ -166,6 +223,10 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
                       <DropdownMenuItem onClick={() => setEditingClient(client)}>
                         <Pencil className="mr-2 h-4 w-4" />
                         {t("edit")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setBillingClient(client)}>
+                        <CreditCard className="mr-2 h-4 w-4" />
+                        {tb("edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => switchTo(client)} disabled={client.id === currentClientId}>
                         {t("enterStore")}

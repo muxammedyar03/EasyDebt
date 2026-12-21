@@ -8,6 +8,7 @@ import {
   ImageIcon,
   Store,
   ShieldCheck,
+  CreditCard,
   type LucideIcon,
 } from "lucide-react";
 
@@ -123,6 +124,12 @@ export const sidebarItems: NavGroup[] = [
         icon: Store,
         roles: ["SUPER_ADMIN"],
         permission: "clients.view",
+      },
+      {
+        title: "nav.billing",
+        url: "/dashboard/billing",
+        icon: CreditCard,
+        permission: "billing.view",
       },
       {
         title: "nav.permissions",

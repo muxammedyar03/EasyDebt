@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { exportJson, readJson } from "../json-transfer";
-import { TENANT_BACKUP_TABLES } from "../tables";
+import { NOT_BACKED_UP_TABLES, TENANT_BACKUP_TABLES } from "../tables";
 import type { TenantSnapshot } from "../service";
 jest.mock("@/lib/prisma", () => ({ prisma: {} }));
 beforeEach(() => {
@@ -20,7 +20,8 @@ it("covers every tenant model in the current Prisma schema", () => {
       (m) =>
         m.fields.some((f) => f.name === "client_id") || ["PushSubscription", "UserPushPreferences"].includes(m.name),
     )
-    .map((m) => m.dbName ?? m.name);
+    .map((m) => m.dbName ?? m.name)
+    .filter((table) => !(NOT_BACKED_UP_TABLES as readonly string[]).includes(table));
   expect([...TENANT_BACKUP_TABLES].sort()).toEqual(expected.sort());
 });
 it("exports all tables including empty ones; authenticates content rather than metadata", () => {

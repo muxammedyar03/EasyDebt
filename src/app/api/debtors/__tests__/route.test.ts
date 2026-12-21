@@ -4,11 +4,13 @@ import { getSession } from "@/lib/auth";
 import { hasPermission } from "@/lib/security/permission-access";
 import { prisma } from "@/lib/prisma";
 import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
+import { fitsPlanLimit } from "@/lib/billing/subscription";
 
 jest.mock("@/lib/auth", () => ({ getSession: jest.fn() }));
 jest.mock("@/lib/security/permission-access", () => ({ hasPermission: jest.fn() }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 jest.mock("@/lib/security/refresh-debtor-status", () => ({ refreshDebtorStatus: jest.fn() }));
+jest.mock("@/lib/billing/subscription", () => ({ fitsPlanLimit: jest.fn() }));
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     $transaction: jest.fn(),
@@ -19,6 +21,26 @@ describe("POST /api/debtors", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(hasPermission).mockResolvedValue(true);
+    jest.mocked(fitsPlanLimit).mockResolvedValue(true);
+  });
+
+  it("refuses new debtors over the plan's limit", async () => {
+    jest.mocked(getSession).mockResolvedValue({ userId: 5, username: "admin", role: "ADMIN", clientId: 42 });
+    jest.mocked(fitsPlanLimit).mockResolvedValue(false);
+    const req = new NextRequest("http://localhost/api/debtors", {
+      method: "POST",
+      body: JSON.stringify({
+        debtors: [
+          { first_name: "Ali", last_name: "Valiyev" },
+          { first_name: "Vali", last_name: "Aliyev" },
+        ],
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(402);
+    expect(fitsPlanLimit).toHaveBeenCalledWith(42, "debtors", 2);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it("returns 401 when unauthenticated", async () => {

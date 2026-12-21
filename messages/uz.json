@@ -75,7 +75,8 @@
     "quickCreate": "Tezkor yaratish",
     "addDebtor": "Qarzdor qo'shish",
     "addDebt": "Qarz qo'shish",
-    "addPayment": "To'lov qo'shish"
+    "addPayment": "To'lov qo'shish",
+    "billing": "Obuna va to'lov"
   },
   "dashboard": {
     "index": "№",
@@ -1064,5 +1065,96 @@
     "inactiveTitle": "Havola faol emas",
     "inactiveDescription": "Ulashilgan profil havolasining muddati tugagan yoki havola noto‘g‘ri.",
     "inactiveHint": "Yangi havola olish uchun do‘kon egasiga murojaat qiling."
+  },
+  "billing": {
+    "pageTitle": "Obuna va to'lov",
+    "pageSubtitle": "Tarifingiz, muddati va to'lovlar tarixi",
+    "currentPlan": "Joriy tarif",
+    "status": {
+      "legacy": "Maxsus shartlar",
+      "trial": "Bepul sinov",
+      "active": "Faol",
+      "grace": "To'lov kutilmoqda",
+      "expired": "Muddati tugagan"
+    },
+    "endsOn": "Tugash sanasi: {date}",
+    "daysLeft": "{days} kun qoldi",
+    "legacyText": "Magaziningiz maxsus shartlarda ishlaydi, cheklov yo'q. Tarifni o'zgartirish uchun administrator bilan bog'laning.",
+    "usage": "Foydalanish",
+    "usersUsage": "Xodimlar: {used} / {limit}",
+    "debtorsUsage": "Qarzdorlar: {used} / {limit}",
+    "unlimited": "cheksiz",
+    "choosePlan": "Tarifni tanlang",
+    "period": "Muddat",
+    "months": "{count} oy",
+    "yearlyDiscount": "2 oy bepul",
+    "perMonth": "/ oy",
+    "total": "Jami: {amount}",
+    "pay": "To'lash",
+    "paying": "Yuborilmoqda...",
+    "users": "{count} tagacha xodim",
+    "debtors": "{count} tagacha qarzdor",
+    "unlimitedUsers": "Cheksiz xodim",
+    "unlimitedDebtors": "Cheksiz qarzdor",
+    "current": "Joriy",
+    "history": "To'lovlar tarixi",
+    "noInvoices": "Hali to'lov yo'q",
+    "date": "Sana",
+    "plan": "Tarif",
+    "amount": "Summa",
+    "invoiceStatus": {
+      "PENDING": "Kutilmoqda",
+      "PAID": "To'langan",
+      "FAILED": "Xatolik",
+      "CANCELED": "Bekor qilingan"
+    },
+    "errors": {
+      "paymentsUnavailable": "Onlayn to'lov hozircha ulanmagan. To'lov uchun administrator bilan bog'laning.",
+      "legacyShop": "Magaziningiz maxsus shartlarda. Tarif uchun administrator bilan bog'laning.",
+      "serverError": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring."
+    },
+    "plans": {
+      "start": "Start",
+      "business": "Biznes",
+      "pro": "Pro"
+    },
+    "banner": {
+      "trial": "Bepul sinov muddati tugashiga {days} kun qoldi.",
+      "grace": "Obuna muddati tugadi. To'lov qilinmasa, {days} kundan keyin magazin faqat ko'rish rejimiga o'tadi.",
+      "expired": "Obuna muddati tugagan: magazin faqat ko'rish rejimida. Ma'lumotlaringiz saqlangan.",
+      "action": "Obunani to'lash"
+    },
+    "mock": {
+      "title": "Test to'lovi",
+      "text": "Bu sinov sahifasi: haqiqiy pul yechilmaydi. Haqiqiy to'lov tizimi ulanganda bu sahifa o'rniga Click, Payme yoki Kaspi sahifasi ochiladi.",
+      "invoice": "Hisob raqami",
+      "pay": "To'langan deb belgilash",
+      "cancel": "Bekor qilish",
+      "paid": "To'lov qabul qilindi",
+      "canceled": "To'lov bekor qilindi",
+      "back": "Obuna sahifasiga qaytish",
+      "notPending": "Bu hisob allaqachon yopilgan"
+    },
+    "statusColumn": "Holat"
+  },
+  "clientsBilling": {
+    "plan": "Tarif",
+    "subscription": "Obuna",
+    "until": "{date} gacha",
+    "legacy": "Maxsus",
+    "edit": "Obunani o'zgartirish",
+    "editTitle": "Obunani o'zgartirish",
+    "editDescription": "Naqd yoki bank orqali to'lovdan keyin tarif va muddatni qo'lda belgilang.",
+    "status": "Holat",
+    "endsAt": "Tugash sanasi",
+    "save": "Saqlash",
+    "saved": "Obuna yangilandi",
+    "error": "Obunani saqlab bo'lmadi",
+    "statuses": {
+      "TRIAL": "Bepul sinov",
+      "ACTIVE": "Faol (to'langan)",
+      "EXPIRED": "Muddati tugagan",
+      "CANCELED": "Bekor qilingan"
+    }
   }
 }

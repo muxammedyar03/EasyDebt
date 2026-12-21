@@ -35,6 +35,8 @@ model Client {
   debtor_daily_snapshots    DebtorDailySnapshot[]
   permission_overrides      ClientPermission[]
   user_permission_overrides UserPermission[]
+  subscription              Subscription?
+  billing_invoices          BillingInvoice[]
 
   @@map("clients")
 }
@@ -537,4 +539,66 @@ model PushDelivery {
   @@index([status, available_at, locked_until])
   @@index([client_id])
   @@map("push_deliveries")
+}
+
+// ============================================================================
+// BILLING (platform data: one subscription per shop, invoices for each purchase)
+// Not part of the tenant backup on purpose: restoring a shop backup must never
+// change what the shop has paid for.
+// ============================================================================
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  CANCELED
+}
+
+enum BillingInvoiceStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+}
+
+model Subscription {
+  id                 Int                @id @default(autoincrement())
+  client_id          Int                @unique
+  plan               String
+  status             SubscriptionStatus @default(TRIAL)
+  trial_ends_at      DateTime?
+  current_period_end DateTime?
+  created_at         DateTime           @default(now())
+  updated_at         DateTime           @updatedAt
+
+  client   Client           @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  invoices BillingInvoice[]
+
+  @@map("subscriptions")
+}
+
+model BillingInvoice {
+  id              Int                  @id @default(autoincrement())
+  external_id     String               @unique @default(uuid())
+  client_id       Int
+  subscription_id Int
+  plan            String
+  months          Int
+  amount          Decimal              @db.Decimal(12, 2)
+  currency        String
+  provider        String
+  provider_ref    String?
+  status          BillingInvoiceStatus @default(PENDING)
+  created_by      Int?
+  paid_at         DateTime?
+  created_at      DateTime             @default(now())
+  updated_at      DateTime             @updatedAt
+
+  client       Client       @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  subscription Subscription @relation(fields: [subscription_id], references: [id], onDelete: Cascade)
+
+  @@unique([provider, provider_ref])
+  @@index([client_id])
+  @@index([subscription_id])
+  @@map("billing_invoices")
 }

@@ -1,4 +1,6 @@
 import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
+import { fitsPlanLimit } from "@/lib/billing/subscription";
+import { PLAN_LIMIT_DEBTORS_ERROR } from "@/lib/billing/messages";
 import { hasPermission } from "@/lib/security/permission-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -177,6 +179,11 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const parsedBody = postDebtorBodySchema.parse(body);
+
+    const adding = "debtors" in parsedBody ? parsedBody.debtors.length : 1;
+    if (!(await fitsPlanLimit(clientId, "debtors", adding))) {
+      return NextResponse.json({ error: PLAN_LIMIT_DEBTORS_ERROR, code: "PLAN_LIMIT" }, { status: 402 });
+    }
 
     const txContext = {
       clientId,
