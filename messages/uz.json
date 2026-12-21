@@ -792,11 +792,8 @@
     "savedCount": "{count} ta sozlama saqlandi",
     "storeName": "Magazin nomi (chek uchun)",
     "storeNamePlaceholder": "Masalan: Feat Market",
-    "storeNameHint": "Bu nom to'lov va qarz cheklarining sarlavhasida chiqadi. Bo'sh qolsa, magazin nomi ishlatiladi.",
     "currency": "Valyuta",
-    "currencyHint": "Barcha summalar shu valyutada ko'rsatiladi. Mavjud summalar qayta hisoblanmaydi, faqat belgi o'zgaradi.",
-    "timeZone": "Vaqt zonasi",
-    "timeZoneHint": "\"Bugun\", kunlik hisobotlar va kunlik tarix shu vaqt zonasi bo'yicha hisoblanadi."
+    "timeZone": "Vaqt zonasi"
   },
   "company": {
     "addTitle": "Yangi kompaniya",

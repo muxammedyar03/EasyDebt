@@ -164,9 +164,8 @@ export function SettingsDialog({
               maxLength={STORE_NAME_MAX_LENGTH}
               placeholder={t("storeNamePlaceholder")}
             />
-            <p className="text-muted-foreground text-sm">{t("storeNameHint")}</p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
             <div className="space-y-2">
               <Label>{t("currency")}</Label>
               <Select value={currency} onValueChange={setCurrency}>
@@ -181,7 +180,6 @@ export function SettingsDialog({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-muted-foreground text-sm">{t("currencyHint")}</p>
             </div>
             <div className="space-y-2">
               <Label>{t("timeZone")}</Label>
@@ -197,7 +195,6 @@ export function SettingsDialog({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-muted-foreground text-sm">{t("timeZoneHint")}</p>
             </div>
           </div>
           <div className="space-y-2">
