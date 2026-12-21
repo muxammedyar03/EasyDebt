@@ -1234,5 +1234,21 @@
     "colDebt": "Qarz",
     "colTags": "Teglar",
     "exported": "{count} ta qarzdor eksport qilindi"
+  },
+  "today": {
+    "title": "Bugun qilish kerak",
+    "count": "{count} ta qarzdor",
+    "empty": "Bugunga ish yo'q",
+    "allClear": "Hammasi joyida: eslatmalar, muddatlar va limitlar bo'yicha bugun ish yo'q.",
+    "takePayment": "To'lov olish",
+    "call": "{name}ga qo'ng'iroq qilish",
+    "more": "Yana {count} ta qarzdor bor",
+    "reason": {
+      "reminder": "Eslatma vaqti keldi",
+      "reminderAt": "Eslatma {time}",
+      "dueToday": "Bugun to'lashi kerak",
+      "overdueToday": "Bugun muddati o'tadi",
+      "nearLimit": "Limitga yaqin"
+    }
   }
 }

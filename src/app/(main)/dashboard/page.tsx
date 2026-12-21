@@ -13,6 +13,8 @@ import { settingsRepository } from "@/entities/settings/api";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RecentActions } from "./_home/recent-actions";
+import { TodayWidget } from "./_home/today-widget";
+import { getTodayItems } from "@/lib/services/today.service";
 
 // Ensure this page is always rendered dynamically so changes to is_overdue are reflected immediately
 export const dynamic = "force-dynamic";
@@ -29,13 +31,15 @@ export default async function Page() {
   const canViewAudit = await hasPermission(session, "audit.view");
   const tHome = await getTranslations("home");
 
-  const [debtorsRaw, stats, debtLimit, chartData, remindersMap, debtorEntryMode] = await Promise.all([
+  const canSeeDebtors = await hasPermission(session, "debtors.view");
+  const [debtorsRaw, stats, debtLimit, chartData, remindersMap, debtorEntryMode, today] = await Promise.all([
     debtorService.findMany(clientId, undefined, { page: 1, limit: DASHBOARD_DEFAULT_DEBTOR_LIMIT }),
     debtorService.getStats(clientId),
     debtService.debtLimit(clientId),
     paymentService.getPaymentsChartData(clientId),
     paymentReminderService.getActiveRemindersByDebtor(clientId),
     settingsRepository.getDebtorEntryMode(clientId),
+    canSeeDebtors ? getTodayItems(clientId) : Promise.resolve(null),
   ]);
 
   // Convert DebtorDomain[] to DebtorView[] and add reminder info
@@ -68,8 +72,11 @@ export default async function Page() {
           isSuperAdmin={session.role === "SUPER_ADMIN"}
         />
 
-        {/* Statistics Cards */}
-        <SectionCards stats={stats} />
+        {/* Statistics cards, with today's to-do list next to them on wide screens */}
+        <div className={today ? "grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]" : undefined}>
+          <SectionCards stats={stats} />
+          {today && <TodayWidget items={today.items} total={today.total} />}
+        </div>
 
         {/* Chart */}
         <ChartAreaInteractive chartData={chartData} />
