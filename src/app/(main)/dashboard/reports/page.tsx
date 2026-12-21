@@ -1,4 +1,5 @@
 import { hasPermission } from "@/lib/security/permission-access";
+import { settingsRepository } from "@/entities/settings/api/settings.repository";
 import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { redirect, notFound } from "next/navigation";
@@ -21,20 +22,21 @@ export default async function ReportsPage({
   if (!session) redirect("/auth/login");
   if (!(await hasPermission(session, "reports.view"))) redirect("/unauthorized");
   const clientId = requireClientId(session);
+  const { currency, timeZone } = await settingsRepository.getShopLocale(clientId);
   let query;
   try {
-    query = parseReportQuery(await searchParams);
+    query = parseReportQuery(await searchParams, timeZone);
   } catch {
     notFound();
   }
   const t = await getTranslations("reports");
-  const period = reportPeriod(query);
-  const weekly = trailingPeriods(companyDay().toISOString().slice(0, 10), 7);
+  const period = reportPeriod(query, timeZone);
+  const weekly = trailingPeriods(companyDay(new Date(), timeZone).toISOString().slice(0, 10), 7);
   const [report, debtLimit, periodComparison, weeklyComparison] = await Promise.all([
-    reportsService.getDashboardReport(clientId, query),
+    reportsService.getDashboardReport(clientId, query, timeZone),
     debtService.debtLimit(clientId),
-    debtorReportService.compare(clientId, period, previousPeriod(query.range, period.from, period.to)),
-    debtorReportService.compare(clientId, weekly.current, weekly.previous),
+    debtorReportService.compare(clientId, period, previousPeriod(query.range, period.from, period.to), timeZone),
+    debtorReportService.compare(clientId, weekly.current, weekly.previous, timeZone),
   ]);
 
   return (
@@ -43,7 +45,7 @@ export default async function ReportsPage({
         <h1 className="text-2xl font-semibold tracking-tight">{t("debtsAndPayments")}</h1>
         <p className="text-muted-foreground text-sm">{t("debtsPaymentsList")}</p>
       </header>
-      <DebtOverviewSection period={periodComparison} weekly={weeklyComparison} />
+      <DebtOverviewSection period={periodComparison} weekly={weeklyComparison} currency={currency} />
       <CashClient report={report} debtLimit={debtLimit} />
     </div>
   );

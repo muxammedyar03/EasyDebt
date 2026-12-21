@@ -80,3 +80,24 @@ it("rejects a store name that is too long or not a string", async () => {
   expect((await POST(storeNameRequest(42))).status).toBe(400);
   expect(settingsRepository.upsert).not.toHaveBeenCalled();
 });
+
+describe("shop locale settings", () => {
+  const post = (key: string, value: string) =>
+    POST(new NextRequest("http://localhost/api/settings", { method: "POST", body: JSON.stringify({ key, value }) }));
+
+  it.each([
+    ["currency", "XXX"],
+    ["time_zone", "Mars/Olympus"],
+  ])("rejects an unknown %s value", async (key, value) => {
+    expect((await post(key, value)).status).toBe(400);
+    expect(settingsRepository.upsert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["currency", "KZT"],
+    ["time_zone", "Asia/Almaty"],
+  ])("accepts a valid %s value", async (key, value) => {
+    (prisma.$transaction as jest.Mock).mockImplementation(async (work) => work({ auditLog: { create: jest.fn() } }));
+    expect((await post(key, value)).status).toBe(200);
+  });
+});

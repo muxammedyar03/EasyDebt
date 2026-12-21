@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DebtorView } from "@/types/view";
-import { formatCurrencyUzs } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 
 interface DebtorCardProps {
   debtor: DebtorView;
@@ -27,6 +27,7 @@ interface DebtorCardProps {
 }
 
 export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelete }: DebtorCardProps) {
+  const money = useMoney();
   const router = useRouter();
   const tDashboard = useTranslations("dashboard");
   const tCommon = useTranslations("common");
@@ -101,9 +102,7 @@ export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelet
               )}
             </div> */}
 
-            <div className={`mt-3 text-xl font-semibold tabular-nums ${status.color}`}>
-              {formatCurrencyUzs(debtor.totalDebt)}
-            </div>
+            <div className={`mt-3 text-xl font-semibold tabular-nums ${status.color}`}>{money(debtor.totalDebt)}</div>
           </div>
 
           <DropdownMenu>

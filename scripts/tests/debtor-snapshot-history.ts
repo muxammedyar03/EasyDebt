@@ -18,7 +18,7 @@ async function main() {
     INSERT INTO debtor_daily_snapshots (client_id, date, total_outstanding_debt, debts_sum, payments_sum, debts_count, payments_count)
       VALUES (1, '2026-12-13', 777, 0, 0, 0, 0);
   `);
-  const run = () => db.query(backfillDebtorSnapshotsSql, [1, "2026-12-15"]);
+  const run = () => db.query(backfillDebtorSnapshotsSql, [1, "2026-12-15", "Asia/Tashkent"]);
   await run();
   const rows = (
     await db.query<{ date: string; out: string }>(

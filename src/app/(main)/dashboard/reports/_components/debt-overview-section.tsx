@@ -1,3 +1,4 @@
+import { formatMoney, type CurrencyCode } from "@/lib/shop-locale";
 import { getTranslations } from "next-intl/server";
 import { ArrowDownRight, ArrowUpRight, Gauge, Minus, Scale } from "lucide-react";
 
@@ -8,6 +9,7 @@ import type { DebtPeriodComparison } from "@/lib/services/debtor-report.service"
 type Props = {
   period: DebtPeriodComparison;
   weekly: DebtPeriodComparison;
+  currency: CurrencyCode;
 };
 
 /** Green when the change is the good direction for that figure, red when not, grey when flat. */
@@ -42,10 +44,9 @@ function Delta({
   );
 }
 
-export async function DebtOverviewSection({ period, weekly }: Props) {
+export async function DebtOverviewSection({ period, weekly, currency }: Props) {
   const t = await getTranslations("reports.overview");
-  const tCommon = await getTranslations("common");
-  const money = (n: number) => `${n.toLocaleString()} ${tCommon("som")}`;
+  const money = (n: number) => formatMoney(n, currency);
   const { current } = period;
   const vs = t("vsPrevious");
   const noPrev = t("noPrevious");

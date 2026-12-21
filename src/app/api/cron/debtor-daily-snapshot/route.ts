@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyCronAuth } from "@/lib/cron-auth";
 import { prisma } from "@/lib/prisma";
+import { settingsRepository } from "@/entities/settings/api/settings.repository";
 import { debtorReportService } from "@/lib/services/debtor-report.service";
 
 export const runtime = "nodejs";
@@ -24,7 +25,8 @@ export async function GET(request: NextRequest) {
     const failed: number[] = [];
     for (const client of clients) {
       try {
-        await debtorReportService.refreshSnapshots(client.id);
+        const timeZone = await settingsRepository.getTimeZone(client.id);
+        await debtorReportService.refreshSnapshots(client.id, new Date(), timeZone);
         processed++;
       } catch (error) {
         console.error(`[cron/debtor-daily-snapshot] client ${client.id} failed:`, error);

@@ -1,7 +1,8 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
+import { formatDateUz } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { getPaymentTypeClass } from "@/lib/utils";
 
 export type CompanyTimelineEvent = {
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export function CompanyTimeline({ timeline }: Props) {
+  const money = useMoney();
   if (timeline.length === 0) {
     return (
       <div className="text-muted-foreground rounded-lg border border-dashed px-4 py-10 text-center text-sm">
@@ -51,7 +53,7 @@ export function CompanyTimeline({ timeline }: Props) {
                   className={`text-sm font-bold tabular-nums ${e.type === "DEBT" ? "text-red-600" : "text-emerald-600"}`}
                 >
                   {e.type === "DEBT" ? "+" : "-"}
-                  {formatCurrencyUzs(e.amount)}
+                  {money(e.amount)}
                 </span>
               </div>
             </div>

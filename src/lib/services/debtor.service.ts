@@ -9,6 +9,7 @@
  * - Components/Pages receive Domain or View types
  */
 
+import { companyDayRange } from "@/lib/company-report-date";
 import type { Prisma } from "@prisma/client";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { activeLedgerEntries } from "@/lib/security/active-ledger";
@@ -237,17 +238,14 @@ export class DebtorService {
     return result._sum.amount?.toNumber() ?? 0;
   }
 
-  private getTodayDateRange() {
-    return {
-      gte: new Date(new Date().setHours(0, 0, 0, 0)),
-      lte: new Date(new Date().setHours(23, 59, 59, 999)),
-    };
+  private async getTodayDateRange(clientId: number) {
+    return companyDayRange(new Date(), await settingsRepository.getTimeZone(clientId));
   }
 
   async todayDebtsCount(clientId: number): Promise<number> {
     return debtRepository.count({
       client_id: clientId,
-      created_at: this.getTodayDateRange(),
+      created_at: await this.getTodayDateRange(clientId),
       reverses_debt_id: null,
       reversals: { none: {} },
     });
@@ -256,7 +254,7 @@ export class DebtorService {
   async todayDebtsAmount(clientId: number): Promise<number> {
     const result = await debtRepository.aggregate({
       client_id: clientId,
-      created_at: this.getTodayDateRange(),
+      created_at: await this.getTodayDateRange(clientId),
     });
     return result._sum.amount?.toNumber() ?? 0;
   }
@@ -264,7 +262,7 @@ export class DebtorService {
   async todayPaymentsCount(clientId: number): Promise<number> {
     return paymentRepository.count({
       client_id: clientId,
-      created_at: this.getTodayDateRange(),
+      created_at: await this.getTodayDateRange(clientId),
       reverses_payment_id: null,
       reversals: { none: {} },
     });
@@ -273,7 +271,7 @@ export class DebtorService {
   async todayPaymentsAmount(clientId: number): Promise<number> {
     const result = await paymentRepository.aggregate({
       client_id: clientId,
-      created_at: this.getTodayDateRange(),
+      created_at: await this.getTodayDateRange(clientId),
     });
     return result._sum.amount?.toNumber() ?? 0;
   }

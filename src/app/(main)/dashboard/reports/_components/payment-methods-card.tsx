@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrencyLabel } from "@/lib/shop-locale-context";
 import * as React from "react";
 import { Banknote, CreditCard, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,7 +18,7 @@ interface PaymentMethodsCardProps {
 export function PaymentMethodsCard({ cash, card, click, total }: PaymentMethodsCardProps) {
   const t = useTranslations("reports");
   const tPayment = useTranslations("payment");
-  const tCommon = useTranslations("common");
+  const currencyLabel = useCurrencyLabel();
 
   const getPercentage = (amount: number) => {
     if (total === 0) return 0;
@@ -25,7 +26,7 @@ export function PaymentMethodsCard({ cash, card, click, total }: PaymentMethodsC
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("uz-UZ").format(amount) + " " + tCommon("som");
+    return new Intl.NumberFormat("uz-UZ").format(amount) + " " + currencyLabel;
   };
 
   return (

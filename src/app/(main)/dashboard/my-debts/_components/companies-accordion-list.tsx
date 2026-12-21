@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoney } from "@/lib/shop-locale-context";
 import * as React from "react";
 import { ChevronDown, Eye, HandCoins, BadgePlus } from "lucide-react";
 import Link from "next/link";
@@ -104,6 +105,7 @@ function CompanyAccordionItem({
   setPayCompany: (company: CompanyView) => void;
   setOpenId: (id: number | null) => void;
 }) {
+  const money = useMoney();
   return (
     <div
       className={`grid grid-cols-12 gap-3 p-4 sm:items-center ${isOpen ? "bg-gray-700 text-white" : "bg-white dark:bg-zinc-800"}`}
@@ -121,7 +123,7 @@ function CompanyAccordionItem({
         {company.statusBadge.label}
       </Badge>
       <p className="col-span-12 text-base font-bold tabular-nums sm:col-span-6 xl:col-span-3 xl:text-center">
-        {company.totalDebtFormatted}
+        {money(company.totalDebt)}
       </p>
 
       <div className="col-span-12 flex items-center gap-2 sm:col-span-6 sm:justify-end xl:col-span-4">

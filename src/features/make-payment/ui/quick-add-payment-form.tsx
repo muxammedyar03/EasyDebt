@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { UseFormReturn } from "react-hook-form";
-import { balanceToAmountInput, formatAmountInput, formatCurrencyUzs } from "@/lib/format";
+import { balanceToAmountInput, formatAmountInput } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { FillBalanceButton } from "@/components/payments/fill-balance-button";
 import type { PaymentFormValues } from "@/lib/validation";
 
@@ -30,13 +31,14 @@ export function QuickAddPaymentForm({
   isLoading,
   onSubmit,
 }: QuickAddPaymentFormProps) {
+  const money = useMoney();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>To&apos;lov qo&apos;shish - {debtorName}</DialogTitle>
           <p className="text-muted-foreground text-sm">
-            Jami qarz: <span className="font-semibold">{formatCurrencyUzs(totalDebt)}</span>
+            Jami qarz: <span className="font-semibold">{money(totalDebt)}</span>
           </p>
         </DialogHeader>
         <Form {...form}>

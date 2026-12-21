@@ -26,7 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatCurrencyUzs, formatDateUz } from "@/lib/format";
+import { formatDateUz } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { getErrorMessage } from "@/lib/errors";
 import { exportToExcel, formatNumberForExcel } from "@/lib/excel-export";
 import { getPaymentTypeClass } from "@/lib/utils";
@@ -171,6 +172,7 @@ function CompanyLink({ name, externalId }: { name: string; externalId?: string }
 }
 
 export function CompanyDebtsReportClient() {
+  const money = useMoney();
   const t = useTranslations("companyTransactions");
   const today = todayInputDate();
   const [selectedDate, setSelectedDate] = React.useState(today);
@@ -283,7 +285,7 @@ export function CompanyDebtsReportClient() {
             <h3 className="text-sm font-medium">{t("totalDebt")}</h3>
             <HandCoinsIcon className="h-5 w-5 text-red-500" />
           </div>
-          <div className="text-lg font-bold text-red-600 md:text-2xl">{formatCurrencyUzs(data?.debtsSum ?? 0)}</div>
+          <div className="text-lg font-bold text-red-600 md:text-2xl">{money(data?.debtsSum ?? 0)}</div>
         </div>
 
         <div className="bg-card rounded-xl border p-5 shadow-sm">
@@ -291,16 +293,14 @@ export function CompanyDebtsReportClient() {
             <h3 className="text-sm font-medium">{t("totalPayments")}</h3>
             <Banknote className="h-5 w-5 text-green-500" />
           </div>
-          <div className="text-lg font-bold text-green-600 md:text-2xl">
-            {formatCurrencyUzs(data?.paymentsSum ?? 0)}
-          </div>
+          <div className="text-lg font-bold text-green-600 md:text-2xl">{money(data?.paymentsSum ?? 0)}</div>
         </div>
         <div className="bg-card rounded-xl border p-5 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-2">
               <p className="text-muted-foreground text-sm font-medium">{t("addedDebt")}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-xl font-bold text-red-600 md:text-2xl">{formatCurrencyUzs(data?.debtsSum ?? 0)}</p>
+                <p className="text-xl font-bold text-red-600 md:text-2xl">{money(data?.debtsSum ?? 0)}</p>
                 <Badge variant="secondary" className="h-7 min-w-7 px-2 text-sm">
                   {data?.debtsCount ?? 0}
                 </Badge>
@@ -315,9 +315,7 @@ export function CompanyDebtsReportClient() {
             <div className="space-y-2">
               <p className="text-muted-foreground text-sm font-medium">{t("payments")}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-xl font-bold text-emerald-600 md:text-2xl">
-                  {formatCurrencyUzs(data?.paymentsSum ?? 0)}
-                </p>
+                <p className="text-xl font-bold text-emerald-600 md:text-2xl">{money(data?.paymentsSum ?? 0)}</p>
                 <Badge variant="secondary" className="h-7 min-w-7 px-2 text-sm">
                   {data?.paymentsCount ?? 0}
                 </Badge>
@@ -365,21 +363,21 @@ export function CompanyDebtsReportClient() {
             <h3 className="text-sm font-medium">{t("cash")}</h3>
             <Wallet className="text-muted-foreground h-5 w-5" />
           </div>
-          <div className="text-xl font-bold md:text-2xl">{formatCurrencyUzs(data?.cash ?? 0)}</div>
+          <div className="text-xl font-bold md:text-2xl">{money(data?.cash ?? 0)}</div>
         </div>
         <div className="bg-card rounded-xl border p-5">
           <div className="flex flex-row items-center justify-between pb-2">
             <h3 className="text-sm font-medium">{t("card")}</h3>
             <CreditCard className="text-muted-foreground h-5 w-5" />
           </div>
-          <div className="text-xl font-bold md:text-2xl">{formatCurrencyUzs(data?.card ?? 0)}</div>
+          <div className="text-xl font-bold md:text-2xl">{money(data?.card ?? 0)}</div>
         </div>
         <div className="bg-card rounded-xl border p-5">
           <div className="flex flex-row items-center justify-between pb-2">
             <h3 className="text-sm font-medium">Click</h3>
             <Smartphone className="text-muted-foreground h-5 w-5" />
           </div>
-          <div className="text-xl font-bold md:text-2xl">{formatCurrencyUzs(data?.click ?? 0)}</div>
+          <div className="text-xl font-bold md:text-2xl">{money(data?.click ?? 0)}</div>
         </div>
       </div>
 
@@ -468,7 +466,7 @@ export function CompanyDebtsReportClient() {
           <div>
             <h2 className="text-xl font-bold">{t("paymentsList")}</h2>
             <p className="text-muted-foreground text-base">
-              {t("totalAmount", { amount: formatCurrencyUzs(data?.paymentsSum ?? 0) })}
+              {t("totalAmount", { amount: money(data?.paymentsSum ?? 0) })}
             </p>
           </div>
 
@@ -511,7 +509,7 @@ export function CompanyDebtsReportClient() {
                           click: t("click"),
                         })}
                       </Badge>
-                      <span className="font-bold text-emerald-600 tabular-nums">{formatCurrencyUzs(p.amount)}</span>
+                      <span className="font-bold text-emerald-600 tabular-nums">{money(p.amount)}</span>
                     </div>
                   </li>
                 ))}
@@ -531,7 +529,7 @@ export function CompanyDebtsReportClient() {
           <div>
             <h2 className="text-xl font-bold">{t("debtsList")}</h2>
             <p className="text-muted-foreground text-base">
-              {t("totalAmount", { amount: formatCurrencyUzs(data?.debtsSum ?? 0) })}
+              {t("totalAmount", { amount: money(data?.debtsSum ?? 0) })}
             </p>
           </div>
 
@@ -569,7 +567,7 @@ export function CompanyDebtsReportClient() {
                       )}
                       <p className="text-muted-foreground text-xs">{formatDateUz(new Date(d.createdAt))}</p>
                     </div>
-                    <span className="shrink-0 font-semibold tabular-nums">{formatCurrencyUzs(d.amount)}</span>
+                    <span className="shrink-0 font-semibold tabular-nums">{money(d.amount)}</span>
                   </li>
                 ))}
               </ul>

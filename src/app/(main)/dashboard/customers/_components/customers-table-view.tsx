@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SortToggleGroup } from "./sort-toggle-group";
 import { useDebtorRatingStatus } from "@/hooks/useDebtorRatingStatus";
-import { formatCurrencyUzs } from "@/lib/format";
+import { useMoney } from "@/lib/shop-locale-context";
 import { PaginatedCustomerRatingsView } from "@/types/domain/customer-rating.domain";
 
 interface CustomersTableDumbProps {
@@ -52,6 +52,7 @@ export function CustomersTableDumb({
   onSortToggle,
   onPageChange,
 }: CustomersTableDumbProps) {
+  const money = useMoney();
   const t = useTranslations("customers");
   const tCommon = useTranslations("common");
   const tRating = useTranslations("rating");
@@ -166,9 +167,7 @@ export function CustomersTableDumb({
                     </div>
                     <div className="text-right">
                       <p className="text-muted-foreground text-xs">{t("debt")}</p>
-                      <p className="text-base font-medium tabular-nums">
-                        {formatCurrencyUzs(customer.debtor.totalDebt)}
-                      </p>
+                      <p className="text-base font-medium tabular-nums">{money(customer.debtor.totalDebt)}</p>
                     </div>
                   </div>
                 </div>
@@ -220,7 +219,7 @@ export function CustomersTableDumb({
                   <TableCell>{t("daysValue", { count: customer.rating.score })}</TableCell>
                   <TableCell>{customer.payments.length}</TableCell>
                   <TableCell className={customer.debtor.totalDebt > 0 ? "text-red-600" : "text-green-600"}>
-                    {formatCurrencyUzs(customer.debtor.totalDebt)}
+                    {money(customer.debtor.totalDebt)}
                   </TableCell>
                 </TableRow>
               ))

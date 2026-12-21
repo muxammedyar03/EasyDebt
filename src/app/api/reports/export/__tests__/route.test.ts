@@ -4,6 +4,9 @@ import { getSession } from "@/lib/auth";
 import { reportsService } from "@/lib/services/reports.service";
 jest.mock("@/lib/auth", () => ({ getSession: jest.fn() }));
 jest.mock("@/lib/services/reports.service", () => ({ reportsService: { exportReport: jest.fn() } }));
+jest.mock("@/entities/settings/api/settings.repository", () => ({
+  settingsRepository: { getTimeZone: jest.fn().mockResolvedValue("Asia/Tashkent") },
+}));
 const session = getSession as jest.Mock;
 const exportReport = reportsService.exportReport as jest.Mock;
 const request = (query = "") => new NextRequest(`http://localhost/api/reports/export?${query}`);
