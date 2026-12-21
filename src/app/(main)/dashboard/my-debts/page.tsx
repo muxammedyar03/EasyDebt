@@ -1,5 +1,5 @@
 import { hasPermission } from "@/lib/security/permission-access";
-import { BadgeDollarSign, Building2, HandCoinsIcon } from "lucide-react";
+import { BadgeDollarSign, Building2, CalendarPlus, HandCoinsIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { SectionCard } from "../_components/section-card";
@@ -78,21 +78,20 @@ export default async function MyDebtsPage({
             icon={<BadgeDollarSign className="!h-4 !w-4" />}
           />
           <SectionCard
-            title={t("totalPayments")}
+            title={t("todayPayments")}
             defaultVisible
             color="text-green-600"
-            amount={stats.totalPaymentsAmount}
+            amount={stats.todayPaymentsAmount}
+            description={t("todayPaymentsCount", { count: stats.todayPaymentsCount })}
             icon={<HandCoinsIcon className="!h-4 !w-4" />}
           />
           <SectionCard
-            title={t("todayActivity")}
+            title={t("todayDebts")}
             defaultVisible
-            amount={stats.todayDebtsAmount + stats.todayPaymentsAmount}
-            description={t("todayActivityDesc", {
-              debts: stats.todayDebtsCount,
-              payments: stats.todayPaymentsCount,
-            })}
-            icon={<HandCoinsIcon className="!h-4 !w-4" />}
+            color="text-red-600"
+            amount={stats.todayDebtsAmount}
+            description={t("todayDebtsCount", { count: stats.todayDebtsCount })}
+            icon={<CalendarPlus className="!h-4 !w-4" />}
           />
         </div>
 
