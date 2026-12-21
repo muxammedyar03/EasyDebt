@@ -114,8 +114,8 @@ export async function POST(request: NextRequest) {
 
     // Revalidate pages that display debtor data
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
-    revalidatePath(`/dashboard/default/debitor/${result.debtor.external_id}`);
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/debtors/${result.debtor.external_id}`);
 
     return NextResponse.json(
       {

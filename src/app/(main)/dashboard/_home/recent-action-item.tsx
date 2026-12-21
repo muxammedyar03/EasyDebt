@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import type { AuditActorRole, RecentAuditAction } from "@/entities/audit-log";
 
-import { UndoAuditButton } from "../../audit-logs/_components/undo-audit-button";
+import { UndoAuditButton } from "../audit-logs/_components/undo-audit-button";
 
 type AuditActionLabelKey =
   | "actionCancel"

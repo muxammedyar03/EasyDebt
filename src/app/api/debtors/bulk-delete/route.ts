@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       await verifyForceDeleteActor(session, typeof password === "string" ? password : undefined);
       const result = await forceDeleteDebtors(clientId, ids, session.userId);
       for (const externalId of result.externalIds) {
-        revalidatePath(`/dashboard/default/debitor/${externalId}`);
+        revalidatePath(`/dashboard/debtors/${externalId}`);
       }
     } else {
       await deleteEmptyRecords("debtor", clientId, ids, session.userId);
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
 
     // Revalidate pages that display debtor data
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
+    revalidatePath("/dashboard");
 
     return NextResponse.json({ success: true });
   } catch (error) {

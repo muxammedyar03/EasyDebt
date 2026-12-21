@@ -123,7 +123,7 @@ export function NotificationsDropdown({ notifications, unreadCount: initialUnrea
                 className={`flex cursor-pointer items-center gap-1 border-b p-3 ${index === Math.min(items.length, 5) - 1 ? "border-b-0" : ""} rounded-none`}
                 onClick={() => {
                   if (notification.debtor_external_id) {
-                    router.push(`/dashboard/default/debitor/${notification.debtor_external_id}`);
+                    router.push(`/dashboard/debtors/${notification.debtor_external_id}`);
                   } else {
                     router.push("/dashboard/notifications");
                   }

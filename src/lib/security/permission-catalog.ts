@@ -12,7 +12,7 @@ export const PERMISSION_GROUPS = [
       {
         key: "dashboard.view",
         label: "Bosh sahifa",
-        route: "/dashboard/default",
+        route: "/dashboard",
         actions: [
           { key: "settings.view", label: "Magazin sozlamalarini ko‘rish" },
           { key: "settings.manage", label: "Magazin sozlamalarini o‘zgartirish" },

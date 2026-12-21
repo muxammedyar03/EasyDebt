@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { DataTableColumnHeader } from "../../../../../components/data-table/data-table-column-header";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 
 import { AddDebtDialog } from "@/features/create-debt/ui";
 import { AddPaymentDialog } from "@/features/make-payment/ui";
@@ -62,7 +62,7 @@ const FirstNameCell = ({ row }: { row: Row<DebtorView> }) => {
     <div
       onClick={(e) => {
         e.stopPropagation();
-        router.push(`/dashboard/default/debitor/${row.original.externalId}`);
+        router.push(`/dashboard/debtors/${row.original.externalId}`);
       }}
       className="flex cursor-pointer items-center justify-between gap-2 text-base font-semibold"
     >

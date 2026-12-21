@@ -75,7 +75,7 @@ export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelet
               <h3 className="text-base font-medium">
                 <Link
                   className="focus-visible:ring-ring rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
-                  href={`/dashboard/default/debitor/${debtor.externalId}`}
+                  href={`/dashboard/debtors/${debtor.externalId}`}
                 >
                   {debtor.firstName} {debtor.lastName}
                 </Link>
@@ -112,7 +112,7 @@ export function DebtorCard({ debtor, debtLimit, onAddDebt, onAddPayment, onDelet
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => router.push(`/dashboard/default/debitor/${debtor.externalId}`)}>
+              <DropdownMenuItem onClick={() => router.push(`/dashboard/debtors/${debtor.externalId}`)}>
                 {tCommon("view")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onDelete(debtor.id)} className="text-red-600">

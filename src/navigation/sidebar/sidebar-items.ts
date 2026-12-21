@@ -45,7 +45,7 @@ export const sidebarItems: NavGroup[] = [
     items: [
       {
         title: "nav.home",
-        url: "/dashboard/default",
+        url: "/dashboard",
         icon: LayoutDashboard,
         permission: "dashboard.view",
       },

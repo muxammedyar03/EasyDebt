@@ -86,8 +86,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     );
 
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
-    revalidatePath(`/dashboard/default/debitor/${updated.externalId}`);
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/debtors/${updated.externalId}`);
 
     return NextResponse.json(updated);
   } catch (error) {
@@ -148,8 +148,8 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
-    revalidatePath(`/dashboard/default/debitor/${debtor.externalId}`);
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/debtors/${debtor.externalId}`);
 
     return NextResponse.json({ message: "Qarzdor o'chirildi" });
   } catch (error) {

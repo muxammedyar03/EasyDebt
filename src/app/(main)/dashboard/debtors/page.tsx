@@ -11,7 +11,7 @@ import { debtService } from "@/lib/services/debt.service";
 import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { redirect } from "next/navigation";
-import { RecentActions } from "../default/_components/recent-actions";
+import { RecentActions } from "../_home/recent-actions";
 
 // Ensure this page is always dynamic and not cached
 export const dynamic = "force-dynamic";

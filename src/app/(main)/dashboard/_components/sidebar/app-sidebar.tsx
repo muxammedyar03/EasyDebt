@@ -71,7 +71,7 @@ function AppSidebarInner({
               asChild
               className="group-data-[collapsible=icon]:!p-0 data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <Link href="/dashboard/default">
+              <Link href="/dashboard">
                 <Image
                   src="/images/edebt2.png"
                   className="size-8 shrink-0 object-contain group-data-[collapsible=icon]:size-9"

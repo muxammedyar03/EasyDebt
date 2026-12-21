@@ -23,9 +23,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { reason } = bodySchema.parse(await request.json());
     const result = await cancelAuditAction(requireClientId(session), session.userId, auditId, reason);
     revalidatePath("/dashboard/audit-logs");
-    revalidatePath("/dashboard/default");
+    revalidatePath("/dashboard");
     revalidatePath("/dashboard/debtors");
-    if ("debtorExternalId" in result) revalidatePath(`/dashboard/default/debitor/${result.debtorExternalId}`);
+    if ("debtorExternalId" in result) revalidatePath(`/dashboard/debtors/${result.debtorExternalId}`);
     revalidatePath("/dashboard/my-debts");
     if ("companyExternalId" in result) revalidatePath(`/dashboard/my-debts/${result.companyExternalId}`);
     revalidatePath("/dashboard/reports");

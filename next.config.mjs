@@ -23,10 +23,16 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Old addresses keep working (bookmarks, QR codes, desktop app, push links).
       {
-        source: "/dashboard",
-        destination: "/dashboard/default",
-        permanent: false,
+        source: "/dashboard/default/debitor/:id",
+        destination: "/dashboard/debtors/:id",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/default",
+        destination: "/dashboard",
+        permanent: true,
       },
     ];
   },

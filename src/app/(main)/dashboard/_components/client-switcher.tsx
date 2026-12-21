@@ -66,7 +66,7 @@ export function ClientSwitcher({ role, currentClient, clients, className }: Clie
       } else {
         toast.success(t("switchSuccess", { name: data.client?.name ?? "" }));
       }
-      window.location.assign("/dashboard/default");
+      window.location.assign("/dashboard");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("switchError"));
       setSwitching(false);

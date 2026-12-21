@@ -138,12 +138,12 @@ export function CustomersTableDumb({
             <Card
               key={customer.debtorId}
               className="hover:bg-muted/40 focus-visible:ring-ring cursor-pointer transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              onClick={() => router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`)}
+              onClick={() => router.push(`/dashboard/debtors/${customer.debtor.externalId}`)}
               tabIndex={0}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`);
+                  router.push(`/dashboard/debtors/${customer.debtor.externalId}`);
                 }
               }}
             >
@@ -202,12 +202,12 @@ export function CustomersTableDumb({
                 <TableRow
                   key={customer.debtorId}
                   className="focus-visible:ring-ring cursor-pointer focus-visible:ring-2 focus-visible:outline-none"
-                  onClick={() => router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`)}
+                  onClick={() => router.push(`/dashboard/debtors/${customer.debtor.externalId}`)}
                   tabIndex={0}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      router.push(`/dashboard/default/debitor/${customer.debtor.externalId}`);
+                      router.push(`/dashboard/debtors/${customer.debtor.externalId}`);
                     }
                   }}
                 >

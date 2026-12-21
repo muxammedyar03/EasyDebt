@@ -189,7 +189,7 @@ export function NavMain({ items, allowedPermissions = [] }: NavMainProps) {
     if (subItems?.length) {
       return subItems.some((sub) => path.startsWith(sub.url));
     }
-    return path === url;
+    return path === url || (url !== "/dashboard" && path.startsWith(`${url}/`));
   };
 
   const isSubmenuOpen = (subItems?: NavMainItem["subItems"]) => {

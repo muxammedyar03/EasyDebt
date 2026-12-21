@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { domainToViewCompany } from "@/lib/mappers/company.mapper";
 import type { CompanyFilterStatus, CompanySortBy } from "@/types/domain/company.domain";
 import { CompaniesClient } from "./_components/companies-client";
-import { RecentActions } from "../default/_components/recent-actions";
+import { RecentActions } from "../_home/recent-actions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

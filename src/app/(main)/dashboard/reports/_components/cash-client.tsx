@@ -273,7 +273,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                     filteredPayments.map((payment) => (
                       <Link
                         key={payment.id}
-                        href={`/dashboard/default/debitor/${payment.debtor_external_id}`}
+                        href={`/dashboard/debtors/${payment.debtor_external_id}`}
                         className="bg-card hover:bg-muted/40 focus-visible:ring-ring flex flex-col justify-between gap-y-4 rounded-xl border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none lg:grid lg:grid-cols-4 lg:items-center lg:gap-y-0"
                       >
                         <div className="space-y-1">
@@ -338,7 +338,7 @@ export default function CashClient({ report, debtLimit }: Props) {
                       return (
                         <Link
                           key={debt.id}
-                          href={`/dashboard/default/debitor/${debt.debtor_external_id}`}
+                          href={`/dashboard/debtors/${debt.debtor_external_id}`}
                           className="bg-card hover:bg-muted/40 focus-visible:ring-ring flex flex-col justify-between gap-y-4 rounded-xl border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none lg:grid lg:grid-cols-5 lg:items-center lg:gap-y-0"
                         >
                           <div className="col-span-2 flex justify-between space-y-1">

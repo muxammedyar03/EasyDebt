@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       try {
         await reEvaluateOverdueDebtors(clientId);
         // Invalidate dashboard pages so the new statuses show up
-        revalidatePath("/dashboard/default");
+        revalidatePath("/dashboard");
         revalidatePath("/dashboard/debtors");
         revalidatePath("/dashboard");
       } catch (e) {

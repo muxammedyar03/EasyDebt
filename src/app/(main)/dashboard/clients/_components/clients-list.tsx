@@ -89,7 +89,7 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
         throw new Error(data.error || t("switchError"));
       }
       toast.success(t("switchSuccess", { name: client.name }));
-      window.location.assign("/dashboard/default");
+      window.location.assign("/dashboard");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("switchError"));
       setPendingId(null);

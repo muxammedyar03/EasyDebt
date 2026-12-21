@@ -3,7 +3,7 @@
 import { Users, TrendingUp, TrendingDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { SectionCard } from "../../_components/section-card";
+import { SectionCard } from "../_components/section-card";
 import { DebtorStats } from "@/types/domain/debtor.domain";
 
 export function SectionCards({ stats }: { stats: DebtorStats }) {

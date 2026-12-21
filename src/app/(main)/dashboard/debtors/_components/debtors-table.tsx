@@ -25,7 +25,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { bulkDeleteDebtors, deleteDebtorById, exportDebtorsListToExcel, shouldPromptForceDelete } from "@/lib/debtors";
 import type { DebtorView } from "@/types/view";
 
-import { createDashboardColumns } from "../../default/_components/columns";
+import { createDashboardColumns } from "../../_home/columns";
 import { useDebtorsTableUrl } from "./hooks/use-debtors-table-url";
 import { DebtorsTableDesktop } from "./debtors-table-desktop";
 import { DebtorsAdvancedFilters } from "./debtors-advanced-filters";

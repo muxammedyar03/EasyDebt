@@ -5,7 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { DataTable as DataTableNew } from "../../../../../components/data-table/data-table";
+import { DataTable as DataTableNew } from "@/components/data-table/data-table";
 import { DataTableViewOptions } from "@/components/data-table/data-table-view-options";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { AddDebtorDialog } from "@/features/create-debtor/ui";

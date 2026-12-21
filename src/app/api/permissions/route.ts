@@ -200,7 +200,7 @@ export async function PATCH(request: NextRequest) {
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
     if (debtorEntryMode !== undefined) {
-      revalidatePath("/dashboard/default");
+      revalidatePath("/dashboard");
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
