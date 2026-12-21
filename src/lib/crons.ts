@@ -11,11 +11,13 @@
  * - /api/cron/payment-reminders - Every 5 minutes
  * - /api/cron/check-overdue - Every hour
  * - /api/cron/hosting-reminder - Every hour
+ * - /api/cron/debtor-daily-snapshot - Once a day, shortly after midnight (Asia/Tashkent)
  *
  * Example crontab entries (with authentication):
  *   *\/5 * * * * curl -s "https://yoursite.com/api/cron/payment-reminders?key=YOUR_CRON_SECRET" > /dev/null
  *   0 * * * * curl -s "https://yoursite.com/api/cron/check-overdue?key=YOUR_CRON_SECRET" > /dev/null
  *   0 * * * * curl -s "https://yoursite.com/api/cron/hosting-reminder?key=YOUR_CRON_SECRET" > /dev/null
+ *   10 19 * * * curl -s "https://yoursite.com/api/cron/debtor-daily-snapshot?key=YOUR_CRON_SECRET" > /dev/null
  */
 
 import { paymentReminderRepository } from "@/entities/payment-reminder/api";

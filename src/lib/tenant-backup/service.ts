@@ -162,6 +162,8 @@ export function validateSnapshot(input: unknown, clientId: number): TenantSnapsh
   const snapshot = snapshotSchema.parse(input);
   // Version 1 snapshots predating the outbox have no queued deliveries.
   if (!("push_deliveries" in snapshot.tables)) snapshot.tables.push_deliveries = [];
+  // Archives from before the debt history was recorded: the daily job rebuilds the missing days.
+  if (!("debtor_daily_snapshots" in snapshot.tables)) snapshot.tables.debtor_daily_snapshots = [];
   // Never silently reset a shop's current grants to role defaults with an older archive.
   if (!("client_permissions" in snapshot.tables) || !("user_permissions" in snapshot.tables))
     throw new BackupError("Backup predates permissions; migrate the archive before restoring", 409);

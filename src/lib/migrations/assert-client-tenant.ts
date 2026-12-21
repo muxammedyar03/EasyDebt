@@ -14,6 +14,7 @@ const TENANT_TABLES = [
   "company_debts",
   "company_payments",
   "company_daily_snapshots",
+  "debtor_daily_snapshots",
 ] as const;
 
 async function tableExists(prisma: PrismaClient, table: string): Promise<boolean> {

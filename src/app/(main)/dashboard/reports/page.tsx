@@ -4,7 +4,11 @@ import { requireClientId } from "@/lib/tenant";
 import { redirect, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { reportsService } from "@/lib/services/reports.service";
-import { parseReportQuery } from "@/lib/report-query";
+import { debtorReportService } from "@/lib/services/debtor-report.service";
+import { parseReportQuery, reportPeriod } from "@/lib/report-query";
+import { previousPeriod, trailingPeriods } from "@/lib/reports/debt-comparison";
+import { companyDay } from "@/lib/company-report-date";
+import { DebtOverviewSection } from "./_components/debt-overview-section";
 import CashClient from "./_components/cash-client";
 import { debtService } from "@/lib/services/debt.service";
 
@@ -24,9 +28,13 @@ export default async function ReportsPage({
     notFound();
   }
   const t = await getTranslations("reports");
-  const [report, debtLimit] = await Promise.all([
+  const period = reportPeriod(query);
+  const weekly = trailingPeriods(companyDay().toISOString().slice(0, 10), 7);
+  const [report, debtLimit, periodComparison, weeklyComparison] = await Promise.all([
     reportsService.getDashboardReport(clientId, query),
     debtService.debtLimit(clientId),
+    debtorReportService.compare(clientId, period, previousPeriod(query.range, period.from, period.to)),
+    debtorReportService.compare(clientId, weekly.current, weekly.previous),
   ]);
 
   return (
@@ -35,6 +43,7 @@ export default async function ReportsPage({
         <h1 className="text-2xl font-semibold tracking-tight">{t("debtsAndPayments")}</h1>
         <p className="text-muted-foreground text-sm">{t("debtsPaymentsList")}</p>
       </header>
+      <DebtOverviewSection period={periodComparison} weekly={weeklyComparison} />
       <CashClient report={report} debtLimit={debtLimit} />
     </div>
   );

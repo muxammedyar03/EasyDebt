@@ -32,6 +32,7 @@ model Client {
   company_debts             CompanyDebt[]
   company_payments          CompanyPayment[]
   company_daily_snapshots   CompanyDailySnapshot[]
+  debtor_daily_snapshots    DebtorDailySnapshot[]
   permission_overrides      ClientPermission[]
   user_permission_overrides UserPermission[]
 
@@ -484,6 +485,27 @@ model CompanyDailySnapshot {
   @@index([date])
   @@index([client_id])
   @@map("company_daily_snapshots")
+}
+
+/// One row per shop and business day: what the debtors owed in total at the end of that day.
+/// Rows of past days are written once and never rewritten, so history survives later deletions.
+model DebtorDailySnapshot {
+  id                     Int      @id @default(autoincrement())
+  date                   DateTime @db.Date
+  total_outstanding_debt Decimal  @db.Decimal(12, 2)
+  debts_sum              Decimal  @default(0) @db.Decimal(12, 2)
+  debts_count            Int      @default(0)
+  payments_sum           Decimal  @default(0) @db.Decimal(12, 2)
+  payments_count         Int      @default(0)
+  created_at             DateTime @default(now())
+  updated_at             DateTime @updatedAt
+  client_id              Int
+
+  client Client @relation(fields: [client_id], references: [id])
+
+  @@unique([client_id, date])
+  @@index([client_id])
+  @@map("debtor_daily_snapshots")
 }
 
 model SecurityRateLimit {

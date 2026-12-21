@@ -460,6 +460,25 @@
     "selectRating": "Выберите рейтинг"
   },
   "reports": {
+    "overview": {
+      "title": "Состояние долгов",
+      "closingDebt": "Общий долг на конец периода",
+      "openingLine": "На начало периода: {amount}",
+      "debtsAdded": "Добавлено долгов",
+      "paymentsReceived": "Получено платежей",
+      "entries": "Записей: {count}",
+      "efficiency": "Эффективность взыскания",
+      "efficiencyHint": "Платежи / (долг на начало + новые долги)",
+      "vsPrevious": "к предыдущему периоду",
+      "noPrevious": "Нет данных для сравнения",
+      "weeklyTitle": "Недельная сводка",
+      "weeklyDebts": "За последние 7 дней добавлено долгов на {percent}% {direction, select, up {больше} other {меньше}}, чем за предыдущие 7 дней.",
+      "weeklyDebtsSame": "За последние 7 дней добавлено столько же долгов, сколько за предыдущие 7 дней.",
+      "weeklyPayments": "Платежей получено на {percent}% {direction, select, up {больше} other {меньше}}, чем за предыдущие 7 дней.",
+      "weeklyPaymentsSame": "Платежей получено столько же, сколько за предыдущие 7 дней.",
+      "weeklyNoData": "Нет данных за предыдущие 7 дней для сравнения.",
+      "weeklyClosing": "Общий долг сейчас {now}, 7 дней назад было {before}."
+    },
     "exportCsv": "Экспорт CSV",
     "debtsAndPayments": "Долги и платежи",
     "reportsTab": "Отчёты",

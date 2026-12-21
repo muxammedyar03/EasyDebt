@@ -99,6 +99,7 @@ async function main() {
         INSERT INTO company_debts (id,external_id,company_id,amount,created_by,client_id) VALUES (${n},'cd-${id}',${n},100,${n},${id});
         INSERT INTO company_payments (id,external_id,company_id,amount,created_by,client_id) VALUES (${n},'cp-${id}',${n},10,${n},${id});
         INSERT INTO company_daily_snapshots (id,date,total_outstanding_debt,client_id,updated_at) VALUES (${n},current_date,90,${id},now());
+        INSERT INTO debtor_daily_snapshots (id,date,total_outstanding_debt,client_id,updated_at) VALUES (${n},current_date,90,${id},now());
         INSERT INTO notifications (id,user_id,debtor_id,type,title,message,client_id) VALUES (${n},${n},${n},'PAYMENT_RECEIVED','Received','Paid',${id});
         INSERT INTO audit_logs (id,user_id,action,entity_type,client_id) VALUES (${n},${n},'CREATE','PAYMENT',${id});
         INSERT INTO import_history (id,user_id,file_hash,debtors_count,debts_count,payments_count,client_id) VALUES (${n},${n},'hash-${id}',1,1,1,${id});
