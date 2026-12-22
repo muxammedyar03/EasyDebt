@@ -196,7 +196,135 @@ These serve as the fallback; there is no separate default.css file. */
 /* ---------------------------------------------------------------------------
  * Redesign (v2) — opt-in. Everything new is scoped under html[data-ui="v2"]
  * so the classic UI is untouched until we flip the default.
+ * Tokens are mapped onto the existing shadcn variables (no parallel system).
+ * Selector specificity (html + attribute) beats :root and the theme presets.
  * ------------------------------------------------------------------------- */
 html[data-ui="v2"] {
-  --font-v2: "Manrope", var(--font-inter), system-ui, sans-serif;
+  --radius: 0.625rem;
+  --background: #f4f5f7;
+  --foreground: #14181f;
+  --card: #ffffff;
+  --card-foreground: #14181f;
+  --popover: #ffffff;
+  --popover-foreground: #14181f;
+  --primary: #4f5fe8;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0ff;
+  --secondary-foreground: #14181f;
+  --muted: #f1f3f6;
+  --muted-foreground: #5b6472;
+  --accent: #eef0ff;
+  --accent-foreground: #14181f;
+  --destructive: #b91c1c;
+  --border: #e4e7ec;
+  --input: #e4e7ec;
+  --ring: #4f5fe8;
+  --chart-1: #4f5fe8;
+  --chart-2: #16a34a;
+  --chart-3: #d97706;
+  --chart-4: #dc2626;
+  --chart-5: #8b93a0;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #14181f;
+  --sidebar-primary: #4f5fe8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0ff;
+  --sidebar-accent-foreground: #4f5fe8;
+  --sidebar-border: #e4e7ec;
+  --sidebar-ring: #4f5fe8;
+  /* extras shadcn lacks */
+  --v2-positive: #15803d;
+  --v2-negative: #b91c1c;
+  --v2-warn: #d97706;
+  --v2-pos-bg: rgb(21 128 61 / 12%);
+  --v2-neg-bg: rgb(185 28 28 / 10%);
+  --v2-info-bg: rgb(79 95 232 / 12%);
+  --v2-warn-bg: rgb(217 119 6 / 14%);
+  --font-v2: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+}
+
+html[data-ui="v2"].dark {
+  --background: #0a0c0f;
+  --foreground: #e8eaed;
+  --card: #12151a;
+  --card-foreground: #e8eaed;
+  --popover: #12151a;
+  --popover-foreground: #e8eaed;
+  --primary: #8e9bff;
+  --primary-foreground: #0a0c0f;
+  --secondary: #1a1f27;
+  --secondary-foreground: #e8eaed;
+  --muted: #0f1217;
+  --muted-foreground: #8b93a0;
+  --accent: #1a1f27;
+  --accent-foreground: #e8eaed;
+  --destructive: #ff9a8d;
+  --border: #1f242c;
+  --input: #1f242c;
+  --ring: #8e9bff;
+  --chart-1: #8e9bff;
+  --chart-2: #5be3a2;
+  --chart-3: #f5b84a;
+  --chart-4: #ff7a6b;
+  --chart-5: #8b93a0;
+  --sidebar: #0d1014;
+  --sidebar-foreground: #e8eaed;
+  --sidebar-primary: #8e9bff;
+  --sidebar-primary-foreground: #0a0c0f;
+  --sidebar-accent: #1a1f27;
+  --sidebar-accent-foreground: #8e9bff;
+  --sidebar-border: #1f242c;
+  --sidebar-ring: #8e9bff;
+  --v2-positive: #5be3a2;
+  --v2-negative: #ff9a8d;
+  --v2-warn: #f5b84a;
+  --v2-pos-bg: rgb(91 227 162 / 14%);
+  --v2-neg-bg: rgb(255 154 141 / 14%);
+  --v2-info-bg: rgb(142 155 255 / 16%);
+  --v2-warn-bg: rgb(245 184 74 / 16%);
+}
+
+html[data-ui="v2"] body {
+  font-family: var(--font-v2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cards: 14px radius, flat, bordered (no heavy shadows) */
+html[data-ui="v2"] [data-slot="card"] {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+/* Elements that only exist in v2 stay hidden in the classic UI */
+.v2-only {
+  display: none;
+}
+html[data-ui="v2"] .v2-only {
+  display: inline-flex;
+}
+html[data-ui="v2"] .v2-hide {
+  display: none;
+}
+
+/* Shell: 236px sidebar, 64px icon rail (the existing sidebar already collapses to the rail) */
+html[data-ui="v2"] [data-slot="sidebar-wrapper"] {
+  --sidebar-width: 236px !important;
+  --sidebar-width-icon: 64px !important;
+}
+html[data-ui="v2"] [data-slot="sidebar-inner"] {
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-border);
+}
+html[data-ui="v2"] header {
+  background: var(--card);
+}
+
+/* Recent actions: debt = danger tint, payment = success tint (design) */
+html[data-ui="v2"] [data-money="debt"] {
+  background: var(--v2-neg-bg);
+  color: var(--v2-negative);
+}
+html[data-ui="v2"] [data-money="payment"] {
+  background: var(--v2-pos-bg);
+  color: var(--v2-positive);
 }

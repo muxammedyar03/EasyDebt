@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { BadgeCheck, CreditCard, LogOut, Settings } from "lucide-react";
+import { BadgeCheck, ChevronDown, CreditCard, LogOut, Settings } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -51,10 +51,18 @@ export function AccountSwitcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Avatar className="size-10 rounded-lg">
-          <AvatarImage src={"/avatars/user.png"} alt={activeUser.name} />
-          <AvatarFallback className="rounded-lg">{getInitials(activeUser.name)}</AvatarFallback>
-        </Avatar>
+        <button
+          type="button"
+          aria-label={activeUser.name}
+          aria-haspopup="menu"
+          className="focus-visible:ring-ring flex shrink-0 items-center gap-1 rounded-lg outline-none focus-visible:ring-2"
+        >
+          <Avatar className="size-10 rounded-lg">
+            <AvatarImage src={"/avatars/user.png"} alt={activeUser.name} />
+            <AvatarFallback className="rounded-lg">{getInitials(activeUser.name)}</AvatarFallback>
+          </Avatar>
+          <ChevronDown className="v2-only size-3.5 opacity-60" aria-hidden="true" />
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
         <DropdownMenuItem

@@ -4,9 +4,12 @@ import { useCurrencyLabel } from "@/lib/shop-locale-context";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
+import { Bell, Building2, Download, History, Settings, Upload, User, UserCog } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import type { AuditActorRole, RecentAuditAction } from "@/entities/audit-log";
 
+import { recentActionIcon, recentActionMoneyKind, type RecentActionIcon } from "./recent-action-meta";
 import { UndoAuditButton } from "../../audit-logs/_components/undo-audit-button";
 
 type AuditActionLabelKey =
@@ -131,6 +134,17 @@ function actionLabel(action: string, entityType: string): AuditActionLabel | nul
   return labels[entityType]?.[action] ?? null;
 }
 
+const ICONS: Record<RecentActionIcon, typeof User> = {
+  company: Building2,
+  debtor: User,
+  export: Download,
+  import: Upload,
+  user: UserCog,
+  settings: Settings,
+  reminder: Bell,
+  system: History,
+};
+
 function roleLabel(role: AuditActorRole) {
   if (role === "SUPER_ADMIN") return "roleSuperAdmin" as const;
   if (role === "ADMIN") return "roleAdmin" as const;
@@ -153,6 +167,9 @@ export function RecentActionItem({ action }: { action: RecentAuditAction }) {
     timeZone: "Asia/Samarkand",
   }).format(new Date(action.createdAt));
   const money = action.amount === null ? null : `${action.amount.toLocaleString(numberLocale)} ${currencyLabel}`;
+  const Icon = ICONS[recentActionIcon(action.action, action.entityType)];
+  const moneyKind = recentActionMoneyKind(action.action, action.entityType);
+  const moneySign = moneyKind === "debt" ? "+" : moneyKind === "payment" ? "−" : "";
   const subjectName = action.subjectName ?? action.actor?.displayName ?? t("system");
 
   return (
@@ -161,22 +178,27 @@ export function RecentActionItem({ action }: { action: RecentAuditAction }) {
         <time className="text-muted-foreground block text-[10px] text-ellipsis" dateTime={action.createdAt}>
           {date}
         </time>
-        {action.subjectHref ? (
-          <Link
-            className="block truncate text-xs font-semibold text-ellipsis text-indigo-800 hover:underline focus-visible:underline dark:text-indigo-400"
-            href={action.subjectHref}
-            title={subjectName}
-          >
-            {subjectName}
-          </Link>
-        ) : (
-          <p
-            className="truncate text-xs font-semibold text-ellipsis text-indigo-800 dark:text-indigo-400"
-            title={subjectName}
-          >
-            {subjectName}
-          </p>
-        )}
+        <div className="flex min-w-0 items-center gap-1">
+          <Icon className="v2-only text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            {action.subjectHref ? (
+              <Link
+                className="block truncate text-xs font-semibold text-ellipsis text-indigo-800 hover:underline focus-visible:underline dark:text-indigo-400"
+                href={action.subjectHref}
+                title={subjectName}
+              >
+                {subjectName}
+              </Link>
+            ) : (
+              <p
+                className="truncate text-xs font-semibold text-ellipsis text-indigo-800 dark:text-indigo-400"
+                title={subjectName}
+              >
+                {subjectName}
+              </p>
+            )}
+          </div>
+        </div>
         {action.actor && (
           <p className="text-muted-foreground text-[10px]" title={t(roleLabel(action.actor.role))}>
             {action.actor.displayName}
@@ -185,12 +207,17 @@ export function RecentActionItem({ action }: { action: RecentAuditAction }) {
       </div>
       <div className="flex min-w-0 flex-col items-end gap-y-1">
         <Badge
+          data-money={moneyKind ?? undefined}
           className={`flex max-w-full flex-wrap items-start justify-start gap-x-1 border-0 px-2 py-1 text-[10px] whitespace-normal ${label?.color}`}
         >
           {label ? t(label.key) : `${action.entityType} · ${action.action}`}
           {money && (
             <>
-              : <span className="font-semibold">{money}</span>
+              :{" "}
+              <span className="font-semibold">
+                {moneySign && <span className="v2-only">{moneySign}</span>}
+                {money}
+              </span>
             </>
           )}
         </Badge>

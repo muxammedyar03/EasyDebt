@@ -20,11 +20,17 @@ import { THEME_MODE_VALUES, THEME_PRESET_VALUES, type ThemePreset, type ThemeMod
 
 import "./globals.css";
 import "@/styles/receipt-print.css";
-import { Inter } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -52,7 +58,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       data-ui={uiVersion}
       suppressHydrationWarning
     >
-      <body className={`min-h-screen antialiased ${inter.className}`} suppressHydrationWarning>
+      <body className={`min-h-screen antialiased ${inter.className} ${manrope.variable}`} suppressHydrationWarning>
         <QueryProvider>
           <ServiceWorkerRegister />
           <NextIntlClientProvider locale={locale} messages={messages}>

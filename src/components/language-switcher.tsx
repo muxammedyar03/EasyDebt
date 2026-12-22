@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Languages } from "lucide-react";
+import { ChevronDown, Languages } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         <Button variant="outline" className={cn("h-10 gap-2 px-2.5", className)} aria-label={t("language")}>
           <Languages className="h-4 w-4 lg:h-5 lg:w-5" />
           <span className="hidden text-sm font-medium sm:inline">{locale.toUpperCase()}</span>
+          <ChevronDown className="v2-only size-3.5 opacity-60" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

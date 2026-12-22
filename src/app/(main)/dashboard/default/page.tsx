@@ -54,7 +54,13 @@ export default async function Page() {
   });
 
   return (
-    <div className={canViewAudit ? "grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]" : "flex flex-col gap-6"}>
+    <div
+      className={
+        canViewAudit
+          ? "grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px] [[data-ui=v2]_&]:xl:grid-cols-[minmax(0,1fr)_320px] [[data-ui=v2]_&]:2xl:grid-cols-[minmax(0,1fr)_320px]"
+          : "flex flex-col gap-6"
+      }
+    >
       {/* <header className={canViewAudit ? "2xl:col-span-full" : undefined}>
         <h1 className="text-2xl font-semibold tracking-tight">{tHome("title")}</h1>
         <p className="text-muted-foreground mt-1 text-sm">{tHome("description")}</p>
@@ -73,9 +79,16 @@ export default async function Page() {
 
         {/* Chart */}
         <ChartAreaInteractive chartData={chartData} />
+
+        {/* v2 only, below xl (POS width): recent actions as the last block instead of a side panel */}
+        {canViewAudit && (
+          <div className="hidden [[data-ui=v2]_&]:block [[data-ui=v2]_&]:xl:hidden">
+            <RecentActions />
+          </div>
+        )}
       </div>
       {canViewAudit && (
-        <aside className="hidden 2xl:block">
+        <aside className="hidden 2xl:block [[data-ui=v2]_&]:xl:block">
           <RecentActions />
         </aside>
       )}
