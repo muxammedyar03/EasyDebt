@@ -10,6 +10,12 @@ import { getPreference } from "@/server/server-actions";
 import { QueryProvider } from "@/app/providers/query-provider";
 import { PreferencesStoreProvider } from "@/stores/preferences/preferences-provider";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import {
+  UI_VERSION_COOKIE,
+  UI_VERSION_VALUES,
+  DEFAULT_UI_VERSION,
+  type UiVersion,
+} from "@/types/preferences/ui-version";
 import { THEME_MODE_VALUES, THEME_PRESET_VALUES, type ThemePreset, type ThemeMode } from "@/types/preferences/theme";
 
 import "./globals.css";
@@ -34,6 +40,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const themeMode = await getPreference<ThemeMode>("theme_mode", THEME_MODE_VALUES, "light");
   const themePreset = await getPreference<ThemePreset>("theme_preset", THEME_PRESET_VALUES, "default");
+  const uiVersion = await getPreference<UiVersion>(UI_VERSION_COOKIE, UI_VERSION_VALUES, DEFAULT_UI_VERSION);
   const locale = await getLocale();
   const messages = await getMessages();
 
@@ -42,6 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       lang={locale}
       className={themeMode === "dark" ? "dark" : ""}
       data-theme-preset={themePreset}
+      data-ui={uiVersion}
       suppressHydrationWarning
     >
       <body className={`min-h-screen antialiased ${inter.className}`} suppressHydrationWarning>

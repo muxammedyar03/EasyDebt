@@ -32,17 +32,25 @@ import { DesktopSyncBar } from "./_components/desktop-sync-bar";
 import HeaderLockButton from "../_components/HeaderLockButton.client";
 import PinGate from "../_components/PinGate.client";
 import { ThemeSwitcher } from "./_components/sidebar/theme-switcher";
+import { UiVersionSwitcher } from "@/components/ui-version-switcher";
+import {
+  UI_VERSION_COOKIE,
+  UI_VERSION_VALUES,
+  DEFAULT_UI_VERSION,
+  type UiVersion,
+} from "@/types/preferences/ui-version";
 
 export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
 
-  const [layoutData, sidebarVariant, sidebarCollapsible, contentLayout, navbarStyle] = await Promise.all([
+  const [layoutData, sidebarVariant, sidebarCollapsible, contentLayout, navbarStyle, uiVersion] = await Promise.all([
     getDashboardLayoutData(),
     getPreference<SidebarVariant>("sidebar_variant", SIDEBAR_VARIANT_VALUES, "inset"),
     getPreference<SidebarCollapsible>("sidebar_collapsible", SIDEBAR_COLLAPSIBLE_VALUES, "icon"),
     getPreference<ContentLayout>("content_layout", CONTENT_LAYOUT_VALUES, "centered"),
     getPreference<NavbarStyle>("navbar_style", NAVBAR_STYLE_VALUES, "scroll"),
+    getPreference<UiVersion>(UI_VERSION_COOKIE, UI_VERSION_VALUES, DEFAULT_UI_VERSION),
   ]);
 
   const {
@@ -95,6 +103,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                   <DesktopSyncBar />
                 </div>
                 <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                  <UiVersionSwitcher current={uiVersion} className="hidden lg:inline-flex" />
                   <ClientSwitcher role={session.role} currentClient={currentClient} clients={clients} />
                   <NotificationsDropdown notifications={notifications} unreadCount={unreadCount} />
                   <div className="shrink-0">{session?.userId && <HeaderLockButton />}</div>

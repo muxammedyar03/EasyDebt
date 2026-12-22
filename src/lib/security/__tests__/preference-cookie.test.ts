@@ -13,3 +13,13 @@ it.each([
 ])("rejects a modified cookie name, value or scope: %s", (key, value, options) => {
   expect(() => validatePreferenceCookie(key, value, options)).toThrow();
 });
+
+describe("ui_version preference", () => {
+  it("accepts classic and v2", () => {
+    expect(validatePreferenceCookie("ui_version", "v2", {}).path).toBe("/");
+    expect(validatePreferenceCookie("ui_version", "classic", {}).maxAge).toBeGreaterThan(0);
+  });
+  it("rejects unknown values", () => {
+    expect(() => validatePreferenceCookie("ui_version", "v3", {})).toThrow("Invalid preference");
+  });
+});
