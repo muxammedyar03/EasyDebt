@@ -328,3 +328,28 @@ html[data-ui="v2"] [data-money="payment"] {
   background: var(--v2-pos-bg);
   color: var(--v2-positive);
 }
+
+/* Semantic palette remap: Tailwind's green/red/amber/indigo/blue utilities follow the v2 tokens,
+ * so existing pages (money in/out, status chips, links) pick up the new colours without edits. */
+html[data-ui="v2"] {
+  --color-green-400: var(--v2-positive);
+  --color-green-500: var(--v2-positive);
+  --color-green-600: var(--v2-positive);
+  --color-green-700: var(--v2-positive);
+  --color-green-800: var(--v2-positive);
+  --color-red-400: var(--v2-negative);
+  --color-red-500: var(--v2-negative);
+  --color-red-600: var(--v2-negative);
+  --color-red-700: var(--v2-negative);
+  --color-red-800: var(--v2-negative);
+  --color-amber-400: var(--v2-warn);
+  --color-amber-500: var(--v2-warn);
+  --color-amber-600: var(--v2-warn);
+  --color-amber-800: var(--v2-warn);
+  --color-indigo-400: var(--primary);
+  --color-indigo-600: var(--primary);
+  --color-indigo-800: var(--primary);
+  --color-blue-400: var(--primary);
+  --color-blue-600: var(--primary);
+  --color-blue-800: var(--primary);
+}
