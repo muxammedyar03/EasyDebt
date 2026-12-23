@@ -13,10 +13,10 @@ const CACHE_VERSION = "easydebt-v2.3";
 const CACHE_STATIC = `easydebt-static-${CACHE_VERSION}`;
 const CACHE_PAGES = `easydebt-pages-${CACHE_VERSION}`;
 
-const PRECACHE_ASSETS = ["/favicon.ico", "/images/edebt2.png", "/images/easydebt.png", "/dashboard/default"];
+const PRECACHE_ASSETS = ["/favicon.ico", "/images/edebt2.png", "/images/easydebt.png", "/dashboard"];
 
 const PRECACHE_PAGES = [
-  "/dashboard/default",
+  "/dashboard",
   "/dashboard/debtors",
   "/dashboard/customers",
   "/dashboard/my-debts",
@@ -218,7 +218,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. Navigation Requests (HTML Pages: /dashboard/default, /dashboard/debtors, etc.)
+  // 3. Navigation Requests (HTML Pages: /dashboard, /dashboard/debtors, etc.)
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
@@ -235,7 +235,7 @@ self.addEventListener("fetch", (event) => {
             if (debtorShell) return debtorShell;
           }
 
-          const dashboardFallback = await cache.match("/dashboard/default");
+          const dashboardFallback = await cache.match("/dashboard");
           if (dashboardFallback) return dashboardFallback;
 
           return new Response(OFFLINE_PAGE_HTML, {
@@ -262,7 +262,7 @@ self.addEventListener("fetch", (event) => {
             if (debtorShell) return debtorShell;
           }
 
-          const dashboardFallback = await cache.match("/dashboard/default");
+          const dashboardFallback = await cache.match("/dashboard");
           if (dashboardFallback) return dashboardFallback;
 
           return new Response(OFFLINE_PAGE_HTML, {

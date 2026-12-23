@@ -40,6 +40,7 @@ type FormValues = {
   last_name?: string;
   is_active: boolean;
   client_id: number;
+  template: "none" | "seller" | "accountant";
 };
 
 type CreateUserFormProps = {
@@ -69,6 +70,7 @@ export function CreateUserForm({ clients, defaultClientId, actorRole }: CreateUs
           last_name: z.string().optional(),
           is_active: z.boolean().default(true),
           client_id: z.number().int().positive(),
+          template: z.enum(["none", "seller", "accountant"]).default("none"),
         })
         .refine((data) => data.password === data.confirmPassword, {
           message: t("passwordMismatch"),
@@ -89,6 +91,7 @@ export function CreateUserForm({ clients, defaultClientId, actorRole }: CreateUs
       last_name: "",
       is_active: true,
       client_id: defaultClientId,
+      template: "none",
     },
   });
 
@@ -118,6 +121,7 @@ export function CreateUserForm({ clients, defaultClientId, actorRole }: CreateUs
           last_name: values.last_name || null,
           is_active: values.is_active,
           client_id: values.client_id,
+          template: values.role === "USER" && values.template !== "none" ? values.template : null,
         }),
       });
 
@@ -141,6 +145,7 @@ export function CreateUserForm({ clients, defaultClientId, actorRole }: CreateUs
         last_name: "",
         is_active: true,
         client_id: defaultClientId,
+        template: "none",
       });
       setOpen(false);
       router.refresh();
@@ -277,6 +282,32 @@ export function CreateUserForm({ clients, defaultClientId, actorRole }: CreateUs
                   </FormItem>
                 )}
               />
+
+              {form.watch("role") === "USER" && (
+                <FormField
+                  control={form.control}
+                  name="template"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("template")}</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="none">{t("templateNone")}</SelectItem>
+                          <SelectItem value="seller">{t("templateSeller")}</SelectItem>
+                          <SelectItem value="accountant">{t("templateAccountant")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormDescription>{t("templateHint")}</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               {isSuperAdmin && (
                 <FormField

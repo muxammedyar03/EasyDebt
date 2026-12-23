@@ -21,6 +21,7 @@ import { LAST_PAYMENT_OPTIONS, OVERDUE_BUCKETS, QUICK_FILTERS, SORT_KEYS } from 
 type ParamsReader = { get(name: string): string | null } | null;
 type Props = {
   searchParams: ParamsReader;
+  knownTags: string[];
   onChange: (updates: Record<string, string | null>) => void;
 };
 
@@ -34,6 +35,13 @@ const ADVANCED_KEYS = [
   "paidFrom",
   "paidTo",
   "phone",
+  "rating",
+  "tag",
+] as const;
+const RATING_OPTIONS = [
+  { value: "high", key: "good" },
+  { value: "medium", key: "average" },
+  { value: "critical", key: "bad" },
 ] as const;
 
 const digitsOnly = (v: string) => v.replace(/\D/g, "").slice(0, 4);
@@ -124,14 +132,15 @@ function DaysRange({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h3 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">{title}</h3>
+      <h3 className="text-sm font-medium">{title}</h3>
       {children}
     </section>
   );
 }
 
-export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
+export function DebtorsAdvancedFilters({ searchParams, knownTags, onChange }: Props) {
   const t = useTranslations("debtorFilters");
+  const tRating = useTranslations("rating");
   const get = React.useCallback((key: string) => searchParams?.get(key) ?? "", [searchParams]);
 
   const [open, setOpen] = React.useState(false);
@@ -154,6 +163,8 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
       paidFrom: draft.paidFrom || null,
       paidTo: draft.paidTo || null,
       phone: draft.phone || null,
+      rating: draft.rating || null,
+      tag: draft.tag || null,
     });
     setOpen(false);
   };
@@ -164,7 +175,9 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
     group("minDebt", "maxDebt") +
     group("bucket", "overdueFrom", "overdueTo") +
     group("lastPayment", "paidFrom", "paidTo") +
-    group("phone");
+    group("phone") +
+    group("rating") +
+    group("tag");
 
   const sortBy = SORT_KEYS.find((k) => k === get("sortBy")) ?? "created_at";
   const sortOrder = get("sortOrder") === "asc" ? "asc" : "desc";
@@ -190,6 +203,14 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
       label: `${t("daysSincePayment")}: ${dayRange(get("paidFrom"), get("paidTo"))} ${t("daysUnit")}`,
       clear: { paidFrom: null, paidTo: null },
     });
+  const ratingOption = RATING_OPTIONS.find((option) => option.value === get("rating"));
+  if (ratingOption)
+    chips.push({
+      key: "rating",
+      label: `${t("ratingLabel")}: ${tRating(ratingOption.key)}`,
+      clear: { rating: null },
+    });
+  if (get("tag")) chips.push({ key: "tag", label: `#${get("tag")}`, clear: { tag: null } });
   if (get("phone"))
     chips.push({ key: "phone", label: get("phone") === "yes" ? t("phoneYes") : t("phoneNo"), clear: { phone: null } });
 
@@ -208,7 +229,7 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
                 aria-pressed={selected}
                 onClick={() => onChange({ quick: selected ? null : key })}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm transition-all",
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm transition-colors",
                   selected
                     ? "bg-background text-foreground font-medium shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
@@ -353,6 +374,24 @@ export function DebtorsAdvancedFilters({ searchParams, onChange }: Props) {
                 unit={t("daysUnit")}
               />
             </Section>
+
+            <Section title={t("ratingLabel")}>
+              <PillGroup
+                value={draft.rating ?? ""}
+                onChange={(v) => setDraftValue("rating", v)}
+                options={RATING_OPTIONS.map((option) => ({ value: option.value, label: tRating(option.key) }))}
+              />
+            </Section>
+
+            {knownTags.length > 0 && (
+              <Section title={t("tagLabel")}>
+                <PillGroup
+                  value={draft.tag ?? ""}
+                  onChange={(v) => setDraftValue("tag", v)}
+                  options={knownTags.map((known) => ({ value: known, label: `#${known}` }))}
+                />
+              </Section>
+            )}
 
             <Section title={t("contact")}>
               <PillGroup

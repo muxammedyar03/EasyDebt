@@ -6,6 +6,8 @@ import { computeViewValueSync } from "@/features/view-debtor/model";
 import { prisma } from "@/lib/prisma";
 import { verifyShareToken } from "@/lib/share-token";
 import { Clock, Landmark } from "lucide-react";
+import { settingsRepository } from "@/entities/settings/api";
+import { ShopLocaleProvider } from "@/lib/shop-locale-context";
 
 interface PageProps {
   params: Promise<{
@@ -85,8 +87,29 @@ export default async function PublicDebtorPage({ params, searchParams }: PagePro
     notFound();
   }
 
-  const overdueDays = await debtorService.getOverdueDays(debtor.clientId);
+  const [overdueDays, storeName, clientRow, profile, shopLocale] = await Promise.all([
+    debtorService.getOverdueDays(debtor.clientId),
+    settingsRepository.getStoreName(scope.clientId),
+    prisma.client.findUnique({ where: { id: scope.clientId }, select: { name: true } }),
+    settingsRepository.getShopProfile(scope.clientId),
+    settingsRepository.getShopLocale(scope.clientId),
+  ]);
 
-  const initialViewValue = computeViewValueSync(debtor, overdueDays);
-  return <PublicDebtorClient debtor={debtor} initialViewValue={initialViewValue} />;
+  // The shop's own note, tags and limit are internal; they never leave the dashboard.
+  const publicDebtor = { ...debtor, note: null, tags: [], debtLimit: null };
+  const initialViewValue = computeViewValueSync(publicDebtor, overdueDays);
+  return (
+    <ShopLocaleProvider currency={shopLocale.currency} timeZone={shopLocale.timeZone} country={profile.country}>
+      <PublicDebtorClient
+        debtor={publicDebtor}
+        initialViewValue={initialViewValue}
+        shop={{
+          name: storeName || clientRow?.name || "",
+          phone: profile.shopPhone,
+          paymentLink: profile.paymentLink,
+          paymentDetails: profile.paymentDetails,
+        }}
+      />
+    </ShopLocaleProvider>
+  );
 }

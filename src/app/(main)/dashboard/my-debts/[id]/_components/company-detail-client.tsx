@@ -1,12 +1,14 @@
 "use client";
+import { useCan } from "@/lib/permissions-context";
 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, FileDown, Minus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, FileDown, ImageIcon, Minus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,8 +22,8 @@ import { AddCompanyDialog, deleteCompany } from "@/features/create-company";
 import { AddCompanyDebtDialog } from "@/features/create-company-debt";
 import { AddCompanyPaymentDialog } from "@/features/make-company-payment";
 import { useCompanyDetail, computeCompanySummary, COMPANY_QUERY_KEY } from "@/features/view-company";
-import { formatDateUz, formatUzPhone } from "@/lib/format";
-import { useMoney } from "@/lib/shop-locale-context";
+import { formatDateUz } from "@/lib/format";
+import { useMoney, usePhoneFormat } from "@/lib/shop-locale-context";
 import { getErrorMessage } from "@/lib/errors";
 import { exportCompaniesListToExcel } from "@/lib/companies/export-companies-excel-client";
 import { exportCompanyReceipt } from "@/lib/companies/export-company-pdf";
@@ -39,6 +41,8 @@ type Props = {
 export function CompanyDetailClient({ company: initialCompany }: Props) {
   const money = useMoney();
   const tDebtor = useTranslations("debtor");
+  const canViewReceipts = useCan("company-receipts.view");
+  const phoneFormat = usePhoneFormat();
   const tMyDebts = useTranslations("myDebts");
   const tExport = useTranslations("dataExport");
   const tCommon = useTranslations("common");
@@ -209,16 +213,24 @@ export function CompanyDetailClient({ company: initialCompany }: Props) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold">{current.name}</h1>
-              {current.isOverdue && <Badge variant="destructive">{tMyDebts("statusOverdue")}</Badge>}
+              <DebtStatusBadge status={getDebtStatus({ totalDebt: current.totalDebt, isOverdue: current.isOverdue })} />
             </div>
             <p className="text-muted-foreground text-sm">
-              {current.phoneNumber ? formatUzPhone(current.phoneNumber) : tMyDebts("noPhone")}
+              {current.phoneNumber ? phoneFormat.format(current.phoneNumber) : tMyDebts("noPhone")}
               {current.contactPerson ? ` · ${current.contactPerson}` : ""}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {canViewReceipts && (
+            <Button variant="outline" asChild>
+              <Link href={`/dashboard/company-receipts?company=${current.id}`}>
+                <ImageIcon className="mr-2 h-4 w-4" />
+                {tMyDebts("receipts")}
+              </Link>
+            </Button>
+          )}
           <Button variant="outline" onClick={() => setDebtOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             {tMyDebts("debtShort")}

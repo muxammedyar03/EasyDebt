@@ -5,6 +5,8 @@ import {
   PERMISSION_GROUPS,
   PERMISSION_KEYS,
   roleDefault,
+  ROLE_TEMPLATES,
+  templateDenials,
 } from "../permission-catalog";
 
 describe("permission catalog", () => {
@@ -47,5 +49,33 @@ describe("permission catalog", () => {
   it("reserves platform-only features for a superadmin", () => {
     expect(effectivePermission("USER", "tenant.backup", true, true, true)).toBe(false);
     expect(effectivePermission("ADMIN", "clients.view", true, true, true)).toBe(false);
+  });
+});
+
+describe("role templates", () => {
+  it("a seller can add debts and payments but not see reports", () => {
+    const denied = templateDenials("USER", "seller");
+    expect(denied).toContain("reports.view");
+    expect(denied).toContain("debtors.edit");
+    expect(denied).not.toContain("payments.create");
+    expect(denied).not.toContain("debts.create");
+  });
+  it("an accountant sees reports only and never gets a key the role lacks", () => {
+    const denied = templateDenials("USER", "accountant");
+    expect(denied).toContain("debtors.view");
+    expect(denied).not.toContain("reports.view");
+    for (const key of ROLE_TEMPLATES.accountant) expect(denied).not.toContain(key);
+    expect(denied).not.toContain("users.view"); // already off for USER, nothing to deny
+  });
+});
+
+describe("company receipts", () => {
+  it("stay closed until the shop or the user is given them", () => {
+    expect(effectivePermission("ADMIN", "company-receipts.view", undefined, undefined, undefined)).toBe(false);
+    expect(effectivePermission("ADMIN", "company-receipts.view", undefined, true, undefined)).toBe(true);
+    expect(effectivePermission("USER", "company-receipts.view", undefined, true, undefined)).toBe(false);
+    expect(effectivePermission("USER", "company-receipts.view", undefined, true, true)).toBe(true);
+    expect(effectivePermission("ADMIN", "company-receipts.view", false, true, true)).toBe(false);
+    expect(effectivePermission("SUPER_ADMIN", "company-receipts.view", undefined, undefined, undefined)).toBe(true);
   });
 });

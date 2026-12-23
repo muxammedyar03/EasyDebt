@@ -4,6 +4,7 @@ export const OVERDUE_BUCKETS = ["7-30", "30-60", "60-90", "90+"] as const;
 export const LAST_PAYMENT_OPTIONS = ["30d", "over30d", "never"] as const;
 export const QUICK_FILTERS = ["week", "big", "small"] as const;
 export const SORT_KEYS = ["created_at", "overdue_days", "last_payment"] as const;
+export const RATINGS = ["high", "medium", "critical"] as const;
 
 /** A "small" debt is up to this share of the debt limit. */
 export const SMALL_DEBT_SHARE = 0.2;
@@ -45,12 +46,10 @@ export function parseDebtorListParams(params: Params, debtLimit: number): Debtor
 
   let domainStatus: DebtorDomainFilters["status"];
   if (status === "tolangan") domainStatus = "paid_off";
-  if (status === "qarzdor") {
-    domainStatus = "inactive";
-    narrowMin(1);
-    narrowMax(debtLimit - 1);
-  }
-  if (status === "limitdan_oshgan") narrowMin(debtLimit);
+  // Each debtor's own limit, when set, replaces the shop-wide one.
+  const withinLimitOf = status === "qarzdor" ? debtLimit : undefined;
+  if (status === "qarzdor") domainStatus = "inactive";
+  const overLimitOf = status === "limitdan_oshgan" ? debtLimit : undefined;
   if (quick === "big") narrowMin(debtLimit);
   if (quick === "small") {
     narrowMin(1);
@@ -75,6 +74,10 @@ export function parseDebtorListParams(params: Params, debtLimit: number): Debtor
       paidMinDays: days(one(params.paidFrom)),
       paidMaxDays: days(one(params.paidTo)),
       activeThisWeek: quick === "week" ? true : undefined,
+      tag: one(params.tag)?.trim().slice(0, 32) || undefined,
+      overLimitOf,
+      withinLimitOf,
+      rating: oneOf(RATINGS, one(params.rating)),
     },
     sortBy,
     sortOrder: one(params.sortOrder) === "asc" ? "asc" : "desc",

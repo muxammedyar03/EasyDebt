@@ -97,7 +97,7 @@ describe("Debtor delete & force-delete API routes", () => {
     );
     expect(debtorService.findById).toHaveBeenCalledWith(10, 5, false);
     expect(forceDeleteDebtors).toHaveBeenCalledWith(10, [5], 1);
-    expect(revalidatePath).toHaveBeenCalledWith("/dashboard/default/debitor/ext-5");
+    expect(revalidatePath).toHaveBeenCalledWith("/dashboard/debtors/ext-5");
   });
 
   it("DELETE /api/debtors/[id] returns 404 for debtor in another tenant", async () => {
@@ -131,7 +131,7 @@ describe("Debtor delete & force-delete API routes", () => {
 
     expect(res.status).toBe(200);
     expect(forceDeleteDebtors).toHaveBeenCalledWith(25, [1, 2], 1);
-    expect(revalidatePath).toHaveBeenCalledWith("/dashboard/default/debitor/ext-1");
-    expect(revalidatePath).toHaveBeenCalledWith("/dashboard/default/debitor/ext-2");
+    expect(revalidatePath).toHaveBeenCalledWith("/dashboard/debtors/ext-1");
+    expect(revalidatePath).toHaveBeenCalledWith("/dashboard/debtors/ext-2");
   });
 });

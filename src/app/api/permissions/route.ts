@@ -134,7 +134,7 @@ export async function PATCH(request: NextRequest) {
             if (
               platform?.enabled === false ||
               shop?.enabled === false ||
-              ["clients.view", "clients.manage", "tenant.backup", "company-receipts.view"].includes(key)
+              ["clients.view", "clients.manage", "tenant.backup"].includes(key)
             )
               throw new Error("PARENT_DENIED");
           }
@@ -200,7 +200,7 @@ export async function PATCH(request: NextRequest) {
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
     if (debtorEntryMode !== undefined) {
-      revalidatePath("/dashboard/default");
+      revalidatePath("/dashboard");
     }
     return NextResponse.json({ ok: true });
   } catch (error) {

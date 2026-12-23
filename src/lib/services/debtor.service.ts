@@ -190,13 +190,30 @@ export class DebtorService {
         })),
         { goodUntilDays: settings.overdueDays - 15, mediumUntilDays: settings.overdueDays, minPaidPercent: 0.5 },
       );
-      return prismaToDomainDebtor(
+      const domain = prismaToDomainDebtor(
         { ...row, is_overdue: overdue.isOverdue },
         { ...settings, cycleDays: overdue.overdueDays },
       );
+      domain.rating = ratingLabel(
+        calculatePaymentRating(
+          activeDebts.map((debt) => ({ amount: debt.amount.toNumber(), createdAt: debt.created_at })),
+          activePayments.map((payment) => ({
+            amount: payment.amount.toNumber(),
+            createdAt: payment.created_at,
+            resetsRating: payment.resets_rating,
+          })),
+          settings.overdueDays,
+          row.total_debt.toNumber(),
+        ).label,
+      );
+      return domain;
     };
+    const ratingFilter = filters?.rating;
+    const matches = (debtor: DebtorDomain) =>
+      (overdueFilter === undefined || debtor.isOverdue === overdueFilter) &&
+      (ratingFilter === undefined || debtor.rating === ratingFilter);
     return debtorRepository.withListReader(clientId, filters ?? {}, pagination ?? {}, async (reader) => {
-      if (overdueFilter === undefined) {
+      if (overdueFilter === undefined && ratingFilter === undefined) {
         const total = await reader.count();
         const rows = await reader.read(skip, limit);
         return { data: rows.map(toDomain), total, page, limit, totalPages: Math.ceil(total / limit) };
@@ -209,7 +226,7 @@ export class DebtorService {
         const rows = await reader.read(offset, batch);
         for (const row of rows) {
           const debtor = toDomain(row);
-          if (debtor.isOverdue !== overdueFilter) continue;
+          if (!matches(debtor)) continue;
           if (total >= skip && data.length < limit) data.push(debtor);
           total++;
         }
@@ -336,6 +353,9 @@ export class DebtorService {
           last_name: input.lastName,
           phone_number: input.phoneNumber,
           address: input.address,
+          debt_limit: input.debtLimit,
+          note: input.note,
+          tags: input.tags,
         },
         include: { creator: true },
       });
@@ -351,12 +371,18 @@ export class DebtorService {
             last_name: existing.last_name,
             phone_number: existing.phone_number,
             address: existing.address,
+            debt_limit: existing.debt_limit?.toString() ?? null,
+            note: existing.note,
+            tags: existing.tags,
           },
           newValue: {
             first_name: updated.first_name,
             last_name: updated.last_name,
             phone_number: updated.phone_number,
             address: updated.address,
+            debt_limit: updated.debt_limit?.toString() ?? null,
+            note: updated.note,
+            tags: updated.tags,
           },
           description: `Qarzdor ${updated.first_name} ${updated.last_name} ma'lumotlari yangilandi`,
         });
@@ -583,3 +609,10 @@ export class DebtorService {
 }
 
 export const debtorService = new DebtorService();
+
+/** Same scale as the ratings view: "A'lo" and "Yaxshi" are high, "O'rtacha" medium, "Yomon" critical. */
+function ratingLabel(label: string): "high" | "medium" | "critical" {
+  if (label === "Yomon") return "critical";
+  if (label === "O'rtacha") return "medium";
+  return "high";
+}

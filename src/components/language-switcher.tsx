@@ -23,6 +23,12 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   const setLocale = async (next: AppLocale) => {
     if (next === locale) return;
     await setValueToCookie(LOCALE_COOKIE, next, { maxAge: 60 * 60 * 24 * 365 });
+    // Saved on the account too, so reminders arrive in this language. Signed-out pages just skip it.
+    await fetch("/api/auth/locale", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locale: next }),
+    }).catch(() => undefined);
     router.refresh();
   };
 

@@ -19,6 +19,12 @@ export type ListFilters = {
   paidMaxDays?: number;
   /** Created or paid within the last 7 days. */
   activeThisWeek?: boolean;
+  /** Only debtors carrying this tag. */
+  tag?: string;
+  /** Owes more than their own limit, or this shop-wide limit when they have none. */
+  overLimitOf?: number;
+  /** Owes something, within their own limit (or this shop-wide one). */
+  withinLimitOf?: number;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -88,6 +94,11 @@ export function listPredicate(clientId: number, filters: ListFilters = {}, now: 
   if (filters.hasPhone === false) clauses.push(Prisma.sql`COALESCE(btrim(phone_number), '') = ''`);
   if (limits.weekStart)
     clauses.push(Prisma.sql`(created_at >= ${limits.weekStart} OR last_payment_date >= ${limits.weekStart})`);
+  if (filters.tag) clauses.push(Prisma.sql`${filters.tag} = ANY(tags)`);
+  if (filters.overLimitOf !== undefined)
+    clauses.push(Prisma.sql`total_debt > COALESCE(debt_limit, ${filters.overLimitOf})`);
+  if (filters.withinLimitOf !== undefined)
+    clauses.push(Prisma.sql`total_debt > 0 AND total_debt <= COALESCE(debt_limit, ${filters.withinLimitOf})`);
   return Prisma.join(clauses, " AND ");
 }
 

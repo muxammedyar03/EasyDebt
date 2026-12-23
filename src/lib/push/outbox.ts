@@ -108,7 +108,7 @@ export async function processPushDeliveries(limit = 20) {
         where: { id: notification.debtor_id, client_id: delivery.client_id },
         select: { external_id: true },
       });
-      if (debtor) url = `/dashboard/default/debitor/${debtor.external_id}`;
+      if (debtor) url = `/dashboard/debtors/${debtor.external_id}`;
     }
     const result = await sendPushNotification(
       subscription,

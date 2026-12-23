@@ -1,4 +1,5 @@
 "use client";
+import { useCan } from "@/lib/permissions-context";
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -50,6 +51,8 @@ export function AddDebtDialog({ open, onOpenChange, debtorId, debtorName, onSucc
   const [isLoading, setIsLoading] = React.useState(false);
   const [amount, setAmount] = React.useState("");
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(undefined);
+  const [dueDate, setDueDate] = React.useState("");
+  const canDueDate = useCan("debts.due-date");
   const refreshAfterCloseRef = React.useRef(false);
   const translate = useTranslations();
 
@@ -77,6 +80,7 @@ export function AddDebtDialog({ open, onOpenChange, debtorId, debtorName, onSucc
         debtor_id: debtorId,
         amount: parseFloat(cleanAmount),
         description: data.description || null,
+        due_date: canDueDate && dueDate ? dueDate : null,
         created_at: DEV_MODE && selectedDate ? selectedDate.toISOString() : undefined,
       });
 
@@ -86,6 +90,7 @@ export function AddDebtDialog({ open, onOpenChange, debtorId, debtorName, onSucc
       reset();
       setAmount("");
       setSelectedDate(undefined);
+      setDueDate("");
       refreshAfterCloseRef.current = true;
       onOpenChange(false);
 
@@ -143,6 +148,20 @@ export function AddDebtDialog({ open, onOpenChange, debtorId, debtorName, onSucc
                 rows={3}
               />
             </div>
+            {canDueDate && (
+              <div className="grid gap-2">
+                <Label htmlFor="due_date">{translate("debt.dueDate")}</Label>
+                <Input
+                  id="due_date"
+                  type="date"
+                  value={dueDate}
+                  min={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  disabled={isLoading}
+                />
+                <p className="text-muted-foreground text-xs">{translate("debt.dueDateHint")}</p>
+              </div>
+            )}
             {DEV_MODE && (
               <div className="grid gap-2">
                 <Label>{translate("debt.date")} (Dev Mode)</Label>

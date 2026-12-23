@@ -25,7 +25,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { bulkDeleteDebtors, deleteDebtorById, exportDebtorsListToExcel, shouldPromptForceDelete } from "@/lib/debtors";
 import type { DebtorView } from "@/types/view";
 
-import { createDashboardColumns } from "../../default/_components/columns";
+import { createDashboardColumns } from "../../_home/columns";
 import { useDebtorsTableUrl } from "./hooks/use-debtors-table-url";
 import { DebtorsTableDesktop } from "./debtors-table-desktop";
 import { DebtorsAdvancedFilters } from "./debtors-advanced-filters";
@@ -33,6 +33,7 @@ import { DebtorsTableFilters } from "./debtors-table-filters";
 import { DebtorsTablePagination } from "./debtors-table-pagination";
 import { DebtorsTableToolbar } from "./debtors-table-toolbar";
 import { ExportImportDialog } from "./export-import-dialog";
+import { BulkActionsBar } from "./bulk-actions-bar";
 
 interface DebtorsTableProps {
   debtors: DebtorView[];
@@ -40,6 +41,8 @@ interface DebtorsTableProps {
   currentPage: number;
   debtLimit: number;
   isSuperAdmin?: boolean;
+  /** Every tag used in this shop, for the tag filter and the bulk tag dialog. */
+  knownTags?: string[];
 }
 
 const selectColumn: ColumnDef<DebtorView> = {
@@ -66,7 +69,14 @@ const selectColumn: ColumnDef<DebtorView> = {
   enableHiding: false,
 };
 
-export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSuperAdmin = false }: DebtorsTableProps) {
+export function DebtorsTable({
+  debtors,
+  totalPages,
+  currentPage,
+  debtLimit,
+  isSuperAdmin = false,
+  knownTags = [],
+}: DebtorsTableProps) {
   const translate = useTranslations();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -115,11 +125,13 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
     },
   });
 
-  const selectedIds = React.useMemo(
-    () => table.getFilteredSelectedRowModel().rows.map((row) => row.original.id),
+  const selectedDebtors = React.useMemo(
+    () => table.getFilteredSelectedRowModel().rows.map((row) => row.original),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rowSelection drives selection
     [table.getState().rowSelection, debtors],
   );
+  const selectedIds = React.useMemo(() => selectedDebtors.map((debtor) => debtor.id), [selectedDebtors]);
+  const rowSelection = table.getState().rowSelection;
 
   const handleBulkDelete = React.useCallback(async () => {
     if (selectedIds.length === 0) return;
@@ -237,7 +249,7 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
           searchValue={searchValue}
           onSearchChange={setSearchValue}
           isSearching={isSearching}
-          selectedCount={selectedIds.length}
+          selectedCount={0}
           onBulkDelete={() => void handleBulkDelete()}
           onImportClick={() => setImportDialog(true)}
           onExportDialogClick={() => setExportDialog(true)}
@@ -245,8 +257,19 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
           table={table}
         />
 
+        <BulkActionsBar
+          selected={selectedDebtors}
+          knownTags={knownTags}
+          onClear={() => table.resetRowSelection()}
+          onDelete={() => void handleBulkDelete()}
+          onDone={() => {
+            table.resetRowSelection();
+            refresh();
+          }}
+        />
+
         <DebtorsTableFilters isMobile={isMobile} statusValue={statusFilter} onStatusChange={handleStatusFilter} />
-        <DebtorsAdvancedFilters searchParams={searchParams} onChange={setFilterParams} />
+        <DebtorsAdvancedFilters searchParams={searchParams} knownTags={knownTags} onChange={setFilterParams} />
 
         <DebtorsTablePagination
           className="md:hidden"
@@ -264,6 +287,8 @@ export function DebtorsTable({ debtors, totalPages, currentPage, debtLimit, isSu
                 key={debtor.id}
                 debtor={debtor}
                 debtLimit={debtLimit}
+                selected={Boolean(rowSelection[debtor.id.toString()])}
+                onSelectedChange={(value) => table.getRow(debtor.id.toString()).toggleSelected(value)}
                 onAddDebt={handleAddDebt}
                 onAddPayment={handleAddPayment}
                 onDelete={handleDelete}

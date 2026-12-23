@@ -12,7 +12,7 @@ export const PERMISSION_GROUPS = [
       {
         key: "dashboard.view",
         label: "Bosh sahifa",
-        route: "/dashboard/default",
+        route: "/dashboard",
         actions: [
           { key: "settings.view", label: "Magazin sozlamalarini ko‘rish" },
           { key: "settings.manage", label: "Magazin sozlamalarini o‘zgartirish" },
@@ -38,9 +38,14 @@ export const PERMISSION_GROUPS = [
           { key: "debtors.share", label: "Qarzdor havolasini ulashish" },
           { key: "reminders.view", label: "To‘lov eslatmalarini ko‘rish" },
           { key: "reminders.manage", label: "To‘lov eslatmalarini boshqarish" },
+          { key: "debts.due-date", label: "Qarzga to‘lash muddatini belgilash" },
+          { key: "debtors.own-limit", label: "Qarzdorga alohida limit qo‘yish" },
+          { key: "debtors.notes", label: "Qarzdor izohlari" },
+          { key: "debtors.tags", label: "Qarzdor teglari (guruhlar)" },
+          { key: "debtors.bulk", label: "Bir nechta qarzdorni tanlab amal qilish" },
         ],
       },
-      { key: "customers.view", label: "Mijozlar reytingi", route: "/dashboard/customers", actions: [] },
+      { key: "customers.view", label: "Mijozlar reytingi", route: "/dashboard/debtors?view=ratings", actions: [] },
       {
         key: "notifications.view",
         label: "Bildirishnomalar",
@@ -139,7 +144,7 @@ export const PERMISSION_GROUPS = [
       {
         key: "push-settings.view",
         label: "Push xabarnomalar",
-        route: "/dashboard/push-notifications",
+        route: "/dashboard/profile/me?tab=notifications",
         actions: [{ key: "push-settings.manage", label: "Push sozlamalarini o‘zgartirish" }],
       },
     ],
@@ -166,13 +171,9 @@ export function permissionParentKey(key: PermissionKey): PermissionKey | undefin
 // Role defaults preserve access for existing shops until an override is saved.
 export function roleDefault(role: string, key: PermissionKey): boolean {
   if (role === "SUPER_ADMIN") return true;
-  if (
-    key === "clients.view" ||
-    key === "clients.manage" ||
-    key === "tenant.backup" ||
-    key.startsWith("company-receipts.")
-  )
-    return false;
+  if (key === "clients.view" || key === "clients.manage" || key === "tenant.backup") return false;
+  // Receipts are off until the shop turns them on for someone on the permissions page.
+  if (key.startsWith("company-receipts.")) return false;
   if (role === "ADMIN") return true;
   if (role !== "USER") return false;
   if (
@@ -195,10 +196,67 @@ export function effectivePermission(
   client: boolean | undefined,
   user: boolean | undefined,
 ): boolean {
-  if (key === "clients.view" || key === "clients.manage" || key === "tenant.backup" || key === "company-receipts.view")
+  if (key === "clients.view" || key === "clients.manage" || key === "tenant.backup")
     return role === "SUPER_ADMIN" && platform !== false;
   if ((key.startsWith("users.") || key.startsWith("permissions.")) && role !== "ADMIN" && role !== "SUPER_ADMIN")
     return false;
   if (role === "SUPER_ADMIN" && (key === "permissions.view" || key === "permissions.manage")) return platform !== false;
+  // Turning receipts on for a shop opens them to its admins; staff still need their own grant.
+  if (key.startsWith("company-receipts.") && role === "ADMIN" && user === undefined)
+    return platform !== false && client === true;
   return platform !== false && client !== false && (user ?? roleDefault(role, key));
+}
+
+/** "Page · action" label of a permission, for telling a user which one they are missing. */
+export function permissionLabel(key: string): string | null {
+  for (const group of PERMISSION_GROUPS) {
+    for (const page of group.pages) {
+      if (page.key === key) return page.label;
+      const action = page.actions.find((item) => item.key === key);
+      if (action) return `${page.label} · ${action.label}`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Ready-made staff profiles. A template only switches permissions off for the new user
+ * (it never grants more than the role already has), so any admin may apply one.
+ */
+export const ROLE_TEMPLATES = {
+  seller: [
+    "dashboard.view",
+    "debtors.view",
+    "debtors.create",
+    "debts.create",
+    "payments.create",
+    "receipts.auto-print",
+    "reminders.view",
+    "notifications.view",
+    "profile.view",
+    "profile.edit",
+    "push-settings.view",
+    "push-settings.manage",
+  ],
+  accountant: [
+    "dashboard.view",
+    "reports.view",
+    "reports.export",
+    "company-reports.view",
+    "company-reports.export",
+    "notifications.view",
+    "profile.view",
+    "profile.edit",
+    "push-settings.view",
+    "push-settings.manage",
+  ],
+} as const satisfies Record<string, readonly PermissionKey[]>;
+export type RoleTemplate = keyof typeof ROLE_TEMPLATES;
+export const isRoleTemplate = (value: unknown): value is RoleTemplate =>
+  typeof value === "string" && value in ROLE_TEMPLATES;
+
+/** Keys a template turns off for a user of this role. */
+export function templateDenials(role: string, template: RoleTemplate): PermissionKey[] {
+  const allowed = new Set<string>(ROLE_TEMPLATES[template]);
+  return PERMISSION_KEYS.filter((key) => !allowed.has(key) && roleDefault(role, key));
 }

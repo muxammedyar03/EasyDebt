@@ -107,7 +107,7 @@ export function LoginForm({ locale }: { locale: AppLocale }) {
         description: `${text.successDescription}, ${result.user.username}!`,
       });
 
-      router.push("/dashboard/default");
+      router.push("/dashboard");
       router.refresh();
     } catch (error) {
       console.error("Login error:", error);

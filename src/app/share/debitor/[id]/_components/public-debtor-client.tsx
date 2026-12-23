@@ -14,13 +14,15 @@ import { getPaymentTypeClass } from "@/lib/utils";
 import type { ViewDebtorComputed } from "@/features/view-debtor/model";
 import type { DebtorDomain } from "@/types/domain";
 import { useTranslations } from "next-intl";
+import { PoweredByEasyDebt, PublicShopHero, type PublicShop } from "./public-shop-hero";
 
 interface PublicDebtorClientProps {
   debtor: DebtorDomain;
   initialViewValue: ViewDebtorComputed;
+  shop: PublicShop;
 }
 
-export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorClientProps) {
+export function PublicDebtorClient({ debtor, initialViewValue, shop }: PublicDebtorClientProps) {
   const money = useMoney();
   const t = useTranslations("publicShare");
   const { stats, rating, timeline, firstDebtDate, daysSinceFirstDebt, lastPayment, nextDueDate } = initialViewValue;
@@ -59,6 +61,10 @@ export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorCli
   return (
     <div className="bg-background text-foreground min-h-screen p-4 md:p-8">
       <div className="mx-auto max-w-5xl space-y-8">
+        <PublicShopHero shop={shop} balance={stats.remaining} debtorName={debtor.firstName} />
+
+        <h2 className="text-muted-foreground pt-2 text-sm font-medium tracking-wide uppercase">{t("details")}</h2>
+
         {/* Brand Header */}
         <div className="flex flex-col items-center justify-between gap-4 border-b pb-6 md:flex-row md:items-start">
           <div className="text-center md:text-left">
@@ -306,6 +312,7 @@ export function PublicDebtorClient({ debtor, initialViewValue }: PublicDebtorCli
             <ViewDebtorTimeline timeline={timeline} />
           </TabsContent>
         </Tabs>
+        <PoweredByEasyDebt />
       </div>
     </div>
   );

@@ -55,6 +55,8 @@ export async function GET(request: NextRequest) {
       }
 
       if (type) {
+        if (!(HEADER_NOTIFICATION_TYPES as string[]).includes(type))
+          return NextResponse.json({ error: "Invalid type" }, { status: 400 });
         where.type = type as NotificationType;
       } else {
         where.type = { in: HEADER_NOTIFICATION_TYPES };
@@ -75,20 +77,47 @@ export async function GET(request: NextRequest) {
     ]);
 
     const debtorIds = [...new Set(itemsRaw.map((n) => n.debtor_id).filter(Boolean))] as number[];
-    const idToExternalId = new Map<number, string>();
+    const idToDebtor = new Map<number, { externalId: string; name: string; totalDebt: number }>();
     if (debtorIds.length > 0) {
       const debtors = await debtorRepository.findMany(
         { id: { in: debtorIds }, client_id: clientId },
         { take: debtorIds.length },
       );
-      debtors.forEach((d) => idToExternalId.set(d.id, d.external_id));
+      debtors.forEach((d) =>
+        idToDebtor.set(d.id, {
+          externalId: d.external_id,
+          name: `${d.first_name} ${d.last_name}`.trim(),
+          totalDebt: d.total_debt.toNumber(),
+        }),
+      );
     }
-    const notifications = itemsRaw.map((n) => ({
-      ...n,
-      debtor_external_id: n.debtor_id ? (idToExternalId.get(n.debtor_id) ?? null) : null,
-    }));
+    const notifications = itemsRaw.map((n) => {
+      const debtor = n.debtor_id ? idToDebtor.get(n.debtor_id) : undefined;
+      return {
+        ...n,
+        debtor_external_id: debtor?.externalId ?? null,
+        // For the "Take payment" button on the notifications page.
+        debtor_name: debtor?.name ?? null,
+        debtor_total_debt: debtor?.totalDebt ?? null,
+      };
+    });
+    // Unread count per type, for the group tabs.
+    const unreadByType = await notificationRepository
+      .groupByType({
+        client_id: clientId,
+        is_read: false,
+        type: { in: HEADER_NOTIFICATION_TYPES },
+        OR: [{ user_id: session.userId }, { user_id: null }],
+      })
+      .catch(() => []);
 
-    return NextResponse.json({ notifications, total, page, pageSize });
+    return NextResponse.json({
+      notifications,
+      total,
+      page,
+      pageSize,
+      unreadByType: Object.fromEntries(unreadByType.map((row) => [row.type, row._count._all])),
+    });
   } catch (error) {
     console.error("Error fetching notifications:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });

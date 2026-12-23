@@ -24,6 +24,7 @@ describe("prismaToDomainDebt", () => {
       items: null,
       created_at: new Date("2025-03-01"),
       created_by: 1,
+      due_date: new Date("2025-04-01"),
     };
     const result = prismaToDomainDebt(prismaDebt as never);
     expect(result).toEqual({
@@ -35,6 +36,7 @@ describe("prismaToDomainDebt", () => {
       items: null,
       createdAt: prismaDebt.created_at,
       createdBy: 1,
+      dueDate: prismaDebt.due_date,
     });
   });
 });

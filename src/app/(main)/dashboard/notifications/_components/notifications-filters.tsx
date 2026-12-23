@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { SortToggleGroup } from "../../customers/_components/sort-toggle-group";
+import { SortToggleGroup } from "../../debtors/_ratings/sort-toggle-group";
 
 interface NotificationsFiltersProps {
   search: string;

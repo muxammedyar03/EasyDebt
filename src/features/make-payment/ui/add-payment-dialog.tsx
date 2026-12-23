@@ -9,6 +9,7 @@ import { Loader2, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { uz } from "date-fns/locale";
 import { useTranslations } from "next-intl";
+import { usePaymentMethods } from "@/lib/shop-locale-context";
 import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { DEV_MODE } from "@/lib/dev-mode";
@@ -54,6 +55,7 @@ export function AddPaymentDialog({
   const router = useRouter();
   const t = useTranslations("payment");
   const tCommon = useTranslations("common");
+  const methods = usePaymentMethods();
   const [isLoading, setIsLoading] = React.useState(false);
   const [amount, setAmount] = React.useState("");
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(undefined);
@@ -70,7 +72,7 @@ export function AddPaymentDialog({
     watch,
   } = useForm<AddPaymentFormData>({
     resolver: zodResolver(addPaymentSchema),
-    defaultValues: { payment_type: "CASH" },
+    defaultValues: { payment_type: methods[0] },
   });
 
   const paymentType = watch("payment_type");
@@ -188,28 +190,37 @@ export function AddPaymentDialog({
                 onValueChange={(v) => setValue("payment_type", v as "CASH" | "CLICK" | "CARD")}
                 className="w-full"
               >
-                <TabsList className="dark:bg-input/30 border-border grid h-9 w-full grid-cols-3 gap-1 bg-zinc-200 p-1 dark:border">
-                  <TabsTrigger
-                    value="CASH"
-                    disabled={isLoading}
-                    className="dark:bg-input/30 cursor-pointer bg-white data-[state=active]:bg-orange-500 data-[state=active]:text-white dark:data-[state=active]:bg-orange-500"
-                  >
-                    {t("cash")}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="CLICK"
-                    disabled={isLoading}
-                    className="dark:bg-input/30 cursor-pointer bg-white data-[state=active]:bg-indigo-500 data-[state=active]:text-white dark:data-[state=active]:bg-indigo-500"
-                  >
-                    {t("click")}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="CARD"
-                    disabled={isLoading}
-                    className="dark:bg-input/30 cursor-pointer bg-white data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:bg-emerald-500"
-                  >
-                    {t("card")}
-                  </TabsTrigger>
+                <TabsList
+                  style={{ gridTemplateColumns: `repeat(${methods.length}, minmax(0, 1fr))` }}
+                  className="dark:bg-input/30 border-border grid h-9 w-full gap-1 bg-zinc-200 p-1 dark:border"
+                >
+                  {methods.includes("CASH") && (
+                    <TabsTrigger
+                      value="CASH"
+                      disabled={isLoading}
+                      className="dark:bg-input/30 cursor-pointer bg-white data-[state=active]:bg-orange-500 data-[state=active]:text-white dark:data-[state=active]:bg-orange-500"
+                    >
+                      {t("cash")}
+                    </TabsTrigger>
+                  )}
+                  {methods.includes("CLICK") && (
+                    <TabsTrigger
+                      value="CLICK"
+                      disabled={isLoading}
+                      className="dark:bg-input/30 cursor-pointer bg-white data-[state=active]:bg-indigo-500 data-[state=active]:text-white dark:data-[state=active]:bg-indigo-500"
+                    >
+                      {t("click")}
+                    </TabsTrigger>
+                  )}
+                  {methods.includes("CARD") && (
+                    <TabsTrigger
+                      value="CARD"
+                      disabled={isLoading}
+                      className="dark:bg-input/30 cursor-pointer bg-white data-[state=active]:bg-emerald-500 data-[state=active]:text-white dark:data-[state=active]:bg-emerald-500"
+                    >
+                      {t("card")}
+                    </TabsTrigger>
+                  )}
                 </TabsList>
               </Tabs>
             </div>

@@ -45,7 +45,7 @@ export const sidebarItems: NavGroup[] = [
     items: [
       {
         title: "nav.home",
-        url: "/dashboard/default",
+        url: "/dashboard",
         icon: LayoutDashboard,
         permission: "dashboard.view",
       },
@@ -60,12 +60,6 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/debtors",
         icon: UserCog,
         permission: "debtors.view",
-      },
-      {
-        title: "nav.customerRatings",
-        url: "/dashboard/customers",
-        icon: Users,
-        permission: "customers.view",
       },
     ],
   },
@@ -83,7 +77,6 @@ export const sidebarItems: NavGroup[] = [
         title: "nav.companyReceipts",
         url: "/dashboard/company-receipts",
         icon: ImageIcon,
-        roles: ["SUPER_ADMIN"],
         permission: "company-receipts.view",
       },
     ],

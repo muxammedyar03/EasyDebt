@@ -16,6 +16,12 @@ const createDebtSchema = z.object({
   debtor_id: z.number(),
   amount: z.number().positive("Qarz miqdori musbat bo'lishi kerak"),
   description: z.string().nullable().optional(),
+  /** Optional "pays by" day (YYYY-MM-DD); kept only when the shop allows due dates. */
+  due_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
   created_at: z.string().optional(), // Dev mode: custom date
 });
 
@@ -34,6 +40,10 @@ export async function POST(request: NextRequest) {
     const validatedData = createDebtSchema.parse(body);
 
     const userId = session.userId;
+    const dueDate =
+      validatedData.due_date && (await hasPermission(session, "debts.due-date"))
+        ? new Date(`${validatedData.due_date}T00:00:00.000Z`)
+        : null;
 
     // Use transaction to create debt and update debtor's total_debt
     const result = await prisma.$transaction(async (tx) => {
@@ -53,6 +63,7 @@ export async function POST(request: NextRequest) {
           client_id: clientId,
           amount: validatedData.amount,
           description: validatedData.description || null,
+          due_date: dueDate,
           created_by: userId,
           ...(validatedData.created_at && process.env.NODE_ENV === "development"
             ? { created_at: new Date(validatedData.created_at) }
@@ -79,7 +90,12 @@ export async function POST(request: NextRequest) {
         action: "DEBT_ADDED",
         entityType: "DEBT",
         entityId: debt.id,
-        newValue: { debtor_id: debtor.id, amount: debt.amount.toString(), description: debt.description },
+        newValue: {
+          debtor_id: debtor.id,
+          amount: debt.amount.toString(),
+          description: debt.description,
+          ...(dueDate ? { due_date: validatedData.due_date } : {}),
+        },
         description: `Qarzdor #${debtor.id} ga qarz #${debt.id} qo'shildi`,
       });
 
@@ -100,7 +116,9 @@ export async function POST(request: NextRequest) {
 
     // Check if debt limit exceeded
     const newTotalDebt = result.updatedDebtor.total_debt.toNumber();
-    const limitExceeded = newTotalDebt > result.debtLimit;
+    // A debtor's own limit, when set, replaces the shop-wide one.
+    const effectiveLimit = result.debtor.debt_limit != null ? Number(result.debtor.debt_limit) : result.debtLimit;
+    const limitExceeded = newTotalDebt > effectiveLimit;
     if (limitExceeded) {
       await createNotification({
         clientId,
@@ -114,8 +132,8 @@ export async function POST(request: NextRequest) {
 
     // Revalidate pages that display debtor data
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
-    revalidatePath(`/dashboard/default/debitor/${result.debtor.external_id}`);
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/debtors/${result.debtor.external_id}`);
 
     return NextResponse.json(
       {

@@ -4,6 +4,11 @@ import { getSession } from "@/lib/auth";
 import { reportsService } from "@/lib/services/reports.service";
 jest.mock("@/lib/auth", () => ({ getSession: jest.fn() }));
 jest.mock("@/lib/services/reports.service", () => ({ reportsService: { exportReport: jest.fn() } }));
+jest.mock("@/lib/security/permission-access", () => ({ hasPermission: jest.fn().mockResolvedValue(true) }));
+jest.mock("next-intl/server", () => ({
+  getTranslations: jest.fn().mockResolvedValue((key: string) => key),
+  getLocale: jest.fn().mockResolvedValue("ru"),
+}));
 jest.mock("@/entities/settings/api/settings.repository", () => ({
   settingsRepository: { getTimeZone: jest.fn().mockResolvedValue("Asia/Tashkent") },
 }));
@@ -25,7 +30,7 @@ it("rejects invalid periods before starting a download", async () => {
   expect((await GET(request("date=2026-02-30"))).status).toBe(400);
   expect(exportReport).not.toHaveBeenCalled();
 });
-it("exports from the session tenant, ignores a supplied clientId and forbids caching", async () => {
+it("exports an xlsx from the session tenant, ignores a supplied clientId and forbids caching", async () => {
   exportReport.mockImplementation(async (_id, _query, consume) =>
     consume([
       {
@@ -41,14 +46,16 @@ it("exports from the session tenant, ignores a supplied clientId and forbids cac
     ]),
   );
   const response = await GET(request("date=2026-01-10&clientId=999"));
-  const csv = await response.text();
+  const bytes = new Uint8Array(await response.arrayBuffer());
   expect(exportReport.mock.calls[0][0]).toBe(7);
-  expect(csv).toContain('"\'=CMD()"');
-  expect(csv).toContain('"10.20"');
+  expect(response.headers.get("content-type")).toContain("spreadsheetml.sheet");
+  expect(response.headers.get("content-disposition")).toContain(".xlsx");
+  expect(String.fromCharCode(bytes[0], bytes[1])).toBe("PK");
   expect(response.headers.get("cache-control")).toBe("private, no-store");
 });
-it("fails the stream rather than delivering a successful partial export", async () => {
+it("fails with an error rather than delivering a partial export", async () => {
   exportReport.mockRejectedValue(new Error("database secret"));
   const response = await GET(request());
-  await expect(response.text()).rejects.toThrow("Report export failed");
+  expect(response.status).toBe(500);
+  expect(await response.text()).not.toContain("database secret");
 });

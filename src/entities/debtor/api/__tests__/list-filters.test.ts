@@ -1,4 +1,4 @@
-import { dateLimits, listOrder } from "../debtor-list-query";
+import { dateLimits, listOrder, listPredicate } from "../debtor-list-query";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = new Date("2026-12-21T12:00:00Z");
@@ -51,5 +51,19 @@ describe("listOrder", () => {
     expect(() => listOrder("overdue_days", "desc")).not.toThrow();
     expect(() => listOrder("last_payment", "asc")).not.toThrow();
     expect(() => listOrder("1; DROP TABLE debtors", "asc")).not.toThrow();
+  });
+});
+
+describe("listPredicate tag and limit filters", () => {
+  it("binds the tag as a parameter and compares each debtor with its own limit first", () => {
+    const sql = listPredicate(1, { tag: "qo'shni", overLimitOf: 1000 }, now);
+    expect(sql.sql).toContain("= ANY(tags)");
+    expect(sql.sql).toContain("total_debt > COALESCE(debt_limit, ");
+    expect(sql.values).toEqual(expect.arrayContaining([1, "qo'shni", 1000]));
+    expect(sql.sql).not.toContain("qo'shni");
+  });
+  it("keeps the within-limit filter to debtors who owe something", () => {
+    const sql = listPredicate(1, { withinLimitOf: 500 }, now);
+    expect(sql.sql).toContain("total_debt > 0 AND total_debt <= COALESCE(debt_limit, ");
   });
 });

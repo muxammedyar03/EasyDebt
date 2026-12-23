@@ -17,7 +17,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   try {
     const result = await undoAuditAction(requireClientId(session), session.userId, auditId, session.role);
     revalidatePath("/dashboard/audit-logs");
-    revalidatePath("/dashboard/default");
+    revalidatePath("/dashboard");
     revalidatePath("/dashboard/debtors");
     revalidatePath("/dashboard/my-debts");
     revalidatePath("/dashboard/users");

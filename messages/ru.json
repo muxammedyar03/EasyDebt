@@ -67,15 +67,17 @@
     "myDebts": "Мои долги",
     "customerRatings": "Рейтинг клиентов",
     "reports": "Отчёты",
-    "auditLog": "Журнал аудита",
-    "users": "Пользователи",
+    "auditLog": "История действий",
+    "users": "Сотрудники",
     "clients": "Магазины",
     "permissions": "Права доступа",
     "companyReceipts": "Документы компаний",
     "quickCreate": "Быстрое создание",
     "addDebtor": "Добавить должника",
     "addDebt": "Добавить долг",
-    "addPayment": "Добавить платёж"
+    "addPayment": "Добавить платёж",
+    "profile": "Профиль",
+    "shopSettings": "Настройки магазина"
   },
   "dashboard": {
     "index": "№",
@@ -95,7 +97,7 @@
     "deleteCancelled": "Удаление должника отменено",
     "deleteSuccess": "Должник успешно удалён",
     "deleteError": "Ошибка при удалении должника",
-    "reminderSent": "Напоминание отправлено",
+    "reminderSent": "Вам напомнили",
     "reminderTime": "Время напоминания",
     "ago": "{time} назад",
     "columns": "Столбцы",
@@ -106,7 +108,8 @@
     "goToFirstPage": "На первую страницу",
     "goToPreviousPage": "На предыдущую страницу",
     "goToNextPage": "На следующую страницу",
-    "goToLastPage": "На последнюю страницу"
+    "goToLastPage": "На последнюю страницу",
+    "rating": "Рейтинг"
   },
   "stats": {
     "info": "Данные",
@@ -175,7 +178,10 @@
     "editSuccess": "Долг успешно обновлён",
     "editError": "Ошибка при обновлении долга",
     "editDateHint": "Изменить дату создания долга",
-    "dateDev": "Дата (Dev Mode)"
+    "dateDev": "Дата (Dev Mode)",
+    "dueDate": "Срок оплаты (необязательно)",
+    "dueDateHint": "Если должник назвал дату оплаты, укажите её.",
+    "dueOn": "Срок: {date}"
   },
   "debtor": {
     "editTitle": "Изменить данные должника",
@@ -253,9 +259,9 @@
     "reminderTitle": "Напоминание об оплате",
     "reminderDescription": "Установите напоминание об оплате для {name}",
     "reminderNotSet": "Напоминание об оплате не установлено",
-    "reminderNotSetHint": "Добавьте напоминание, чтобы напомнить должнику о дате оплаты",
+    "reminderNotSetHint": "Добавьте напоминание, чтобы не забыть о дате оплаты",
     "reminderAdd": "Добавить напоминание",
-    "reminderSent": "Напоминание отправлено",
+    "reminderSent": "Вам напомнили",
     "reminderManage": "Управлять",
     "reminderComplete": "Завершить",
     "reminderActive": "Активное напоминание",
@@ -267,7 +273,7 @@
     "reminderDeleted": "Напоминание удалено",
     "reminderConfirmCancel": "Отменить напоминание?",
     "reminderConfirmDelete": "Удалить напоминание?",
-    "reminderNotifiedHint": "Напоминание отправлено должнику. Если вопрос решён, нажмите «Завершить».",
+    "reminderNotifiedHint": "Время напоминания наступило, и вам пришло уведомление (SMS должнику пока не отправляется). Если вопрос решён, нажмите «Завершить».",
     "reminderStatusPending": "Ожидание",
     "reminderStatusNotified": "Уведомлено",
     "reminderStatusCompleted": "Выполнено",
@@ -280,7 +286,15 @@
     "notifiedAt": "Уведомлено: {time}",
     "previous": "Назад",
     "next": "Далее",
-    "notePrefix": "комм.: "
+    "notePrefix": "комм.: ",
+    "ownLimit": "Свой лимит долга",
+    "ownLimitPlaceholder": "Если пусто, действует лимит магазина",
+    "limitInvalid": "Лимит должен состоять только из цифр",
+    "tags": "Теги",
+    "tagsPlaceholder": "сосед, мастер, оптовик",
+    "note": "Заметка",
+    "notePlaceholder": "Видят только сотрудники магазина",
+    "ownLimitShort": "Лимит: {amount}"
   },
   "home": {
     "totalDebtors": "Всего должников",
@@ -370,7 +384,8 @@
     "chartMetricPayments": "Платежи",
     "chartDetails": "Подробнее",
     "chartLoading": "Загрузка...",
-    "chartLoadError": "Ошибка загрузки графика"
+    "chartLoadError": "Ошибка загрузки графика",
+    "receipts": "Чеки"
   },
   "debtorsPage": {
     "title": "Должники",
@@ -380,7 +395,10 @@
     "confirmBulkDelete": "Удалить {count} должников?",
     "bulkDeleteSuccess": "Выбранные должники успешно удалены",
     "confirmDelete": "Удалить должника?",
-    "exportSuccess": "{count} должников загружено в Excel"
+    "exportSuccess": "{count} должников загружено в Excel",
+    "viewsLabel": "Вид",
+    "viewList": "Список",
+    "viewRatings": "Рейтинг"
   },
   "debtorFilters": {
     "title": "Фильтры",
@@ -426,7 +444,11 @@
     "customDays": "Или введите своё",
     "daysUnit": "дн.",
     "daysSincePayment": "С последнего платежа",
-    "daysSincePaymentHint": "Сколько дней прошло с последнего платежа"
+    "daysSincePaymentHint": "Сколько дней прошло с последнего платежа",
+    "ratingLabel": "Рейтинг",
+    "ratingAll": "Все рейтинги",
+    "tagLabel": "Тег",
+    "tagAll": "Все теги"
   },
   "forceDeleteDebtor": {
     "title": "Вы уверены?",
@@ -477,9 +499,19 @@
       "weeklyPayments": "Платежей получено на {percent}% {direction, select, up {больше} other {меньше}}, чем за предыдущие 7 дней.",
       "weeklyPaymentsSame": "Платежей получено столько же, сколько за предыдущие 7 дней.",
       "weeklyNoData": "Нет данных за предыдущие 7 дней для сравнения.",
+      "weeklyBefore": "7 дней назад: {amount}",
       "weeklyClosing": "Общий долг сейчас {now}, 7 дней назад было {before}."
     },
-    "exportCsv": "Экспорт CSV",
+    "exportExcel": "Скачать Excel",
+    "excel": {
+      "sheetPayments": "Платежи",
+      "sheetDebts": "Долги",
+      "date": "Дата",
+      "debtor": "Должник",
+      "amount": "Сумма",
+      "method": "Способ оплаты",
+      "note": "Комментарий"
+    },
     "debtsAndPayments": "Долги и платежи",
     "reportsTab": "Отчёты",
     "debtsPaymentsList": "Список долгов и платежей по времени",
@@ -514,8 +546,8 @@
     "notePrefix": "Комментарий: {note}"
   },
   "audit": {
-    "title": "Журнал аудита",
-    "subtitle": "История всех действий",
+    "title": "История действий",
+    "subtitle": "Кто, когда и что сделал",
     "recordsCount": "Журнал аудита ({count} записей)",
     "searchPlaceholder": "Поиск по действию или сущности...",
     "user": "Пользователь",
@@ -605,17 +637,60 @@
     "badgeUserDeleted": "Пользователь удалён",
     "badgeSettingsUpdated": "Изменено",
     "badgeReminder": "Напоминание",
-    "errorOccurred": "Произошла ошибка"
+    "errorOccurred": "Произошла ошибка",
+    "forDebtor": "Действия по должнику {name}",
+    "showAll": "Показать все действия",
+    "sentence": {
+      "debtAdded": "{who} добавил(а) долг",
+      "debtAddedAmount": "{who} добавил(а) долг {amount}",
+      "debtUpdated": "{who} изменил(а) долг",
+      "debtDeleted": "{who} удалил(а) долг",
+      "paymentAdded": "{who} добавил(а) оплату",
+      "paymentAddedAmount": "{who} добавил(а) оплату {amount}",
+      "paymentUpdated": "{who} изменил(а) оплату",
+      "paymentDeleted": "{who} удалил(а) оплату",
+      "debtorCreated": "{who} добавил(а) нового должника",
+      "debtorUpdated": "{who} изменил(а) данные должника",
+      "debtorDeleted": "{who} удалил(а) должника",
+      "companyCreated": "{who} добавил(а) компанию",
+      "companyUpdated": "{who} изменил(а) данные компании",
+      "companyDeleted": "{who} удалил(а) компанию",
+      "companyDebtAdded": "{who} записал(а) долг компании",
+      "companyDebtAddedAmount": "{who} записал(а) долг компании {amount}",
+      "companyDebtUpdated": "{who} изменил(а) долг компании",
+      "companyDebtDeleted": "{who} удалил(а) долг компании",
+      "companyPaymentAdded": "{who} оплатил(а) компании",
+      "companyPaymentAddedAmount": "{who} оплатил(а) компании {amount}",
+      "companyPaymentUpdated": "{who} изменил(а) оплату компании",
+      "companyPaymentDeleted": "{who} удалил(а) оплату компании",
+      "reminderCreated": "{who} поставил(а) напоминание",
+      "reminderUpdated": "{who} изменил(а) напоминание",
+      "reminderDeleted": "{who} удалил(а) напоминание",
+      "settingsUpdated": "{who} изменил(а) настройки",
+      "userCreated": "{who} добавил(а) сотрудника",
+      "userUpdated": "{who} изменил(а) данные сотрудника",
+      "userDeleted": "{who} удалил(а) сотрудника",
+      "login": "{who} вошёл(ла) в систему",
+      "logout": "{who} вышел(ла) из системы",
+      "imported": "{who} импортировал(а) данные",
+      "exported": "{who} экспортировал(а) данные",
+      "undone": "{who} отменил(а) действие",
+      "undoneAmount": "{who} отменил(а) действие на {amount}",
+      "cancelled": "{who} аннулировал(а) действие",
+      "cancelledAmount": "{who} аннулировал(а) действие на {amount}",
+      "generic": "{who}: {action}"
+    },
+    "auditForDebtor": "Действия по этому должнику"
   },
   "users": {
-    "title": "Пользователи",
+    "title": "Сотрудники",
     "subtitle": "Добавление и управление пользователями.",
     "editTitle": "Редактировать пользователя",
     "editSubtitle": "{username} — измените данные или обновите роль.",
     "createButton": "Новый пользователь",
     "createTitle": "Добавить пользователя",
     "createDescription": "Заполните данные для добавления нового пользователя.",
-    "username": "Username *",
+    "username": "Логин *",
     "email": "Email",
     "firstName": "Имя",
     "lastName": "Фамилия",
@@ -635,9 +710,9 @@
     "emailInvalid": "Введите корректный email",
     "passwordMin": "Пароль должен содержать минимум 6 символов",
     "passwordMismatch": "Пароли не совпадают",
-    "roleUser": "User",
-    "roleAdmin": "Admin",
-    "roleSuperAdmin": "Super Admin",
+    "roleUser": "Сотрудник",
+    "roleAdmin": "Администратор",
+    "roleSuperAdmin": "Главный администратор",
     "active": "Активен",
     "inactive": "Неактивен",
     "activeHint": "Пользователь может войти в систему",
@@ -650,10 +725,10 @@
     "columnStatus": "Статус",
     "columnCreated": "Создан",
     "noUsers": "Пользователи не найдены",
-    "activate": "Activate",
-    "deactivate": "Deactivate",
+    "activate": "Активировать",
+    "deactivate": "Деактивировать",
     "edit": "Редактировать",
-    "delete": "Delete",
+    "delete": "Удалить",
     "activated": "Пользователь активирован",
     "deactivated": "Пользователь деактивирован",
     "statusChangeError": "Ошибка при изменении статуса",
@@ -667,7 +742,14 @@
     "openMenu": "Открыть меню",
     "client": "Магазин / Client",
     "selectClient": "Выберите client",
-    "clientHint": "К какому магазину/client принадлежит пользователь"
+    "clientHint": "К какому магазину/client принадлежит пользователь",
+    "template": "Готовый шаблон",
+    "templateNone": "Без шаблона (по роли)",
+    "templateSeller": "Продавец: только долги и оплаты",
+    "templateAccountant": "Бухгалтер: только отчёты",
+    "templateHint": "Шаблон отключает лишние разрешения. Потом их можно изменить на странице «Разрешения».",
+    "columnLastLogin": "Последний вход",
+    "neverLoggedIn": "Ещё не входил"
   },
   "clients": {
     "pageTitle": "Магазины",
@@ -715,7 +797,17 @@
       "company_debts": "Долги компаний",
       "company_payments": "Платежи компаний",
       "all": "Все таблицы (ZIP)"
-    }
+    },
+    "paidUntil": "Оплачено до (дата)",
+    "paidUntilHint": "Если оставить пустым, статус оплаты не отслеживается.",
+    "growth": "Новые должники (6 мес.)",
+    "growthLabel": "{total} новых должников за 6 месяцев",
+    "payment": "Оплата",
+    "lastActivity": "Последняя активность",
+    "paymentNone": "Не указано",
+    "payment_paid": "Оплачено до {date}",
+    "payment_dueSoon": "Осталось {days} дн.",
+    "payment_overdue": "Просрочено на {days} дн."
   },
   "pinGate": {
     "tagline": "Design. Build. Launch. Repeat.",
@@ -753,7 +845,17 @@
     "read": "Прочитанные",
     "typeOverdue": "Просрочено",
     "typeLimitExceeded": "Превышен лимит",
-    "typeHosting": "Напоминание о хостинге"
+    "typeHosting": "Напоминание о хостинге",
+    "groupsLabel": "Типы",
+    "openProfile": "Открыть профиль",
+    "takePayment": "Принять оплату",
+    "group": {
+      "all": "Все",
+      "PAYMENT_REMINDER": "Напоминания",
+      "OVERDUE_PAYMENT": "Просроченные",
+      "DEBT_LIMIT_EXCEEDED": "Лимит",
+      "HOSTING_REMINDER": "Хостинг"
+    }
   },
   "profile": {
     "title": "Настройки профиля",
@@ -764,7 +866,7 @@
     "lastName": "Фамилия",
     "firstNamePlaceholder": "Введите имя",
     "lastNamePlaceholder": "Введите фамилию",
-    "username": "Username",
+    "username": "Логин",
     "usernamePlaceholder": "Введите username",
     "email": "Email",
     "passwordTitle": "Сменить пароль",
@@ -789,7 +891,39 @@
     "passwordMismatch": "Новые пароли не совпадают",
     "passwordMin": "Пароль должен содержать минимум 6 символов",
     "passwordChangeError": "Ошибка при смене пароля",
-    "passwordChangeSuccess": "Пароль успешно изменён"
+    "passwordChangeSuccess": "Пароль успешно изменён",
+    "tabProfile": "Профиль",
+    "tabSecurity": "Безопасность",
+    "tabNotifications": "Уведомления",
+    "tabLanguage": "Язык",
+    "languageTitle": "Язык интерфейса",
+    "languageDesc": "Выбранный язык используется и в напоминаниях, и в уведомлениях.",
+    "pinTitle": "PIN-код",
+    "pinDescSet": "Установите 4-значный PIN для блокировки экрана.",
+    "pinDescChange": "Измените PIN-код блокировки экрана.",
+    "pinCurrent": "Текущий PIN",
+    "pinNew": "Новый PIN",
+    "pinConfirm": "Новый PIN (ещё раз)",
+    "pinChange": "Изменить PIN",
+    "pinSetButton": "Установить PIN",
+    "pinFormat": "PIN должен состоять из 4 цифр",
+    "pinMismatch": "PIN-коды не совпадают",
+    "pinCurrentRequired": "Введите текущий PIN",
+    "pinChanged": "PIN изменён",
+    "pinSet": "PIN установлен",
+    "pinError": "Не удалось сохранить PIN",
+    "sessionsTitle": "Активные устройства",
+    "sessionsDesc": "Устройства, с которых выполнен вход в ваш аккаунт. Выйдите с незнакомого устройства.",
+    "sessionsSignOutOthers": "Выйти на всех других устройствах",
+    "sessionsSignOutOthersConfirm": "Все устройства, кроме этого, будут отключены. Продолжить?",
+    "sessionsSignedOutOthers": "Другие устройства отключены",
+    "sessionsSignedOut": "Устройство отключено",
+    "sessionsError": "Не удалось выполнить действие",
+    "sessionsThisDevice": "Это устройство",
+    "sessionsLastSeen": "Последняя активность: {when}",
+    "sessionsSignOut": "Отключить",
+    "sessionsOnlyThis": "Других активных устройств нет.",
+    "sessionsLegacyHint": "Это устройство вошло по-старому. После повторного входа оно тоже появится в списке."
   },
   "settings": {
     "title": "Настройки",
@@ -803,7 +937,40 @@
     "storeName": "Название магазина (для чека)",
     "storeNamePlaceholder": "Например: Feat Market",
     "currency": "Валюта",
-    "timeZone": "Часовой пояс"
+    "timeZone": "Часовой пояс",
+    "countryHint": "Номера телефонов записываются в формате этой страны.",
+    "logoType": "Только PNG, JPG или WEBP",
+    "logoTooBig": "Картинка слишком большая (до 150 КБ)",
+    "logoRemove": "Убрать",
+    "receiptFooterPlaceholder": "Например: Спасибо за покупку! Тел: ...",
+    "paymentDetailsPlaceholder": "Например: Карта 8600 **** **** 1234 (Али В.)",
+    "publicHint": "Телефон, ссылка и реквизиты видны должнику на его открытой странице.",
+    "invalidField": "Поле «{field}» заполнено неверно",
+    "section": {
+      "shop": "Магазин",
+      "debts": "Правила долга",
+      "region": "Регион",
+      "payments": "Оплата",
+      "receipt": "Чек"
+    },
+    "sectionHint": {
+      "shop": "Название магазина, страна и контактный телефон",
+      "debts": "Лимит долга и правила просрочки",
+      "region": "Валюта и часовой пояс",
+      "payments": "Как клиенты платят и реквизиты",
+      "receipt": "Внешний вид чека: логотип и нижний текст"
+    },
+    "logoUpload": "Выбрать изображение (PNG, JPG, WEBP)",
+    "preview": "Предпросмотр чека",
+    "field": {
+      "country": "Страна",
+      "payment_methods": "Принимаемые способы оплаты",
+      "receipt_logo": "Логотип на чеке",
+      "receipt_footer": "Текст внизу чека",
+      "shop_phone": "Телефон магазина",
+      "payment_link": "Ссылка для оплаты (Click, Payme, Kaspi)",
+      "payment_details": "Реквизиты для оплаты"
+    }
   },
   "company": {
     "addTitle": "Новая компания",
@@ -896,7 +1063,8 @@
     "receiptDeleteError": "Ошибка удаления файла",
     "debtDocument": "Документ долга",
     "paymentReceipt": "Чек платежа",
-    "receiptPreview": "Прикреплённый файл"
+    "receiptPreview": "Прикреплённый файл",
+    "receiptsForCompany": "{name}: чеки"
   },
   "dataExport": {
     "exportTitle": "Экспорт данных",
@@ -992,7 +1160,8 @@
   "unauthorized": {
     "title": "Нет доступа",
     "description": "У вас нет разрешения на просмотр этой страницы. Если это ошибка, обратитесь к администратору.",
-    "home": "Вернуться на главную"
+    "home": "Вернуться на главную",
+    "needPermission": "Для этой страницы нужно разрешение «{permission}». Его может выдать администратор магазина."
   },
   "permissions": {
     "title": "Права доступа",
@@ -1063,7 +1232,87 @@
     "card": "Карта",
     "inactiveTitle": "Ссылка недоступна",
     "inactiveDescription": "Срок действия ссылки на общий профиль истёк или ссылка указана неверно.",
-    "inactiveHint": "Чтобы получить новую ссылку, обратитесь к владельцу магазина."
+    "inactiveHint": "Чтобы получить новую ссылку, обратитесь к владельцу магазина.",
+    "hello": "Здравствуйте, {name}!",
+    "yourDebt": "Ваш долг",
+    "noDebt": "У вас нет долга. Спасибо!",
+    "payNow": "Оплатить",
+    "callShop": "Позвонить в магазин",
+    "paymentDetails": "Реквизиты для оплаты",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "details": "Подробнее",
+    "poweredBy": "Ведётся через EasyDebt"
+  },
+  "status": {
+    "paid": "Оплачено",
+    "overdue": "Просрочено",
+    "overLimit": "Превышен лимит",
+    "debtor": "Должник"
+  },
+  "notFound": {
+    "title": "Страница не найдена",
+    "description": "Адрес неверный, или страница была удалена.",
+    "home": "Вернуться на главную"
+  },
+  "mobileCard": {
+    "select": "Выбрать {name}",
+    "call": "Позвонить",
+    "swipeHint": "вправо: оплата · влево: долг"
+  },
+  "bulk": {
+    "toolbar": "Действия с выбранными",
+    "selected": "Выбрано: {count}",
+    "reminder": "Напоминание",
+    "tag": "Тег",
+    "share": "Отправить ссылки",
+    "export": "Экспорт",
+    "delete": "Удалить",
+    "clear": "Отменить",
+    "error": "Не удалось выполнить действие",
+    "reminderTitle": "Напоминание для {count} должников",
+    "reminderDesc": "В указанное время вам придёт уведомление.",
+    "reminderWhen": "Когда напомнить",
+    "reminderNote": "Комментарий (необязательно)",
+    "reminderDone": "Поставлено напоминаний: {count}",
+    "save": "Сохранить",
+    "tagTitle": "Тег для {count} должников",
+    "tagDesc": "Например: сосед, мастер, оптовик. По тегу можно фильтровать список.",
+    "tagPlaceholder": "Название тега",
+    "tagAdd": "Добавить",
+    "tagRemove": "Убрать",
+    "tagAdded": "Тег добавлен",
+    "tagRemoved": "Тег убран",
+    "shareTitle": "Готово ссылок: {count}",
+    "shareDesc": "Отправьте каждому должнику его ссылку или скопируйте все сразу.",
+    "shareMessage": "Здравствуйте, {name}! Информация о вашем долге: {url}",
+    "noPhone": "Нет телефона",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "copyAll": "Копировать все",
+    "copiedAll": "Все ссылки скопированы",
+    "colName": "Имя",
+    "colPhone": "Телефон",
+    "colAddress": "Адрес",
+    "colDebt": "Долг",
+    "colTags": "Теги",
+    "exported": "Экспортировано должников: {count}"
+  },
+  "today": {
+    "title": "Сделать сегодня",
+    "count": "Должников: {count}",
+    "empty": "На сегодня дел нет",
+    "allClear": "Всё в порядке: по напоминаниям, срокам и лимитам на сегодня ничего нет.",
+    "takePayment": "Принять оплату",
+    "call": "Позвонить: {name}",
+    "more": "Ещё должников: {count}",
+    "reason": {
+      "reminder": "Время напоминания",
+      "reminderAt": "Напоминание в {time}",
+      "dueToday": "Должен оплатить сегодня",
+      "overdueToday": "Сегодня станет просроченным",
+      "nearLimit": "Близко к лимиту"
+    }
   },
   "uiVersion": {
     "tryNew": "Новый дизайн",

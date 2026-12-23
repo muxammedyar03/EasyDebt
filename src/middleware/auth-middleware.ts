@@ -47,7 +47,7 @@ export async function authMiddleware(req: NextRequest) {
 
   // Redirect authenticated users away from register
   if (isAuthenticated && (pathname === "/auth/v2/register" || pathname.startsWith("/auth/v2"))) {
-    return NextResponse.redirect(new URL("/dashboard/default", req.url));
+    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
   return NextResponse.next();

@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
 
@@ -30,9 +30,54 @@ export interface JWTPayload {
   email?: string | null;
   role: string;
   clientId: number;
+  /** Signed-in device row; absent on tokens issued before device tracking. */
+  sessionId?: string;
 }
 
-export async function signToken(payload: JWTPayload): Promise<string> {
+export interface SessionMeta {
+  userAgent?: string | null;
+  ipAddress?: string | null;
+}
+
+/** How long a device stays listed after its last request; matches the token lifetime. */
+export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const LAST_SEEN_THROTTLE_MS = 5 * 60 * 1000;
+
+async function requestMeta(): Promise<SessionMeta> {
+  try {
+    const h = await headers();
+    return {
+      userAgent: h.get("user-agent"),
+      ipAddress: h.get("cf-connecting-ip") || h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim(),
+    };
+  } catch {
+    // Outside a request (scripts, tests) there are no headers to read.
+    return {};
+  }
+}
+
+/** Reuse the caller's device row while it is still valid, otherwise open a new one. */
+async function ensureDeviceSession(userId: number, sessionId: string | undefined, meta?: SessionMeta) {
+  if (sessionId) {
+    const existing = await prisma.userSession.findUnique({
+      where: { id: sessionId },
+      select: { id: true, user_id: true, revoked_at: true },
+    });
+    if (existing && existing.user_id === userId && !existing.revoked_at) return existing.id;
+  }
+  const info = meta ?? (await requestMeta());
+  const created = await prisma.userSession.create({
+    data: {
+      user_id: userId,
+      user_agent: info.userAgent?.slice(0, 400) || null,
+      ip_address: info.ipAddress?.slice(0, 100) || null,
+    },
+    select: { id: true },
+  });
+  return created.id;
+}
+
+export async function signToken(payload: JWTPayload, meta?: SessionMeta): Promise<string> {
   const user = await prisma.user.findUnique({ where: { id: payload.userId }, select: authUserSelect });
   if (!user?.is_active || !user.client.is_active) throw new Error("Account unavailable");
   if (user.role !== "SUPER_ADMIN" && payload.clientId !== user.client_id) throw new Error("Forbidden tenant");
@@ -41,6 +86,7 @@ export async function signToken(payload: JWTPayload): Promise<string> {
     select: { id: true },
   });
   if (!tenant) throw new Error("Tenant unavailable");
+  const sessionId = await ensureDeviceSession(user.id, payload.sessionId, meta);
   return new SignJWT({
     userId: user.id,
     username: user.username,
@@ -48,6 +94,7 @@ export async function signToken(payload: JWTPayload): Promise<string> {
     role: user.role,
     clientId: tenant.id,
     authState: authState(user),
+    sid: sessionId,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setAudience("easydebt-session")
@@ -75,7 +122,29 @@ export async function verifyToken(token: string): Promise<JWTPayload | null> {
       select: { id: true },
     });
     if (!tenant) return null;
-    return { userId: user.id, username: user.username, email: user.email, role: user.role, clientId: tenant.id };
+    let sessionId: string | undefined;
+    if (typeof payload.sid === "string") {
+      const device = await prisma.userSession.findUnique({
+        where: { id: payload.sid },
+        select: { user_id: true, revoked_at: true, last_seen_at: true },
+      });
+      // A device signed out from another device is rejected on its next request.
+      if (!device || device.user_id !== user.id || device.revoked_at) return null;
+      sessionId = payload.sid;
+      if (Date.now() - device.last_seen_at.getTime() > LAST_SEEN_THROTTLE_MS) {
+        await prisma.userSession
+          .update({ where: { id: payload.sid }, data: { last_seen_at: new Date() } })
+          .catch(() => undefined);
+      }
+    }
+    return {
+      userId: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      clientId: tenant.id,
+      ...(sessionId ? { sessionId } : {}),
+    };
   } catch {
     // Malformed/expired tokens and DB failures fail closed, without logging tokens.
     return null;

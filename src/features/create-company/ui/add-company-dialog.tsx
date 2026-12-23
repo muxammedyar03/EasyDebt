@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import * as z from "zod";
 
 import { getErrorMessage } from "@/lib/errors";
-import { formatUzPhone } from "@/lib/format";
+import { usePhoneFormat } from "@/lib/shop-locale-context";
 import {
   Dialog,
   DialogContent,
@@ -50,6 +50,7 @@ export interface AddCompanyDialogProps {
 export function AddCompanyDialog({ open, onOpenChange, onSuccess, company }: AddCompanyDialogProps) {
   const t = useTranslations("company");
   const tCommon = useTranslations("common");
+  const phoneFormat = usePhoneFormat();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -158,10 +159,10 @@ export function AddCompanyDialog({ open, onOpenChange, onSuccess, company }: Add
                 render={({ field }) => (
                   <Input
                     id="phone_number"
-                    placeholder="+998 XX XXX XX XX"
+                    placeholder={phoneFormat.placeholder}
                     value={field.value || ""}
                     disabled={isLoading}
-                    onChange={(e) => field.onChange(formatUzPhone(e.target.value))}
+                    onChange={(e) => field.onChange(phoneFormat.format(e.target.value))}
                   />
                 )}
               />

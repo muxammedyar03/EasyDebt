@@ -24,7 +24,7 @@ export type BackupTable = (typeof TENANT_BACKUP_TABLES)[number];
 export const USER_SCOPED = new Set<BackupTable>(["push_subscriptions", "user_push_preferences"]);
 export const APPEND_ONLY = new Set<BackupTable>(["audit_logs", "import_history"]);
 export const MONEY_COLUMNS: Partial<Record<BackupTable, string[]>> = {
-  debtors: ["total_debt"],
+  debtors: ["total_debt", "debt_limit"],
   companies: ["total_debt"],
   debts: ["amount"],
   payments: ["amount"],

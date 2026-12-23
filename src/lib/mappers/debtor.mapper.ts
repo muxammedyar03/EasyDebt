@@ -40,7 +40,8 @@ export function prismaToDomainDebtor(
     cycleDays?: number;
   },
 ): DebtorDomain {
-  const debtLimit = options?.debtLimit ?? 2000000;
+  const ownLimit = prismaDebtor.debt_limit != null ? Number(prismaDebtor.debt_limit) : null;
+  const debtLimit = ownLimit ?? options?.debtLimit ?? 2000000;
   const overdueDays = options?.overdueDays ?? 45;
 
   // Convert Decimal to number
@@ -70,6 +71,9 @@ export function prismaToDomainDebtor(
     totalDebt,
     isOverdue: prismaDebtor.is_overdue,
     lastPaymentDate: prismaDebtor.last_payment_date,
+    debtLimit: ownLimit,
+    note: prismaDebtor.note ?? null,
+    tags: prismaDebtor.tags ?? [],
     riskStatus,
     status,
     daysOverdue: cycleDays != null && cycleDays > overdueDays ? cycleDays : null,
@@ -104,6 +108,7 @@ export function prismaToDomainDebt(prismaDebt: Debt): DebtDomain {
     createdAt: prismaDebt.created_at,
     createdBy: prismaDebt.created_by,
     reversesId: prismaDebt.reverses_debt_id,
+    dueDate: prismaDebt.due_date ?? null,
   };
 }
 
@@ -194,6 +199,10 @@ export function domainToViewDebtor(
     isOverdue: domainDebtor.isOverdue,
     lastPaymentDate: domainDebtor.lastPaymentDate,
     lastPaymentDateFormatted,
+    debtLimit: domainDebtor.debtLimit ?? null,
+    note: domainDebtor.note ?? null,
+    tags: domainDebtor.tags ?? [],
+    rating: domainDebtor.rating,
     riskStatus: domainDebtor.riskStatus,
     riskStatusBadge,
     status: domainDebtor.status,

@@ -15,7 +15,7 @@ export default async function ClientsPage() {
   const session = await getSession();
 
   if (!session || !(await hasPermission(session, "clients.view"))) {
-    redirect("/unauthorized");
+    redirect("/unauthorized?need=clients.view");
   }
 
   const clients = await prisma.client.findMany({
@@ -25,10 +25,34 @@ export default async function ClientsPage() {
       name: true,
       slug: true,
       is_active: true,
+      paid_until: true,
       created_at: true,
       _count: { select: { users: true, debtors: true } },
     },
   });
+
+  // Last recorded action per shop, and new debtors per month over the last 6 months.
+  const [activity, growth] = await Promise.all([
+    prisma.auditLog.groupBy({ by: ["client_id"], _max: { created_at: true } }),
+    prisma.$queryRaw<Array<{ client_id: number; month: Date; count: number }>>`
+      SELECT client_id, date_trunc('month', created_at) AS month, COUNT(*)::int AS count
+      FROM debtors
+      WHERE created_at >= date_trunc('month', NOW()) - INTERVAL '5 months'
+      GROUP BY client_id, month`,
+  ]);
+  const lastActivity = new Map(activity.map((row) => [row.client_id, row._max.created_at]));
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 1));
+    return d.toISOString().slice(0, 7);
+  });
+  const growthByClient = new Map<number, number[]>();
+  for (const row of growth) {
+    const series = growthByClient.get(row.client_id) ?? months.map(() => 0);
+    const index = months.indexOf(new Date(row.month).toISOString().slice(0, 7));
+    if (index >= 0) series[index] = Number(row.count);
+    growthByClient.set(row.client_id, series);
+  }
 
   const rows = clients.map((c) => ({
     id: c.id,
@@ -38,6 +62,9 @@ export default async function ClientsPage() {
     created_at: c.created_at.toISOString(),
     users_count: c._count.users,
     debtors_count: c._count.debtors,
+    paid_until: c.paid_until ? c.paid_until.toISOString().slice(0, 10) : null,
+    last_activity_at: lastActivity.get(c.id)?.toISOString() ?? null,
+    new_debtors_by_month: growthByClient.get(c.id) ?? months.map(() => 0),
   }));
 
   return (
@@ -51,7 +78,7 @@ export default async function ClientsPage() {
       </div>
       <TenantBackupPanel key={session.clientId} clientId={session.clientId} />
       <div className="rounded-md border">
-        <ClientsList clients={rows} currentClientId={session.clientId} />
+        <ClientsList clients={rows} currentClientId={session.clientId} months={months} />
       </div>
     </div>
   );

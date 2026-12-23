@@ -19,6 +19,29 @@ import {
 } from "../lib/format-receipt";
 import { getReceiptContainerId } from "../lib/print-receipt";
 import { APP_CONFIG } from "@/config/app-config";
+import { useReceiptSettings } from "../model/receipt-settings-context";
+
+// ─── Shop logo and footer from the shop settings ───────────────
+
+function ReceiptLogo() {
+  const { logo } = useReceiptSettings();
+  if (!logo) return null;
+  // A data URL printed through an iframe, so next/image would not help here.
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={logo}
+      alt=""
+      className="receipt-logo"
+      style={{ maxHeight: 64, maxWidth: "70%", margin: "0 auto 4px", display: "block" }}
+    />
+  );
+}
+
+function ReceiptFooterText() {
+  const { footer } = useReceiptSettings();
+  return footer?.trim() ? <p style={{ whiteSpace: "pre-line" }}>{footer.trim()}</p> : <p>* * * Rahmat! * * *</p>;
+}
 
 // ─── Single Receipt Content (shared between print and preview) ─
 
@@ -27,6 +50,7 @@ function SingleReceiptContent({ data }: { data: SingleReceiptData }) {
     <div className="receipt">
       {/* Header */}
       <div className="receipt-header">
+        <ReceiptLogo />
         <h1 className="receipt-app-name">{resolveReceiptStoreName(data.storeName)}</h1>
         <div className="receipt-divider">─── ✦ ───</div>
       </div>
@@ -110,7 +134,7 @@ function SingleReceiptContent({ data }: { data: SingleReceiptData }) {
 
       {/* Footer */}
       <div className="receipt-footer">
-        <p>* * * Rahmat! * * *</p>
+        <ReceiptFooterText />
         <p className="receipt-app-url">{APP_CONFIG.name}</p>
       </div>
     </div>
@@ -126,6 +150,7 @@ function TimelineReceiptContent({ data }: { data: TimelineReceiptData }) {
     <div className="receipt">
       {/* Header */}
       <div className="receipt-header">
+        <ReceiptLogo />
         <h1 className="receipt-app-name">{resolveReceiptStoreName(data.storeName)}</h1>
         <div className="receipt-divider">─── ✦ ───</div>
         <h2 className="receipt-type">HISOBOT</h2>
@@ -213,7 +238,7 @@ function TimelineReceiptContent({ data }: { data: TimelineReceiptData }) {
 
       {/* Footer */}
       <div className="receipt-footer">
-        <p>* * * Rahmat! * * *</p>
+        <ReceiptFooterText />
         <p className="receipt-app-url">{APP_CONFIG.name}</p>
       </div>
     </div>

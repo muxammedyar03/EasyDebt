@@ -27,7 +27,7 @@ const copy = {
 export default async function LoginV2() {
   const session = await getSession();
   if (session) {
-    redirect("/dashboard/default");
+    redirect("/dashboard");
   }
 
   const store = await cookies();

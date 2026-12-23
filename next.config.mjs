@@ -23,10 +23,28 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Old addresses keep working (bookmarks, QR codes, desktop app, push links).
       {
-        source: "/dashboard",
-        destination: "/dashboard/default",
-        permanent: false,
+        source: "/dashboard/default/debitor/:id",
+        destination: "/dashboard/debtors/:id",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/default",
+        destination: "/dashboard",
+        permanent: true,
+      },
+      // Ratings are now a view of the debtors page.
+      {
+        source: "/dashboard/customers",
+        destination: "/dashboard/debtors?view=ratings",
+        permanent: true,
+      },
+      // Push settings now live in the profile, under the notifications tab.
+      {
+        source: "/dashboard/push-notifications",
+        destination: "/dashboard/profile/me?tab=notifications",
+        permanent: true,
       },
     ];
   },

@@ -9,6 +9,7 @@ import { AuditLogTableProps } from "@/types/types";
 import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { auditLogService } from "@/lib/services/audit-log.service";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function AuditLogsPage({
 }) {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "audit.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "audit.view"))) redirect("/unauthorized?need=audit.view");
   const clientId = requireClientId(session);
 
   const t = await getTranslations("audit");
@@ -33,11 +34,33 @@ export default async function AuditLogsPage({
   const entityType = (params.entityType as string) || "";
   const dateFrom = (params.dateFrom as string) || "";
   const dateTo = (params.dateTo as string) || "";
+  const debtorParam = Number(Array.isArray(params.debtor) ? params.debtor[0] : params.debtor);
+  // The debtor is looked up inside this shop, so another shop's id shows nothing.
+  const debtor =
+    Number.isSafeInteger(debtorParam) && debtorParam > 0
+      ? await prisma.debtor.findFirst({
+          where: { id: debtorParam, client_id: clientId },
+          select: { id: true, first_name: true, last_name: true, external_id: true },
+        })
+      : null;
 
   // Build where clause
   const where: Prisma.AuditLogWhereInput = {
     client_id: clientId,
   };
+
+  // One debtor: the debtor row itself and every entry whose values name it (debts, payments, reminders).
+  if (debtor) {
+    where.AND = [
+      {
+        OR: [
+          { entity_type: "DEBTOR", entity_id: debtor.id },
+          { new_value: { path: ["debtor_id"], equals: debtor.id } },
+          { old_value: { path: ["debtor_id"], equals: debtor.id } },
+        ],
+      },
+    ];
+  }
 
   // Search filter (user, action, entity)
   if (search) {
@@ -131,8 +154,23 @@ export default async function AuditLogsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t("title")}</h1>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+          {debtor ? t("forDebtor", { name: `${debtor.first_name} ${debtor.last_name}` }) : t("title")}
+        </h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
+        {debtor && (
+          <div className="mt-2 flex flex-wrap gap-3 text-sm">
+            <Link
+              className="text-primary underline-offset-4 hover:underline"
+              href={`/dashboard/debtors/${debtor.external_id}`}
+            >
+              {debtor.first_name} {debtor.last_name}
+            </Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/dashboard/audit-logs">
+              {t("showAll")}
+            </Link>
+          </div>
+        )}
       </div>
 
       <AuditLogsTable

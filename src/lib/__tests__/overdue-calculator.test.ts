@@ -1,8 +1,8 @@
 /**
  * Test suite for overdue calculator.
  * Uses the same calculateDebtorOverdueStatus as dashboard:
- * - debtor.service.ts (dashboard/default, dashboard/debtors)
- * - default/debitor/[id] (via debtorService)
+ * - debtor.service.ts (dashboard, dashboard/debtors)
+ * - debtors/[id] (via debtorService)
  * - overdue-checker (cron)
  */
 

@@ -6,7 +6,7 @@ import { PermissionsManager } from "./permissions-manager";
 export default async function PermissionsPage() {
   const session = await getSession();
   if (!session || session.role !== "SUPER_ADMIN" || !(await hasPermission(session, "permissions.view"))) {
-    redirect("/unauthorized");
+    redirect("/unauthorized?need=permissions.view");
   }
   return <PermissionsManager isSuperAdmin={session.role === "SUPER_ADMIN"} />;
 }

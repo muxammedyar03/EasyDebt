@@ -13,7 +13,7 @@ export default async function UsersPage() {
   const session = await getSession();
 
   if (!session || !(await hasPermission(session, "users.view"))) {
-    redirect("/unauthorized");
+    redirect("/unauthorized?need=users.view");
   }
 
   const isSuperAdmin = session.role === "SUPER_ADMIN";
@@ -31,6 +31,7 @@ export default async function UsersPage() {
         is_active: true,
         created_at: true,
         client_id: true,
+        last_login_at: true,
       },
       orderBy: {
         created_at: "desc",
@@ -55,6 +56,7 @@ export default async function UsersPage() {
     is_active: user.is_active,
     created_at: user.created_at.toISOString(),
     client_id: user.client_id,
+    last_login_at: user.last_login_at?.toISOString() ?? null,
   }));
 
   return (

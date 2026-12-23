@@ -1,18 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Save, ArrowLeft } from "lucide-react";
+import { Loader2, Save, ArrowLeft, Bell, Languages, ShieldCheck, User as UserIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { CURRENT_USER_QUERY_KEY, useCurrentUser } from "@/hooks/use-current-user";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PushNotificationSettings } from "@/components/push-notification-settings";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useCan } from "@/lib/permissions-context";
+import { ActiveSessions } from "./_components/active-sessions";
+import { PinCard } from "./_components/pin-card";
+
+const TABS = ["profile", "security", "notifications", "language"] as const;
+type Tab = (typeof TABS)[number];
 
 export default function ProfilePage() {
   const t = useTranslations("profile");
@@ -21,6 +29,19 @@ export default function ProfilePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user: userData, loading, error, refetch } = useCurrentUser();
+  const searchParams = useSearchParams();
+  const canPush = useCan("push-settings.view");
+  const requested = searchParams?.get("tab") as Tab | null;
+  const [tab, setTab] = useState<Tab>(
+    requested && TABS.includes(requested) && (requested !== "notifications" || canPush) ? requested : "profile",
+  );
+  const changeTab = (value: string) => {
+    setTab(value as Tab);
+    // Keep the tab in the address so a link or refresh opens the same one.
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.set("tab", value);
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  };
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
     first_name: "",
@@ -157,164 +178,211 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <Separator />
+      <Tabs value={tab} onValueChange={changeTab} className="flex flex-col gap-6 md:flex-row md:items-start">
+        <TabsList className="h-auto w-full flex-wrap justify-start md:w-52 md:flex-col md:items-stretch">
+          <TabsTrigger value="profile" className="justify-start gap-2">
+            <UserIcon className="size-4" />
+            {t("tabProfile")}
+          </TabsTrigger>
+          <TabsTrigger value="security" className="justify-start gap-2">
+            <ShieldCheck className="size-4" />
+            {t("tabSecurity")}
+          </TabsTrigger>
+          {canPush && (
+            <TabsTrigger value="notifications" className="justify-start gap-2">
+              <Bell className="size-4" />
+              {t("tabNotifications")}
+            </TabsTrigger>
+          )}
+          <TabsTrigger value="language" className="justify-start gap-2">
+            <Languages className="size-4" />
+            {t("tabLanguage")}
+          </TabsTrigger>
+        </TabsList>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("personalInfo")}</CardTitle>
-          <CardDescription>{t("personalInfoDesc")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleProfileUpdate} className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="first_name">{t("firstName")}</Label>
-                <Input
-                  id="first_name"
-                  name="first_name"
-                  value={formData.first_name}
-                  onChange={handleInputChange}
-                  placeholder={t("firstNamePlaceholder")}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="last_name">{t("lastName")}</Label>
-                <Input
-                  id="last_name"
-                  name="last_name"
-                  value={formData.last_name}
-                  onChange={handleInputChange}
-                  placeholder={t("lastNamePlaceholder")}
-                />
-              </div>
-            </div>
+        <div className="min-w-0 flex-1">
+          <TabsContent value="profile" className="mt-0 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("personalInfo")}</CardTitle>
+                <CardDescription>{t("personalInfoDesc")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleProfileUpdate} className="space-y-4">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="first_name">{t("firstName")}</Label>
+                      <Input
+                        id="first_name"
+                        name="first_name"
+                        value={formData.first_name}
+                        onChange={handleInputChange}
+                        placeholder={t("firstNamePlaceholder")}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="last_name">{t("lastName")}</Label>
+                      <Input
+                        id="last_name"
+                        name="last_name"
+                        value={formData.last_name}
+                        onChange={handleInputChange}
+                        placeholder={t("lastNamePlaceholder")}
+                      />
+                    </div>
+                  </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="username">{t("username")}</Label>
-              <Input
-                id="username"
-                name="username"
-                value={formData.username}
-                onChange={handleInputChange}
-                placeholder={t("usernamePlaceholder")}
-                required
-              />
-            </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="username">{t("username")}</Label>
+                    <Input
+                      id="username"
+                      name="username"
+                      value={formData.username}
+                      onChange={handleInputChange}
+                      placeholder={t("usernamePlaceholder")}
+                      required
+                    />
+                  </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="email">{t("email")}</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                placeholder="email@example.com"
-              />
-            </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">{t("email")}</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      placeholder="email@example.com"
+                    />
+                  </div>
 
-            <div className="flex justify-end">
-              <Button type="submit" disabled={saving}>
-                {saving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {tCommon("saving")}
-                  </>
-                ) : (
-                  <>
-                    <Save className="mr-2 h-4 w-4" />
-                    {tCommon("save")}
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+                  <div className="flex justify-end">
+                    <Button type="submit" disabled={saving}>
+                      {saving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          {tCommon("saving")}
+                        </>
+                      ) : (
+                        <>
+                          <Save className="mr-2 h-4 w-4" />
+                          {tCommon("save")}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("passwordTitle")}</CardTitle>
-          <CardDescription>{t("passwordDesc")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handlePasswordUpdate} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="current_password">{t("currentPassword")}</Label>
-              <Input
-                id="current_password"
-                name="current_password"
-                type="password"
-                value={formData.current_password}
-                onChange={handleInputChange}
-                placeholder={t("currentPasswordPlaceholder")}
-              />
-            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("accountInfo")}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t("role")}</span>
+                  <span className="font-medium capitalize">{userData?.role}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t("createdAt")}</span>
+                  <span className="font-medium">
+                    {userData?.created_at ? new Date(userData.created_at).toLocaleDateString(dateLocale) : "-"}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t("status")}</span>
+                  <span className="font-medium">{userData?.is_active ? t("active") : t("inactive")}</span>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-            <div className="space-y-2">
-              <Label htmlFor="new_password">{t("newPassword")}</Label>
-              <Input
-                id="new_password"
-                name="new_password"
-                type="password"
-                value={formData.new_password}
-                onChange={handleInputChange}
-                placeholder={t("newPasswordPlaceholder")}
-              />
-            </div>
+          <TabsContent value="security" className="mt-0 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("passwordTitle")}</CardTitle>
+                <CardDescription>{t("passwordDesc")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handlePasswordUpdate} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="current_password">{t("currentPassword")}</Label>
+                    <Input
+                      id="current_password"
+                      name="current_password"
+                      type="password"
+                      value={formData.current_password}
+                      onChange={handleInputChange}
+                      placeholder={t("currentPasswordPlaceholder")}
+                    />
+                  </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirm_password">{t("confirmPassword")}</Label>
-              <Input
-                id="confirm_password"
-                name="confirm_password"
-                type="password"
-                value={formData.confirm_password}
-                onChange={handleInputChange}
-                placeholder={t("confirmPasswordPlaceholder")}
-              />
-            </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="new_password">{t("newPassword")}</Label>
+                    <Input
+                      id="new_password"
+                      name="new_password"
+                      type="password"
+                      value={formData.new_password}
+                      onChange={handleInputChange}
+                      placeholder={t("newPasswordPlaceholder")}
+                    />
+                  </div>
 
-            <div className="flex justify-end">
-              <Button type="submit" disabled={saving}>
-                {saving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t("changing")}
-                  </>
-                ) : (
-                  <>
-                    <Save className="mr-2 h-4 w-4" />
-                    {t("changePassword")}
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirm_password">{t("confirmPassword")}</Label>
+                    <Input
+                      id="confirm_password"
+                      name="confirm_password"
+                      type="password"
+                      value={formData.confirm_password}
+                      onChange={handleInputChange}
+                      placeholder={t("confirmPasswordPlaceholder")}
+                    />
+                  </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("accountInfo")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">{t("role")}</span>
-            <span className="font-medium capitalize">{userData?.role}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">{t("createdAt")}</span>
-            <span className="font-medium">
-              {userData?.created_at ? new Date(userData.created_at).toLocaleDateString(dateLocale) : "-"}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">{t("status")}</span>
-            <span className="font-medium">{userData?.is_active ? t("active") : t("inactive")}</span>
-          </div>
-        </CardContent>
-      </Card>
+                  <div className="flex justify-end">
+                    <Button type="submit" disabled={saving}>
+                      {saving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          {t("changing")}
+                        </>
+                      ) : (
+                        <>
+                          <Save className="mr-2 h-4 w-4" />
+                          {t("changePassword")}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+            {userData && <PinCard userId={userData.id} />}
+            <ActiveSessions />
+          </TabsContent>
+
+          {canPush && (
+            <TabsContent value="notifications" className="mt-0">
+              <PushNotificationSettings />
+            </TabsContent>
+          )}
+
+          <TabsContent value="language" className="mt-0">
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("languageTitle")}</CardTitle>
+                <CardDescription>{t("languageDesc")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LanguageSwitcher />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 }

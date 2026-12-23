@@ -1,4 +1,6 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { useMoney, usePaymentMethods } from "@/lib/shop-locale-context";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -8,7 +10,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { UseFormReturn } from "react-hook-form";
 import { balanceToAmountInput, formatAmountInput } from "@/lib/format";
-import { useMoney } from "@/lib/shop-locale-context";
 import { FillBalanceButton } from "@/components/payments/fill-balance-button";
 import type { PaymentFormValues } from "@/lib/validation";
 
@@ -31,6 +32,8 @@ export function QuickAddPaymentForm({
   isLoading,
   onSubmit,
 }: QuickAddPaymentFormProps) {
+  const tPayment = useTranslations("payment");
+  const methods = usePaymentMethods();
   const money = useMoney();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -75,17 +78,19 @@ export function QuickAddPaymentForm({
               name="payment_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>To&apos;lov turi *</FormLabel>
+                  <FormLabel>{tPayment("type")} *</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Tanlang" />
+                        <SelectValue placeholder={tPayment("typePlaceholder")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="CASH">Naqd</SelectItem>
-                      <SelectItem value="CARD">Karta</SelectItem>
-                      <SelectItem value="CLICK">Click</SelectItem>
+                      {methods.map((method) => (
+                        <SelectItem key={method} value={method}>
+                          {tPayment(method.toLowerCase() as "cash" | "card" | "click")}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />

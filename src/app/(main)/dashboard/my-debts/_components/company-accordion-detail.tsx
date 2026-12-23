@@ -5,7 +5,7 @@ import { Building2, CalendarDays, Eye, FileDown, Loader2, MapPin, Phone, UserRou
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
 import { formatDateUz } from "@/lib/format";
 import { useMoney } from "@/lib/shop-locale-context";
 import { useCompanyDetail, computeCompanySummary } from "@/features/view-company";
@@ -90,7 +90,7 @@ export function CompanyAccordionDetail({ company, open }: CompanyAccordionDetail
               <p className="text-muted-foreground text-xs">ID: {company.id}</p>
             </div>
           </div>
-          <Badge variant={company.statusBadge.variant}>{company.statusBadge.label}</Badge>
+          <DebtStatusBadge status={getDebtStatus({ totalDebt: company.totalDebt, isOverdue: company.isOverdue })} />
         </div>
 
         {/* Amounts recap row */}
@@ -164,7 +164,9 @@ export function CompanyAccordionDetail({ company, open }: CompanyAccordionDetail
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Status</dt>
               <dd>
-                <Badge variant={company.statusBadge.variant}>{company.statusBadge.label}</Badge>
+                <DebtStatusBadge
+                  status={getDebtStatus({ totalDebt: company.totalDebt, isOverdue: company.isOverdue })}
+                />
               </dd>
             </div>
           </dl>

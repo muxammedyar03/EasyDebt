@@ -195,7 +195,7 @@ export async function POST(request: NextRequest) {
       });
 
       revalidatePath("/dashboard/debtors");
-      revalidatePath("/dashboard/default");
+      revalidatePath("/dashboard");
 
       return NextResponse.json({ debtors: createdDebtors, count: createdDebtors.length }, { status: 201 });
     }
@@ -204,7 +204,7 @@ export async function POST(request: NextRequest) {
 
     // Revalidate pages that display debtor data
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
+    revalidatePath("/dashboard");
 
     return NextResponse.json(result, { status: 201 });
   } catch (error) {

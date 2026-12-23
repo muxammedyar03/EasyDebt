@@ -37,6 +37,11 @@ export type DebtorView = {
   isOverdue: boolean;
   lastPaymentDate: Date | null;
   lastPaymentDateFormatted: string | null; // e.g., "2 days ago"
+  /** Own limit; null or missing means the shop-wide limit applies. */
+  debtLimit?: number | null;
+  note?: string | null;
+  tags?: string[];
+  rating?: "high" | "medium" | "critical";
 
   // Status badges
   riskStatus: DebtorRiskStatus;

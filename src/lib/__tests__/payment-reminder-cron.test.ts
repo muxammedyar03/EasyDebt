@@ -6,7 +6,9 @@ import { createNotificationInTransaction } from "@/lib/notifications";
 jest.mock("@/lib/services/payment-reminder.service", () => ({
   paymentReminderService: { findDueReminders: jest.fn() },
 }));
-jest.mock("@/lib/prisma", () => ({ prisma: { $transaction: jest.fn() } }));
+jest.mock("@/lib/prisma", () => ({
+  prisma: { $transaction: jest.fn(), user: { findFirst: jest.fn().mockResolvedValue({ locale: "ru" }) } },
+}));
 jest.mock("@/entities/settings/api/settings.repository", () => ({
   settingsRepository: { getTimeZone: jest.fn().mockResolvedValue("Asia/Tashkent") },
 }));
@@ -46,7 +48,7 @@ it("creates one reminder notification for two concurrent workers", async () => {
   expect(createNotificationInTransaction).toHaveBeenCalledTimes(1);
   expect(createNotificationInTransaction).toHaveBeenCalledWith(
     expect.anything(),
-    expect.objectContaining({ clientId: 2, userId: 3, debtorId: 4 }),
+    expect.objectContaining({ clientId: 2, userId: 3, debtorId: 4, title: "Напоминание об оплате" }),
   );
 });
 

@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AuditLogTableProps } from "@/types/types";
+import { auditSentence } from "../utils/audit-sentence";
 import { useTableUtils } from "../utils/useTableUtils";
 import { AuditLogFilters } from "./audit-log-filters";
 import { exportToExcel } from "@/lib/excel-export";
@@ -57,6 +58,23 @@ export function AuditLogsTable({
   const undoable = new Set(undoableIds);
   const cancellable = new Set(cancellableIds);
   const formatAmount = (amount: number) => `${amount.toLocaleString(locale)} ${currencyLabel}`;
+  const actorName = (log: AuditLogTableProps) =>
+    log.user
+      ? log.user.first_name && log.user.last_name
+        ? `${log.user.first_name} ${log.user.last_name}`
+        : log.user.username
+      : tCommon("system");
+  /** "Ali 50 000 so'm to'lov qo'shdi" — the entry in plain words. */
+  const sentence = (log: AuditLogTableProps) => {
+    const { key, values } = auditSentence({
+      action: log.action,
+      entityType: log.displayEntityType,
+      who: actorName(log),
+      amount: log.amount !== null ? formatAmount(log.amount) : null,
+      subject: log.subjectName,
+    });
+    return t(key, values);
+  };
 
   // Search handler
   const handleSearch = React.useCallback(() => {
@@ -183,14 +201,8 @@ export function AuditLogsTable({
                         <span className="text-muted-foreground text-xs">{formatDate(log.created_at)}</span>
                       </div>
                       <div>
-                        <p className="text-sm font-medium">
-                          {log.user ? `${log.user.username} (${log.user.email})` : tCommon("system")}
-                        </p>
-                        <p className="text-muted-foreground text-xs">
-                          {getEntityTypeName(log.displayEntityType)}
-                          {log.amount !== null && ` · ${formatAmount(log.amount)}`}
-                        </p>
-                        {log.subjectName && <p className="text-xs font-medium">{log.subjectName}</p>}
+                        <p className="text-sm font-medium">{sentence(log)}</p>
+                        {log.subjectName && <p className="text-muted-foreground text-xs">{log.subjectName}</p>}
                       </div>
                       {undoable.has(log.id) && <UndoAuditButton id={log.id} />}
                       {cancellable.has(log.id) && <UndoAuditButton id={log.id} kind="cancel" />}
@@ -243,6 +255,7 @@ export function AuditLogsTable({
                           )}
                         </TableCell>
                         <TableCell className="w-1/3 space-y-1">
+                          <p className="text-sm font-medium">{sentence(log)}</p>
                           <div className="flex flex-wrap items-center gap-1">
                             {getActionBadge(log.action, log.displayEntityType)}
                             {log.sourceAction && getActionBadge(log.sourceAction, log.displayEntityType)}

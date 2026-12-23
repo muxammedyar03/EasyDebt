@@ -67,15 +67,17 @@
     "myDebts": "Mening qarzlarim",
     "customerRatings": "Mijozlar Reytingi",
     "reports": "Hisobotlar",
-    "auditLog": "Audit Log",
-    "users": "Users",
+    "auditLog": "Amallar tarixi",
+    "users": "Xodimlar",
     "clients": "Magazinlar",
     "permissions": "Ruxsatlar",
     "companyReceipts": "Kompaniya hujjatlari",
     "quickCreate": "Tezkor yaratish",
     "addDebtor": "Qarzdor qo'shish",
     "addDebt": "Qarz qo'shish",
-    "addPayment": "To'lov qo'shish"
+    "addPayment": "To'lov qo'shish",
+    "profile": "Profil",
+    "shopSettings": "Magazin sozlamalari"
   },
   "dashboard": {
     "index": "№",
@@ -95,7 +97,7 @@
     "deleteCancelled": "Qarzdorni o'chirish bekor qilindi",
     "deleteSuccess": "Qarzdor muvaffaqiyatli o'chirildi",
     "deleteError": "Qarzdorni o'chirishda xatolik yuz berdi",
-    "reminderSent": "Eslatma yuborilgan",
+    "reminderSent": "Sizga eslatildi",
     "reminderTime": "Eslatma vaqti",
     "ago": "{time} o'tdi",
     "columns": "Ustunlar",
@@ -106,7 +108,8 @@
     "goToFirstPage": "Birinchi sahifaga",
     "goToPreviousPage": "Oldingi sahifaga",
     "goToNextPage": "Keyingi sahifaga",
-    "goToLastPage": "Oxirgi sahifaga"
+    "goToLastPage": "Oxirgi sahifaga",
+    "rating": "Reyting"
   },
   "stats": {
     "info": "Ma'lumotlar",
@@ -175,7 +178,10 @@
     "editSuccess": "Qarz muvaffaqiyatli yangilandi",
     "editError": "Qarzni yangilashda xatolik yuz berdi",
     "editDateHint": "Qarzning yaratilgan sanasini o'zgartirish",
-    "dateDev": "Sana (Dev Mode)"
+    "dateDev": "Sana (Dev Mode)",
+    "dueDate": "To'lash muddati (ixtiyoriy)",
+    "dueDateHint": "Qarzdor qachon to'lashini aytgan bo'lsa, shu kunni belgilang.",
+    "dueOn": "Muddat: {date}"
   },
   "debtor": {
     "editTitle": "Qarzdor ma'lumotlarini o'zgartirish",
@@ -253,9 +259,9 @@
     "reminderTitle": "To'lov eslatmasi",
     "reminderDescription": "{name} uchun to'lov eslatmasini belgilang",
     "reminderNotSet": "To'lov eslatmasi o'rnatilmagan",
-    "reminderNotSetHint": "Qarzdorga to'lov sanasini eslatish uchun eslatma qo'shing",
+    "reminderNotSetHint": "To'lov sanasini o'zingizga eslatish uchun eslatma qo'shing",
     "reminderAdd": "Eslatma qo'shish",
-    "reminderSent": "Eslatma yuborilgan",
+    "reminderSent": "Sizga eslatildi",
     "reminderManage": "Boshqarish",
     "reminderComplete": "Tugallash",
     "reminderActive": "Faol eslatma",
@@ -267,7 +273,7 @@
     "reminderDeleted": "Eslatma o'chirildi",
     "reminderConfirmCancel": "Eslatmani bekor qilmoqchimisiz?",
     "reminderConfirmDelete": "Eslatmani o'chirmoqchimisiz?",
-    "reminderNotifiedHint": "Qarzdorga eslatma yuborildi. Agar muammo hal bo'lgan bo'lsa, \"Tugallash\" tugmasini bosing.",
+    "reminderNotifiedHint": "Eslatma vaqti keldi va sizga bildirishnoma yuborildi (qarzdorga SMS hozircha yuborilmaydi). Masala hal bo'lgan bo'lsa, \"Tugallash\" tugmasini bosing.",
     "reminderStatusPending": "Kutilmoqda",
     "reminderStatusNotified": "Bildirildi",
     "reminderStatusCompleted": "Bajarildi",
@@ -280,7 +286,15 @@
     "notifiedAt": "Bildirilgan: {time}",
     "previous": "Oldingi",
     "next": "Keyingi",
-    "notePrefix": "izoh: "
+    "notePrefix": "izoh: ",
+    "ownLimit": "Alohida qarz limiti",
+    "ownLimitPlaceholder": "Bo'sh qoldirilsa, magazin limiti ishlaydi",
+    "limitInvalid": "Limit faqat raqamlardan iborat bo'lsin",
+    "tags": "Teglar",
+    "tagsPlaceholder": "qo'shni, ustachi, ulgurji",
+    "note": "Izoh",
+    "notePlaceholder": "Faqat magazin xodimlari ko'radi",
+    "ownLimitShort": "Limit: {amount}"
   },
   "home": {
     "totalDebtors": "Jami qarzdorlar",
@@ -370,7 +384,8 @@
     "chartMetricPayments": "To'lovlar",
     "chartDetails": "Batafsil",
     "chartLoading": "Yuklanmoqda...",
-    "chartLoadError": "Grafik yuklashda xatolik"
+    "chartLoadError": "Grafik yuklashda xatolik",
+    "receipts": "Cheklar"
   },
   "debtorsPage": {
     "title": "Qarzdorlar",
@@ -380,7 +395,10 @@
     "confirmBulkDelete": "{count} ta qarzdorni o'chirmoqchimisiz?",
     "bulkDeleteSuccess": "Tanlangan qarzdorlar muvaffaqiyatli o'chirildi",
     "confirmDelete": "Qarzdorni o'chirmoqchimisiz?",
-    "exportSuccess": "{count} ta qarzdor Excel fayliga yuklandi"
+    "exportSuccess": "{count} ta qarzdor Excel fayliga yuklandi",
+    "viewsLabel": "Ko'rinish",
+    "viewList": "Ro'yxat",
+    "viewRatings": "Reyting"
   },
   "debtorFilters": {
     "title": "Filtrlar",
@@ -426,7 +444,11 @@
     "customDays": "Yoki o'zingiz kiriting",
     "daysUnit": "kun",
     "daysSincePayment": "To'lovdan beri",
-    "daysSincePaymentHint": "Oxirgi to'lovdan necha kun o'tgan"
+    "daysSincePaymentHint": "Oxirgi to'lovdan necha kun o'tgan",
+    "ratingLabel": "Reyting",
+    "ratingAll": "Barcha reytinglar",
+    "tagLabel": "Teg",
+    "tagAll": "Barcha teglar"
   },
   "forceDeleteDebtor": {
     "title": "Ishonchingiz komilmi?",
@@ -477,9 +499,19 @@
       "weeklyPayments": "Olingan to'lovlar oldingi 7 kunga nisbatan {percent}% {direction, select, up {ko'p} other {kam}}.",
       "weeklyPaymentsSame": "Olingan to'lovlar oldingi 7 kundagi bilan bir xil.",
       "weeklyNoData": "Oldingi 7 kun uchun taqqoslash ma'lumoti yo'q.",
+      "weeklyBefore": "7 kun oldin: {amount}",
       "weeklyClosing": "Umumiy qarz hozir {now}, 7 kun oldin {before} edi."
     },
-    "exportCsv": "CSV eksport",
+    "exportExcel": "Excel yuklab olish",
+    "excel": {
+      "sheetPayments": "To'lovlar",
+      "sheetDebts": "Qarzlar",
+      "date": "Sana",
+      "debtor": "Qarzdor",
+      "amount": "Summa",
+      "method": "To'lov usuli",
+      "note": "Izoh"
+    },
     "debtsAndPayments": "Qarz va to'lovlar",
     "reportsTab": "Hisobotlar",
     "debtsPaymentsList": "Vaqt boyicha qarz va to'lovlar ro'yxati",
@@ -514,8 +546,8 @@
     "notePrefix": "Izoh: {note}"
   },
   "audit": {
-    "title": "Audit Log",
-    "subtitle": "Barcha harakatlar tarixi",
+    "title": "Amallar tarixi",
+    "subtitle": "Kim, qachon va nima qildi",
     "recordsCount": "Audit Log ({count} ta yozuv)",
     "searchPlaceholder": "Harakat yoki entity bo'yicha qidirish...",
     "user": "Foydalanuvchi",
@@ -605,17 +637,60 @@
     "badgeUserDeleted": "Foydalanuvchi o'chirildi",
     "badgeSettingsUpdated": "O'zgartirildi",
     "badgeReminder": "Eslatma",
-    "errorOccurred": "Xatolik yuz berdi"
+    "errorOccurred": "Xatolik yuz berdi",
+    "forDebtor": "{name} bo'yicha amallar",
+    "showAll": "Barcha amallarni ko'rsatish",
+    "sentence": {
+      "debtAdded": "{who} qarz qo'shdi",
+      "debtAddedAmount": "{who} {amount} qarz qo'shdi",
+      "debtUpdated": "{who} qarzni o'zgartirdi",
+      "debtDeleted": "{who} qarzni o'chirdi",
+      "paymentAdded": "{who} to'lov qo'shdi",
+      "paymentAddedAmount": "{who} {amount} to'lov qo'shdi",
+      "paymentUpdated": "{who} to'lovni o'zgartirdi",
+      "paymentDeleted": "{who} to'lovni o'chirdi",
+      "debtorCreated": "{who} yangi qarzdor qo'shdi",
+      "debtorUpdated": "{who} qarzdor ma'lumotlarini o'zgartirdi",
+      "debtorDeleted": "{who} qarzdorni o'chirdi",
+      "companyCreated": "{who} yangi kompaniya qo'shdi",
+      "companyUpdated": "{who} kompaniya ma'lumotlarini o'zgartirdi",
+      "companyDeleted": "{who} kompaniyani o'chirdi",
+      "companyDebtAdded": "{who} kompaniyadan qarz yozdi",
+      "companyDebtAddedAmount": "{who} kompaniyadan {amount} qarz yozdi",
+      "companyDebtUpdated": "{who} kompaniya qarzini o'zgartirdi",
+      "companyDebtDeleted": "{who} kompaniya qarzini o'chirdi",
+      "companyPaymentAdded": "{who} kompaniyaga to'lov qildi",
+      "companyPaymentAddedAmount": "{who} kompaniyaga {amount} to'lov qildi",
+      "companyPaymentUpdated": "{who} kompaniyaga to'lovni o'zgartirdi",
+      "companyPaymentDeleted": "{who} kompaniyaga to'lovni o'chirdi",
+      "reminderCreated": "{who} to'lov eslatmasi qo'ydi",
+      "reminderUpdated": "{who} eslatmani o'zgartirdi",
+      "reminderDeleted": "{who} eslatmani o'chirdi",
+      "settingsUpdated": "{who} sozlamalarni o'zgartirdi",
+      "userCreated": "{who} yangi xodim qo'shdi",
+      "userUpdated": "{who} xodim ma'lumotlarini o'zgartirdi",
+      "userDeleted": "{who} xodimni o'chirdi",
+      "login": "{who} tizimga kirdi",
+      "logout": "{who} tizimdan chiqdi",
+      "imported": "{who} ma'lumotlarni import qildi",
+      "exported": "{who} ma'lumotlarni eksport qildi",
+      "undone": "{who} amalni ortga qaytardi",
+      "undoneAmount": "{who} {amount} lik amalni ortga qaytardi",
+      "cancelled": "{who} amalni bekor qildi",
+      "cancelledAmount": "{who} {amount} lik amalni bekor qildi",
+      "generic": "{who}: {action}"
+    },
+    "auditForDebtor": "Shu qarzdor bo'yicha amallar"
   },
   "users": {
-    "title": "Foydalanuvchilar",
+    "title": "Xodimlar",
     "subtitle": "Yangi foydalanuvchi qo'shish va boshqarish.",
     "editTitle": "Foydalanuvchini tahrirlash",
     "editSubtitle": "{username} — ma'lumotlarni o'zgartiring yoki rolni yangilang.",
     "createButton": "Yangi foydalanuvchi",
     "createTitle": "Yangi foydalanuvchi qo'shish",
     "createDescription": "Tizimga yangi foydalanuvchi qo'shish uchun quyidagi ma'lumotlarni to'ldiring.",
-    "username": "Username *",
+    "username": "Login *",
     "email": "Email",
     "firstName": "Ism",
     "lastName": "Familiya",
@@ -635,9 +710,9 @@
     "emailInvalid": "To'g'ri email kiriting",
     "passwordMin": "Parol kamida 6 ta belgidan iborat bo'lishi kerak",
     "passwordMismatch": "Parollar mos kelmayapti",
-    "roleUser": "User",
-    "roleAdmin": "Admin",
-    "roleSuperAdmin": "Super Admin",
+    "roleUser": "Xodim",
+    "roleAdmin": "Administrator",
+    "roleSuperAdmin": "Bosh administrator",
     "active": "Faol",
     "inactive": "Nofaol",
     "activeHint": "Foydalanuvchi tizimga kirishi mumkin",
@@ -650,10 +725,10 @@
     "columnStatus": "Status",
     "columnCreated": "Yaratilgan",
     "noUsers": "Foydalanuvchilar topilmadi",
-    "activate": "Activate",
-    "deactivate": "Deactivate",
+    "activate": "Faollashtirish",
+    "deactivate": "Faolsizlantirish",
     "edit": "Tahrirlash",
-    "delete": "Delete",
+    "delete": "O'chirish",
     "activated": "Foydalanuvchi faollashtirildi",
     "deactivated": "Foydalanuvchi o'chirildi",
     "statusChangeError": "Status o'zgartirishda xatolik",
@@ -667,7 +742,14 @@
     "openMenu": "Menu ochish",
     "client": "Magazin / Client",
     "selectClient": "Clientni tanlang",
-    "clientHint": "Foydalanuvchi qaysi magazin/clientga tegishli"
+    "clientHint": "Foydalanuvchi qaysi magazin/clientga tegishli",
+    "template": "Tayyor shablon",
+    "templateNone": "Shablonsiz (rol bo'yicha)",
+    "templateSeller": "Sotuvchi: faqat qarz va to'lov qo'shadi",
+    "templateAccountant": "Hisobchi: faqat hisobotlar",
+    "templateHint": "Shablon keraksiz ruxsatlarni o'chiradi. Keyin Ruxsatlar sahifasida o'zgartirish mumkin.",
+    "columnLastLogin": "Oxirgi kirish",
+    "neverLoggedIn": "Hali kirmagan"
   },
   "clients": {
     "pageTitle": "Magazinlar",
@@ -715,7 +797,17 @@
       "company_debts": "Kompaniya qarzlari",
       "company_payments": "Kompaniya to'lovlari",
       "all": "Barcha jadvallar (ZIP)"
-    }
+    },
+    "paidUntil": "To'langan muddat (qaysi kungacha)",
+    "paidUntilHint": "Bo'sh qoldirilsa, to'lov holati kuzatilmaydi.",
+    "growth": "Yangi qarzdorlar (6 oy)",
+    "growthLabel": "Oxirgi 6 oyda {total} ta yangi qarzdor",
+    "payment": "To'lov holati",
+    "lastActivity": "Oxirgi faollik",
+    "paymentNone": "Belgilanmagan",
+    "payment_paid": "{date} gacha to'langan",
+    "payment_dueSoon": "{days} kun qoldi",
+    "payment_overdue": "{days} kun kechikdi"
   },
   "pinGate": {
     "tagline": "Design. Build. Launch. Repeat.",
@@ -753,7 +845,17 @@
     "read": "O'qilgan",
     "typeOverdue": "Muddati o'tgan",
     "typeLimitExceeded": "Limitdan oshdi",
-    "typeHosting": "Hosting eslatma"
+    "typeHosting": "Hosting eslatma",
+    "groupsLabel": "Turlar",
+    "openProfile": "Profilni ochish",
+    "takePayment": "To'lov olish",
+    "group": {
+      "all": "Hammasi",
+      "PAYMENT_REMINDER": "Eslatmalar",
+      "OVERDUE_PAYMENT": "Muddati o'tgan",
+      "DEBT_LIMIT_EXCEEDED": "Limit",
+      "HOSTING_REMINDER": "Hosting"
+    }
   },
   "profile": {
     "title": "Profil sozlamalari",
@@ -764,7 +866,7 @@
     "lastName": "Familiya",
     "firstNamePlaceholder": "Ismingizni kiriting",
     "lastNamePlaceholder": "Familiyangizni kiriting",
-    "username": "Username",
+    "username": "Login",
     "usernamePlaceholder": "Username kiriting",
     "email": "Email",
     "passwordTitle": "Parolni o'zgartirish",
@@ -789,7 +891,39 @@
     "passwordMismatch": "Yangi parollar mos kelmaydi",
     "passwordMin": "Parol kamida 6 ta belgidan iborat bo'lishi kerak",
     "passwordChangeError": "Parolni o'zgartirishda xatolik",
-    "passwordChangeSuccess": "Parol muvaffaqiyatli o'zgartirildi"
+    "passwordChangeSuccess": "Parol muvaffaqiyatli o'zgartirildi",
+    "tabProfile": "Profil",
+    "tabSecurity": "Xavfsizlik",
+    "tabNotifications": "Bildirishnomalar",
+    "tabLanguage": "Til",
+    "languageTitle": "Interfeys tili",
+    "languageDesc": "Tanlangan til eslatmalar va bildirishnomalarda ham ishlatiladi.",
+    "pinTitle": "PIN-kod",
+    "pinDescSet": "Ekranni qulflash uchun 4 xonali PIN o'rnating.",
+    "pinDescChange": "Ekran qulfi PIN-kodini o'zgartiring.",
+    "pinCurrent": "Joriy PIN",
+    "pinNew": "Yangi PIN",
+    "pinConfirm": "Yangi PIN (takror)",
+    "pinChange": "PINni o'zgartirish",
+    "pinSetButton": "PIN o'rnatish",
+    "pinFormat": "PIN 4 ta raqamdan iborat bo'lishi kerak",
+    "pinMismatch": "PINlar bir xil emas",
+    "pinCurrentRequired": "Joriy PINni kiriting",
+    "pinChanged": "PIN o'zgartirildi",
+    "pinSet": "PIN o'rnatildi",
+    "pinError": "PINni saqlab bo'lmadi",
+    "sessionsTitle": "Faol qurilmalar",
+    "sessionsDesc": "Hisobingizga kirgan qurilmalar. Tanimagan qurilmani chiqarib yuboring.",
+    "sessionsSignOutOthers": "Boshqa hamma qurilmalardan chiqish",
+    "sessionsSignOutOthersConfirm": "Bu qurilmadan boshqa hamma qurilmalar tizimdan chiqariladi. Davom etasizmi?",
+    "sessionsSignedOutOthers": "Boshqa qurilmalar chiqarildi",
+    "sessionsSignedOut": "Qurilma chiqarildi",
+    "sessionsError": "Amalni bajarib bo'lmadi",
+    "sessionsThisDevice": "Shu qurilma",
+    "sessionsLastSeen": "Oxirgi faollik: {when}",
+    "sessionsSignOut": "Chiqarish",
+    "sessionsOnlyThis": "Boshqa faol qurilma yo'q.",
+    "sessionsLegacyHint": "Bu qurilma eski usulda kirgan. Qayta kirsangiz, u ham ro'yxatda ko'rinadi."
   },
   "settings": {
     "title": "Sozlamalar",
@@ -803,7 +937,40 @@
     "storeName": "Magazin nomi (chek uchun)",
     "storeNamePlaceholder": "Masalan: Feat Market",
     "currency": "Valyuta",
-    "timeZone": "Vaqt zonasi"
+    "timeZone": "Vaqt zonasi",
+    "countryHint": "Telefon raqamlari shu mamlakat formatida yoziladi.",
+    "logoType": "Faqat PNG, JPG yoki WEBP rasm",
+    "logoTooBig": "Rasm juda katta (150 KB gacha bo'lsin)",
+    "logoRemove": "Olib tashlash",
+    "receiptFooterPlaceholder": "Masalan: Xaridingiz uchun rahmat! Tel: ...",
+    "paymentDetailsPlaceholder": "Masalan: Karta 8600 **** **** 1234 (Ali V.)",
+    "publicHint": "Telefon, havola va rekvizitlar qarzdorning ochiq sahifasida ko'rinadi.",
+    "invalidField": "«{field}» noto'g'ri to'ldirilgan",
+    "section": {
+      "shop": "Magazin",
+      "debts": "Qarz qoidalari",
+      "region": "Hudud",
+      "payments": "To'lovlar",
+      "receipt": "Chek"
+    },
+    "sectionHint": {
+      "shop": "Magazin nomi, mamlakat va aloqa telefoni",
+      "debts": "Qarz limiti va muddati o'tish qoidalari",
+      "region": "Valyuta va vaqt zonasi",
+      "payments": "Mijozlar qanday to'lashi va rekvizitlar",
+      "receipt": "Chek ko'rinishi: logotip va pastki matn"
+    },
+    "logoUpload": "Rasm tanlash (PNG, JPG, WEBP)",
+    "preview": "Chek ko'rinishi",
+    "field": {
+      "country": "Mamlakat",
+      "payment_methods": "Qabul qilinadigan to'lov usullari",
+      "receipt_logo": "Chek logotipi",
+      "receipt_footer": "Chek pastki matni",
+      "shop_phone": "Magazin telefoni",
+      "payment_link": "To'lov havolasi (Click, Payme, Kaspi)",
+      "payment_details": "To'lov rekvizitlari"
+    }
   },
   "company": {
     "addTitle": "Yangi kompaniya",
@@ -896,7 +1063,8 @@
     "receiptDeleteError": "Faylni o'chirishda xatolik",
     "debtDocument": "Qarz hujjati",
     "paymentReceipt": "To'lov cheki",
-    "receiptPreview": "Biriktirilgan fayl"
+    "receiptPreview": "Biriktirilgan fayl",
+    "receiptsForCompany": "{name}: cheklar"
   },
   "dataExport": {
     "exportTitle": "Ma'lumotlarni Export qilish",
@@ -992,7 +1160,8 @@
   "unauthorized": {
     "title": "Kirishga ruxsat yo‘q",
     "description": "Bu sahifani ko‘rish uchun ruxsatingiz yo‘q. Agar bu xato deb hisoblasangiz, administratorga murojaat qiling.",
-    "home": "Bosh sahifaga qaytish"
+    "home": "Bosh sahifaga qaytish",
+    "needPermission": "Bu sahifa uchun «{permission}» ruxsati kerak. Uni magazin administratori berishi mumkin."
   },
   "permissions": {
     "title": "Ruxsatlar",
@@ -1063,7 +1232,87 @@
     "card": "Karta",
     "inactiveTitle": "Havola faol emas",
     "inactiveDescription": "Ulashilgan profil havolasining muddati tugagan yoki havola noto‘g‘ri.",
-    "inactiveHint": "Yangi havola olish uchun do‘kon egasiga murojaat qiling."
+    "inactiveHint": "Yangi havola olish uchun do‘kon egasiga murojaat qiling.",
+    "hello": "Assalomu alaykum, {name}!",
+    "yourDebt": "Sizning qarzingiz",
+    "noDebt": "Sizda qarz yo'q. Rahmat!",
+    "payNow": "To'lash",
+    "callShop": "Do'konga qo'ng'iroq qilish",
+    "paymentDetails": "To'lov rekvizitlari",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "details": "Batafsil",
+    "poweredBy": "EasyDebt orqali yuritiladi"
+  },
+  "status": {
+    "paid": "To'langan",
+    "overdue": "Muddati o'tgan",
+    "overLimit": "Limitdan oshgan",
+    "debtor": "Qarzdor"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "description": "Manzil noto'g'ri yoki sahifa o'chirilgan bo'lishi mumkin.",
+    "home": "Bosh sahifaga qaytish"
+  },
+  "mobileCard": {
+    "select": "{name}ni tanlash",
+    "call": "Qo'ng'iroq qilish",
+    "swipeHint": "o'ngga suring: to'lov · chapga: qarz"
+  },
+  "bulk": {
+    "toolbar": "Tanlanganlar bilan amallar",
+    "selected": "{count} ta tanlandi",
+    "reminder": "Eslatma qo'yish",
+    "tag": "Teg",
+    "share": "Havola yuborish",
+    "export": "Eksport",
+    "delete": "O'chirish",
+    "clear": "Bekor qilish",
+    "error": "Amalni bajarib bo'lmadi",
+    "reminderTitle": "{count} ta qarzdorga eslatma",
+    "reminderDesc": "Belgilangan vaqtda sizga bildirishnoma keladi.",
+    "reminderWhen": "Qachon eslatilsin",
+    "reminderNote": "Izoh (ixtiyoriy)",
+    "reminderDone": "{count} ta eslatma qo'yildi",
+    "save": "Saqlash",
+    "tagTitle": "{count} ta qarzdorga teg",
+    "tagDesc": "Masalan: qo'shni, ustachi, ulgurji. Teg bo'yicha ro'yxatni saralash mumkin.",
+    "tagPlaceholder": "Teg nomi",
+    "tagAdd": "Qo'shish",
+    "tagRemove": "Olib tashlash",
+    "tagAdded": "Teg qo'shildi",
+    "tagRemoved": "Teg olib tashlandi",
+    "shareTitle": "{count} ta havola tayyor",
+    "shareDesc": "Har bir qarzdorga o'z havolasini yuboring yoki hammasini nusxalang.",
+    "shareMessage": "Assalomu alaykum, {name}! Qarzingiz bo'yicha ma'lumot: {url}",
+    "noPhone": "Telefon yo'q",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "copyAll": "Hammasini nusxalash",
+    "copiedAll": "Hamma havolalar nusxalandi",
+    "colName": "Ism",
+    "colPhone": "Telefon",
+    "colAddress": "Manzil",
+    "colDebt": "Qarz",
+    "colTags": "Teglar",
+    "exported": "{count} ta qarzdor eksport qilindi"
+  },
+  "today": {
+    "title": "Bugun qilish kerak",
+    "count": "{count} ta qarzdor",
+    "empty": "Bugunga ish yo'q",
+    "allClear": "Hammasi joyida: eslatmalar, muddatlar va limitlar bo'yicha bugun ish yo'q.",
+    "takePayment": "To'lov olish",
+    "call": "{name}ga qo'ng'iroq qilish",
+    "more": "Yana {count} ta qarzdor bor",
+    "reason": {
+      "reminder": "Eslatma vaqti keldi",
+      "reminderAt": "Eslatma {time}",
+      "dueToday": "Bugun to'lashi kerak",
+      "overdueToday": "Bugun muddati o'tadi",
+      "nearLimit": "Limitga yaqin"
+    }
   },
   "uiVersion": {
     "tryNew": "Yangi dizayn",

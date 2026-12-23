@@ -11,7 +11,8 @@ import NotificationsClient from "./_components/notifications-client";
 export const dynamic = "force-dynamic";
 
 export default async function NotificationsPage({ searchParams }: { searchParams?: Promise<Record<string, string>> }) {
-  if (!(await hasPermission(await getSession(), "notifications.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(await getSession(), "notifications.view")))
+    redirect("/unauthorized?need=notifications.view");
   const params = (await searchParams) ?? {};
   const page = Math.max(parseInt(params.page ?? "1", 10) || 1, 1);
   const pageSize = Math.min(Math.max(parseInt(params.pageSize ?? "10", 10) || 10, 1), 50);
@@ -51,10 +52,14 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       message: string;
       is_read: boolean;
       created_at: string;
+      debtor_external_id?: string | null;
+      debtor_name?: string | null;
+      debtor_total_debt?: number | null;
     }>;
     total: number;
     page: number;
     pageSize: number;
+    unreadByType?: Record<string, number>;
   };
 
   const serialized = data.notifications.map((n) => {
@@ -76,6 +81,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         query={q}
         type={type}
         read={readParam}
+        unreadByType={data.unreadByType ?? {}}
       />
     </Suspense>
   );

@@ -20,9 +20,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     const clientId = requireClientId(session);
-    if (session.role !== "SUPER_ADMIN") {
-      return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
-    }
 
     const { id } = await params;
     const recordId = parseInt(id, 10);
@@ -79,9 +76,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     const clientId = requireClientId(session);
-    if (session.role !== "SUPER_ADMIN") {
-      return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
-    }
 
     const { id } = await params;
     const recordId = parseInt(id, 10);

@@ -396,6 +396,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
     if (error instanceof z.ZodError || error instanceof SyntaxError) {
+      console.log(error.message);
+
       return NextResponse.json({ error: "Invalid import data" }, { status: 400 });
     }
     if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2034"].includes(error.code)) {

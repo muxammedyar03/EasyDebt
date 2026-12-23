@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { domainToViewCompany } from "@/lib/mappers/company.mapper";
 import type { CompanyFilterStatus, CompanySortBy } from "@/types/domain/company.domain";
 import { CompaniesClient } from "./_components/companies-client";
-import { RecentActions } from "../default/_components/recent-actions";
+import { RecentActions } from "../_home/recent-actions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -22,7 +22,7 @@ export default async function MyDebtsPage({
 }) {
   const session = await getSession();
   if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "companies.view"))) redirect("/unauthorized");
+  if (!(await hasPermission(session, "companies.view"))) redirect("/unauthorized?need=companies.view");
   const clientId = requireClientId(session);
   const t = await getTranslations("myDebts");
   const params = await searchParams;

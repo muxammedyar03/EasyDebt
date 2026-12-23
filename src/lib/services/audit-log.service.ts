@@ -176,7 +176,7 @@ function fullName(firstName: string, lastName: string): string {
 function debtorSubject(firstName: string, lastName: string, externalId: string): AuditSubject {
   return {
     name: fullName(firstName, lastName),
-    href: `/dashboard/default/debitor/${externalId}`,
+    href: `/dashboard/debtors/${externalId}`,
   };
 }
 

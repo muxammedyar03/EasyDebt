@@ -14,12 +14,16 @@ import { getApiErrorMessage } from "@/lib/errors";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { debtorService } from "@/lib/services/debtor.service";
+import { normalizeTags } from "@/lib/debtors/tags";
 
 const updateDebtorSchema = z.object({
   first_name: z.string().min(1).optional(),
   last_name: z.string().min(1).optional(),
   phone_number: z.string().nullable().optional(),
   address: z.string().nullable().optional(),
+  debt_limit: z.number().positive().max(99_999_999).nullable().optional(),
+  note: z.string().max(2000).nullable().optional(),
+  tags: z.array(z.string().trim().min(1).max(32)).max(10).optional(),
 });
 
 // GET single debtor
@@ -72,6 +76,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const body = await request.json();
     const validatedData = updateDebtorSchema.parse(body);
+    // Each optional field is guarded by its own shop-level switch on the permissions page.
+    for (const [field, key] of [
+      ["debt_limit", "debtors.own-limit"],
+      ["note", "debtors.notes"],
+      ["tags", "debtors.tags"],
+    ] as const) {
+      if (validatedData[field] !== undefined && !(await hasPermission(session, key)))
+        return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
+    }
 
     const updated = await debtorService.update(
       clientId,
@@ -81,13 +94,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         lastName: validatedData.last_name,
         phoneNumber: validatedData.phone_number,
         address: validatedData.address,
+        debtLimit: validatedData.debt_limit,
+        note: validatedData.note === undefined ? undefined : validatedData.note?.trim() || null,
+        tags: validatedData.tags === undefined ? undefined : normalizeTags(validatedData.tags),
       },
       session.userId,
     );
 
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
-    revalidatePath(`/dashboard/default/debitor/${updated.externalId}`);
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/debtors/${updated.externalId}`);
 
     return NextResponse.json(updated);
   } catch (error) {
@@ -148,8 +164,8 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     revalidatePath("/dashboard/debtors");
-    revalidatePath("/dashboard/default");
-    revalidatePath(`/dashboard/default/debitor/${debtor.externalId}`);
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/debtors/${debtor.externalId}`);
 
     return NextResponse.json({ message: "Qarzdor o'chirildi" });
   } catch (error) {

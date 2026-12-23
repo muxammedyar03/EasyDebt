@@ -3,6 +3,7 @@ import { NotificationType } from "@prisma/client";
 import { Check, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { NotificationItem } from "./notifications-client";
+import { NotificationActions } from "./notification-actions";
 import { cn } from "@/lib/utils";
 
 export function NotificationCardMobile({
@@ -63,6 +64,7 @@ export function NotificationCardMobile({
             {n.message}
           </div>
           <div className={`mt-0.5 text-xs ${n.is_read ? "text-muted-foreground" : ""}`}>{n.created_at_text}</div>
+          <NotificationActions n={n} compact />
         </div>
       </div>
 

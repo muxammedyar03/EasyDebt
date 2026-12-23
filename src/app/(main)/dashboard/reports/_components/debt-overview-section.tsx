@@ -1,8 +1,7 @@
 import { formatMoney, type CurrencyCode } from "@/lib/shop-locale";
 import { getTranslations } from "next-intl/server";
-import { ArrowDownRight, ArrowUpRight, Gauge, Minus, Scale } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { DebtPeriodComparison } from "@/lib/services/debtor-report.service";
 
@@ -13,18 +12,7 @@ type Props = {
 };
 
 /** Green when the change is the good direction for that figure, red when not, grey when flat. */
-function Delta({
-  value,
-  good,
-  unit = "%",
-  label,
-}: {
-  value: number | null;
-  good: "down" | "up";
-  unit?: "%" | "pp";
-  label: string;
-}) {
-  if (value === null) return <span className="text-muted-foreground text-xs">{label}</span>;
+function Delta({ value, good, unit = "%" }: { value: number; good: "down" | "up"; unit?: "%" | "pp" }) {
   const up = value > 0;
   const flat = value === 0;
   const isGood = flat ? null : up === (good === "up");
@@ -32,7 +20,7 @@ function Delta({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 text-xs font-medium tabular-nums",
+        "inline-flex items-center gap-0.5 font-medium tabular-nums",
         isGood === null ? "text-muted-foreground" : isGood ? "text-green-600" : "text-red-600",
       )}
     >
@@ -44,71 +32,59 @@ function Delta({
   );
 }
 
+function Stat({
+  label,
+  value,
+  hint,
+  title,
+  children,
+}: {
+  label: React.ReactNode;
+  value: string;
+  hint?: string;
+  title?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="md:bg-card px-4 py-3 md:rounded-xl md:border" title={title}>
+      <div className="text-muted-foreground flex items-baseline justify-between gap-2 text-sm">{label}</div>
+      <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div>
+      <div className="text-muted-foreground mt-1 flex min-h-4 flex-wrap items-center gap-1.5 text-xs">
+        {children}
+        {hint ? <span>{hint}</span> : null}
+      </div>
+    </div>
+  );
+}
+
 export async function DebtOverviewSection({ period, weekly, currency }: Props) {
   const t = await getTranslations("reports.overview");
   const money = (n: number) => formatMoney(n, currency);
   const { current } = period;
-  const vs = t("vsPrevious");
-  const noPrev = t("noPrevious");
-
-  const weeklyLine = (value: number | null, key: "weeklyDebts" | "weeklyPayments") => {
-    if (value === null) return null;
-    if (value === 0) return t(`${key}Same`);
-    return t(key, { percent: Math.abs(value), direction: value > 0 ? "up" : "down" });
-  };
 
   return (
-    <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <Card className="gap-2 py-4">
-        <CardHeader className="gap-1">
-          <CardDescription className="flex items-center gap-2">
-            <Scale className="size-4" />
-            {t("closingDebt")}
-          </CardDescription>
-          <CardTitle className="text-2xl tabular-nums">{money(current.closing)}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <p className="text-muted-foreground text-xs">{t("openingLine", { amount: money(current.opening) })}</p>
-          <Delta value={period.closingChange} good="down" label={noPrev} />{" "}
-          <span className="text-muted-foreground text-xs">{period.closingChange !== null ? vs : ""}</span>
-        </CardContent>
-      </Card>
-
-      <Card className="gap-2 py-4">
-        <CardHeader className="gap-1">
-          <CardDescription className="flex items-center gap-2">
-            <Gauge className="size-4" />
-            {t("efficiency")}
-          </CardDescription>
-          <CardTitle className="text-2xl tabular-nums">
-            {current.efficiency === null ? "—" : `${current.efficiency}%`}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <p className="text-muted-foreground text-xs">{t("efficiencyHint")}</p>
-          <Delta value={period.efficiencyDelta} good="up" unit="pp" label={noPrev} />{" "}
-          <span className="text-muted-foreground text-xs">{period.efficiencyDelta !== null ? vs : ""}</span>
-        </CardContent>
-      </Card>
-
-      <Card className="gap-2 py-4">
-        <CardHeader className="gap-1">
-          <CardTitle className="text-base">{t("weeklyTitle")}</CardTitle>
-          <CardDescription>
-            {weekly.current.from} – {weekly.current.to}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-1 text-sm">
-          {/* {weeklyLines.length === 0 ? (
-            <p className="text-muted-foreground">{t("weeklyNoData")}</p>
-          ) : (
-            weeklyLines.map((line) => <p key={line}>{line}</p>)
-          )} */}
-          <p className="text-foreground">
-            {t("weeklyClosing", { now: money(weekly.current.closing), before: money(weekly.previous.closing) })}
-          </p>
-        </CardContent>
-      </Card>
+    <section className="bg-card grid divide-y rounded-xl border md:grid-cols-3 md:gap-3 md:divide-y-0 md:rounded-none md:border-0 md:bg-transparent">
+      <Stat
+        label={t("closingDebt")}
+        value={money(current.closing)}
+        title={t("openingLine", { amount: money(current.opening) })}
+        hint={period.closingChange !== null ? t("vsPrevious") : t("noPrevious")}
+      >
+        {period.closingChange !== null && <Delta value={period.closingChange} good="down" />}
+      </Stat>
+      <Stat
+        label={t("efficiency")}
+        value={current.efficiency === null ? "—" : `${current.efficiency}%`}
+        title={t("efficiencyHint")}
+        hint={period.efficiencyDelta !== null ? t("vsPrevious") : t("noPrevious")}
+      >
+        {period.efficiencyDelta !== null && <Delta value={period.efficiencyDelta} good="up" unit="pp" />}
+      </Stat>
+      <Stat
+        label={t("weeklyTitle")}
+        value={money(weekly.current.closing)}
+        hint={t("weeklyBefore", { amount: money(weekly.previous.closing) })}
+      />
     </section>
   );
 }

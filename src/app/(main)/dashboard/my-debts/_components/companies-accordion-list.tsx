@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { Badge } from "@/components/ui/badge";
+import { DebtStatusBadge, getDebtStatus } from "@/components/status/debt-status-badge";
 import { Button } from "@/components/ui/button";
 import { AddCompanyDebtDialog } from "@/features/create-company-debt";
 import { AddCompanyPaymentDialog } from "@/features/make-company-payment";
@@ -116,12 +116,10 @@ function CompanyAccordionItem({
           {company.phoneDisplay || company.phoneNumber || "Telefon yo'q"}
         </p>
       </div>
-      <Badge
-        className={`col-span-6 justify-self-end xl:col-span-1 xl:justify-self-start ${company.statusBadge.label === "Qarzdor" ? "border-red-500/50 bg-red-600/10 py-1 text-red-700" : "border-green-500/50 bg-green-600/10 py-1 text-green-700"}`}
-        variant={"default"}
-      >
-        {company.statusBadge.label}
-      </Badge>
+      <DebtStatusBadge
+        status={getDebtStatus({ totalDebt: company.totalDebt, isOverdue: company.isOverdue })}
+        className="col-span-6 justify-self-end xl:col-span-1 xl:justify-self-start"
+      />
       <p className="col-span-12 text-base font-bold tabular-nums sm:col-span-6 xl:col-span-3 xl:text-center">
         {money(company.totalDebt)}
       </p>
