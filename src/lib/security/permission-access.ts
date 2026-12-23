@@ -8,6 +8,8 @@ import {
   type PermissionKey,
 } from "./permission-catalog";
 
+export type { PermissionKey };
+
 /** Read current grants on each protected request so revocation takes effect without re-login. */
 export async function hasPermission(session: JWTPayload | null, key: PermissionKey): Promise<boolean> {
   if (!session || !isPermissionKey(key)) return false;
