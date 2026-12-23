@@ -1,29 +1,41 @@
 import { NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { runCustomMigrations } from "@/lib/migrations";
 
 /**
  * Migration API Endpoint
  *
- * Security: Requires MIGRATION_SECRET in production
+ * Security: Requires MIGRATION_SECRET in production (Authorization header, timing-safe)
  *
  * Usage:
  *   curl -X POST https://your-domain.com/api/migrate \
- *     -H "Content-Type: application/json" \
- *     -d '{"authorization": "your-secret"}'
+ *     -H "Authorization: Bearer your-secret"
  */
 export async function POST(request: Request) {
   // Security check for production
   if (process.env.NODE_ENV === "production") {
-    try {
-      const body = await request.json();
-      const { authorization } = body;
+    const migrationSecret = process.env.MIGRATION_SECRET;
+    if (!migrationSecret) {
+      console.error("[api/migrate] MIGRATION_SECRET is not set");
+      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+    }
 
-      if (!authorization || authorization !== process.env.MIGRATION_SECRET) {
+    const authHeader = request.headers.get("authorization");
+    if (!authHeader) {
+      return NextResponse.json({ error: "Unauthorized - Missing authorization header" }, { status: 401 });
+    }
+
+    try {
+      const token = authHeader.replace("Bearer ", "");
+      const tokenBuffer = Buffer.from(token);
+      const secretBuffer = Buffer.from(migrationSecret);
+      const isValid = tokenBuffer.length === secretBuffer.length && timingSafeEqual(tokenBuffer, secretBuffer);
+      if (!isValid) {
         return NextResponse.json({ error: "Unauthorized - Invalid migration secret" }, { status: 401 });
       }
     } catch {
-      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+      return NextResponse.json({ error: "Unauthorized - Invalid authorization header" }, { status: 401 });
     }
   }
 

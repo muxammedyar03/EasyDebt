@@ -1,9 +1,17 @@
 import { jwtVerify } from "jose";
 import { NextResponse, type NextRequest } from "next/server";
+import { getJwtKey } from "@/lib/security/secrets";
 
 const GUEST_SESSION_COOKIE = "guest-demo-session";
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || "your-secret-key-change-this-in-production");
+function getJwtSecret(): Uint8Array {
+  try {
+    return getJwtKey();
+  } catch (error) {
+    console.error("[auth-middleware] JWT_SECRET configuration error:", error);
+    throw error;
+  }
+}
 
 function clearSessionCookies(response: NextResponse) {
   response.cookies.set("auth-token", "", { path: "/", maxAge: 0 });
@@ -18,7 +26,7 @@ export async function authMiddleware(req: NextRequest) {
   let isAuthenticated = false;
   if (token) {
     try {
-      await jwtVerify(token, JWT_SECRET);
+      await jwtVerify(token, getJwtSecret());
       isAuthenticated = true;
     } catch (error) {
       console.error("Invalid token:", error);

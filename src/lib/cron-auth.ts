@@ -1,16 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 
 /**
  * Cron API himoyasi
  *
  * API key orqali tekshiradi:
  * - Header: Authorization: Bearer <CRON_SECRET>
- * - Query: ?key=<CRON_SECRET>
  *
- * Environment variable: CRON_SECRET
+ * Environment variable: CRON_SECRET (minimum 32 characters)
  *
  * Development mode'da: CRON_SECRET talab qilinmaydi (test qilish uchun)
- * Production mode'da: CRON_SECRET majburiy
+ * Production mode'da: CRON_SECRET majburiy (Authorization header'dan olinadi, timing-safe)
+ *
+ * Query parameters'da secret qo'yilmaydi (logs'ga chiqmasligi uchun)
  */
 export function verifyCronAuth(request: NextRequest): { authorized: boolean; error?: NextResponse } {
   const isDevelopment = process.env.NODE_ENV === "development";
@@ -31,19 +33,19 @@ export function verifyCronAuth(request: NextRequest): { authorized: boolean; err
     };
   }
 
-  // Authorization header tekshirish
+  // Authorization header tekshirish (timing-safe)
   const authHeader = request.headers.get("authorization");
   if (authHeader) {
     const token = authHeader.replace("Bearer ", "");
-    if (token === cronSecret) {
-      return { authorized: true };
+    try {
+      const tokenBuffer = Buffer.from(token);
+      const secretBuffer = Buffer.from(cronSecret);
+      if (tokenBuffer.length === secretBuffer.length && timingSafeEqual(tokenBuffer, secretBuffer)) {
+        return { authorized: true };
+      }
+    } catch {
+      // Timing-safe comparison failed or buffer creation failed
     }
-  }
-
-  // Query parameter tekshirish (?key=...)
-  const keyParam = request.nextUrl.searchParams.get("key");
-  if (keyParam === cronSecret) {
-    return { authorized: true };
   }
 
   // Ruxsat berilmadi
