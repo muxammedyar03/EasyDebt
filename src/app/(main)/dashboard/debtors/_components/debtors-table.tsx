@@ -34,7 +34,6 @@ import { DebtorsTablePagination } from "./debtors-table-pagination";
 import { DebtorsTableToolbar } from "./debtors-table-toolbar";
 import { ExportImportDialog } from "./export-import-dialog";
 import { BulkActionsBar } from "./bulk-actions-bar";
-import { DebtorsExtraFilters } from "./debtors-extra-filters";
 
 interface DebtorsTableProps {
   debtors: DebtorView[];
@@ -270,13 +269,7 @@ export function DebtorsTable({
         />
 
         <DebtorsTableFilters isMobile={isMobile} statusValue={statusFilter} onStatusChange={handleStatusFilter} />
-        <DebtorsExtraFilters
-          rating={searchParams?.get("rating") ?? "all"}
-          tag={searchParams?.get("tag") ?? "all"}
-          knownTags={knownTags}
-          onChange={(updates) => setFilterParams(updates)}
-        />
-        <DebtorsAdvancedFilters searchParams={searchParams} onChange={setFilterParams} />
+        <DebtorsAdvancedFilters searchParams={searchParams} knownTags={knownTags} onChange={setFilterParams} />
 
         <DebtorsTablePagination
           className="md:hidden"

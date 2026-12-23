@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import CashClient from "../cash-client";
+import { PeriodControls } from "../period-controls";
 import type { CashReport } from "@/lib/services/reports.service";
 const replace = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: jest.fn() }) }));
@@ -33,10 +34,13 @@ it("uses full server counts, paginates via URL and resets pages when the period 
     "/dashboard/reports?date=2026-01-10&range=daily&paymentsPage=3&debtsPage=1",
     { scroll: false },
   );
+});
+
+it("moves the period from the period controls and resets list pages", () => {
+  render(<PeriodControls date="2026-01-10" range="daily" timeZone="Asia/Tashkent" />);
   fireEvent.click(screen.getByRole("button", { name: "monthly" }));
   expect(replace).toHaveBeenLastCalledWith(
     "/dashboard/reports?date=2026-01-10&range=month&paymentsPage=1&debtsPage=1",
     { scroll: false },
   );
-  expect(screen.getByRole("link", { name: "exportCsv" }).getAttribute("href")).toContain("date=2026-01-10&range=daily");
 });

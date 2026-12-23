@@ -33,21 +33,28 @@ export default async function DebtorsPage({
   const params = await searchParams;
   const canRatings = await hasPermission(session, "customers.view");
   const view = params.view === "ratings" && canRatings ? "ratings" : "list";
+  const canViewAudit = await hasPermission(session, "audit.view");
   if (view === "ratings") {
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <DebtorsViewTabs view="ratings" canRatings />
+      <div className={canViewAudit ? "grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]" : ""}>
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold">{t("title")}</h1>
+            <DebtorsViewTabs view="ratings" canRatings />
+          </div>
+          <RatingsView clientId={clientId} params={params} />
         </div>
-        <RatingsView clientId={clientId} params={params} />
+        {canViewAudit && (
+          <aside className="hidden 2xl:block">
+            <RecentActions />
+          </aside>
+        )}
       </div>
     );
   }
   const page = Number(params.page) || 1;
   const limit = Number(params.limit) || 10;
   const debtLimit = await debtService.debtLimit(clientId);
-  const canViewAudit = await hasPermission(session, "audit.view");
   const { filters, sortBy, sortOrder } = parseDebtorListParams(params, debtLimit);
 
   const debtorsFromService = await debtorService.findMany(clientId, filters, { page, limit, sortBy, sortOrder });

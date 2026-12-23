@@ -73,7 +73,7 @@ export default async function Page() {
         />
 
         {/* Statistics cards, with today's to-do list next to them on wide screens */}
-        <div className={today ? "grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]" : undefined}>
+        <div className={today ? "grid gap-4 xl:grid-cols-[minmax(0,1fr)]" : undefined}>
           <SectionCards stats={stats} />
           {today && <TodayWidget items={today.items} total={today.total} />}
         </div>

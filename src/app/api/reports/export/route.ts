@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { requireClientId, TenantError } from "@/lib/tenant";
 import { parseReportQuery } from "@/lib/report-query";
-import { REPORT_CSV_HEADER, reportCsvRows } from "@/lib/report-csv";
+import * as ExcelJS from "exceljs";
+import { getLocale, getTranslations } from "next-intl/server";
 import { reportsService } from "@/lib/services/reports.service";
 
 export const runtime = "nodejs";
@@ -31,39 +32,53 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid report period" }, { status: 400 });
   }
-  const stream = new TransformStream<Uint8Array, Uint8Array>();
-  const writer = stream.writable.getWriter();
-  const encoder = new TextEncoder();
-  const abort = () => {
-    void writer.abort(new Error("Export cancelled")).catch(() => undefined);
+  const t = await getTranslations("reports.excel");
+  const tPayment = await getTranslations("payment");
+  const locale = await getLocale();
+  const dateLocale = locale === "ru" ? "ru-RU" : "uz-UZ";
+  const payments: (string | number)[][] = [];
+  const debts: (string | number)[][] = [];
+  const methodLabel = (type: string | null) =>
+    type === "CARD" ? tPayment("card") : type === "CLICK" ? tPayment("click") : tPayment("cash");
+  try {
+    await reportsService.exportReport(
+      clientId,
+      query,
+      async (rows) => {
+        for (const row of rows) {
+          const date = new Date(row.created_at).toLocaleString(dateLocale, { timeZone });
+          const amount = Number(row.amount);
+          if (row.kind === "payment")
+            payments.push([date, row.debtor_name, amount, methodLabel(row.payment_type), row.note ?? ""]);
+          else debts.push([date, row.debtor_name, amount, row.note ?? ""]);
+        }
+      },
+      timeZone,
+    );
+  } catch {
+    // Never present a truncated financial export as complete.
+    return NextResponse.json({ error: "Report export failed" }, { status: 500 });
+  }
+
+  const workbook = new ExcelJS.Workbook();
+  const addSheet = (name: string, headers: string[], rows: (string | number)[][]) => {
+    const sheet = workbook.addWorksheet(name);
+    sheet.addRow(headers);
+    sheet.getRow(1).font = { bold: true };
+    rows.forEach((row) => sheet.addRow(row));
+    headers.forEach((header, index) => {
+      const widest = Math.max(header.length, ...rows.map((row) => String(row[index] ?? "").length));
+      sheet.getColumn(index + 1).width = Math.min(Math.max(widest + 2, 12), 48);
+    });
   };
-  const timeout = setTimeout(abort, 60_000);
-  request.signal.addEventListener("abort", abort, { once: true });
-  if (request.signal.aborted) abort();
-  void (async () => {
-    try {
-      await writer.write(encoder.encode(REPORT_CSV_HEADER));
-      await reportsService.exportReport(
-        clientId,
-        query,
-        async (rows) => {
-          await writer.write(encoder.encode(reportCsvRows(rows)));
-        },
-        timeZone,
-      );
-      await writer.close();
-    } catch {
-      // Fail the download, never present a truncated financial export as complete.
-      await writer.abort(new Error("Report export failed")).catch(() => undefined);
-    } finally {
-      clearTimeout(timeout);
-      request.signal.removeEventListener("abort", abort);
-    }
-  })();
-  return new Response(stream.readable, {
+  addSheet(t("sheetPayments"), [t("date"), t("debtor"), t("amount"), t("method"), t("note")], payments);
+  addSheet(t("sheetDebts"), [t("date"), t("debtor"), t("amount"), t("note")], debts);
+  const buffer = await workbook.xlsx.writeBuffer();
+
+  return new Response(buffer, {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="cash-report-${query.date}-${query.range}.csv"`,
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="report-${query.date}-${query.range}.xlsx"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

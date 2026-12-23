@@ -499,9 +499,19 @@
       "weeklyPayments": "Olingan to'lovlar oldingi 7 kunga nisbatan {percent}% {direction, select, up {ko'p} other {kam}}.",
       "weeklyPaymentsSame": "Olingan to'lovlar oldingi 7 kundagi bilan bir xil.",
       "weeklyNoData": "Oldingi 7 kun uchun taqqoslash ma'lumoti yo'q.",
+      "weeklyBefore": "7 kun oldin: {amount}",
       "weeklyClosing": "Umumiy qarz hozir {now}, 7 kun oldin {before} edi."
     },
-    "exportCsv": "CSV eksport",
+    "exportExcel": "Excel yuklab olish",
+    "excel": {
+      "sheetPayments": "To'lovlar",
+      "sheetDebts": "Qarzlar",
+      "date": "Sana",
+      "debtor": "Qarzdor",
+      "amount": "Summa",
+      "method": "To'lov usuli",
+      "note": "Izoh"
+    },
     "debtsAndPayments": "Qarz va to'lovlar",
     "reportsTab": "Hisobotlar",
     "debtsPaymentsList": "Vaqt boyicha qarz va to'lovlar ro'yxati",
@@ -936,6 +946,22 @@
     "paymentDetailsPlaceholder": "Masalan: Karta 8600 **** **** 1234 (Ali V.)",
     "publicHint": "Telefon, havola va rekvizitlar qarzdorning ochiq sahifasida ko'rinadi.",
     "invalidField": "«{field}» noto'g'ri to'ldirilgan",
+    "section": {
+      "shop": "Magazin",
+      "debts": "Qarz qoidalari",
+      "region": "Hudud",
+      "payments": "To'lovlar",
+      "receipt": "Chek"
+    },
+    "sectionHint": {
+      "shop": "Magazin nomi, mamlakat va aloqa telefoni",
+      "debts": "Qarz limiti va muddati o'tish qoidalari",
+      "region": "Valyuta va vaqt zonasi",
+      "payments": "Mijozlar qanday to'lashi va rekvizitlar",
+      "receipt": "Chek ko'rinishi: logotip va pastki matn"
+    },
+    "logoUpload": "Rasm tanlash (PNG, JPG, WEBP)",
+    "preview": "Chek ko'rinishi",
     "field": {
       "country": "Mamlakat",
       "payment_methods": "Qabul qilinadigan to'lov usullari",

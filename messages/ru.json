@@ -499,9 +499,19 @@
       "weeklyPayments": "Платежей получено на {percent}% {direction, select, up {больше} other {меньше}}, чем за предыдущие 7 дней.",
       "weeklyPaymentsSame": "Платежей получено столько же, сколько за предыдущие 7 дней.",
       "weeklyNoData": "Нет данных за предыдущие 7 дней для сравнения.",
+      "weeklyBefore": "7 дней назад: {amount}",
       "weeklyClosing": "Общий долг сейчас {now}, 7 дней назад было {before}."
     },
-    "exportCsv": "Экспорт CSV",
+    "exportExcel": "Скачать Excel",
+    "excel": {
+      "sheetPayments": "Платежи",
+      "sheetDebts": "Долги",
+      "date": "Дата",
+      "debtor": "Должник",
+      "amount": "Сумма",
+      "method": "Способ оплаты",
+      "note": "Комментарий"
+    },
     "debtsAndPayments": "Долги и платежи",
     "reportsTab": "Отчёты",
     "debtsPaymentsList": "Список долгов и платежей по времени",
@@ -936,6 +946,22 @@
     "paymentDetailsPlaceholder": "Например: Карта 8600 **** **** 1234 (Али В.)",
     "publicHint": "Телефон, ссылка и реквизиты видны должнику на его открытой странице.",
     "invalidField": "Поле «{field}» заполнено неверно",
+    "section": {
+      "shop": "Магазин",
+      "debts": "Правила долга",
+      "region": "Регион",
+      "payments": "Оплата",
+      "receipt": "Чек"
+    },
+    "sectionHint": {
+      "shop": "Название магазина, страна и контактный телефон",
+      "debts": "Лимит долга и правила просрочки",
+      "region": "Валюта и часовой пояс",
+      "payments": "Как клиенты платят и реквизиты",
+      "receipt": "Внешний вид чека: логотип и нижний текст"
+    },
+    "logoUpload": "Выбрать изображение (PNG, JPG, WEBP)",
+    "preview": "Предпросмотр чека",
     "field": {
       "country": "Страна",
       "payment_methods": "Принимаемые способы оплаты",

@@ -7,26 +7,22 @@ import { cn } from "@/lib/utils";
 export type PaymentRating = "high" | "medium" | "critical";
 
 const TONE: Record<PaymentRating, string> = {
-  high: "border-green-600/30 bg-green-600/10 text-green-700 dark:text-green-400",
-  medium: "border-amber-600/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
-  critical: "border-red-600/30 bg-red-600/10 text-red-700 dark:text-red-400",
+  high: "bg-green-600",
+  medium: "bg-amber-500",
+  critical: "bg-red-600",
 };
 
 /** Payment rating shown in the debtors table and on cards: good, average or bad payer. */
 export function RatingBadge({ rating, className }: { rating?: PaymentRating; className?: string }) {
-  const t = useTranslations("rating");
   if (!rating) return <span className="text-muted-foreground">—</span>;
-  const label = rating === "high" ? t("good") : rating === "medium" ? t("average") : t("bad");
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center rounded-full border px-2 text-xs font-medium",
+        "inline-flex h-5 w-5 items-center rounded-full border px-2 text-xs font-medium",
         TONE[rating],
         className,
       )}
-    >
-      {label}
-    </span>
+    ></span>
   );
 }
 
