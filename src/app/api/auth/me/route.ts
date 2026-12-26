@@ -1,19 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { prisma } from "@/lib/prisma";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET() {
+export const GET = withApi({ permission: null }, async (request, { session }) => {
   try {
-    const session = await getSession();
-
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
-
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
       select: {
@@ -43,4 +34,4 @@ export async function GET() {
     console.error("Get user error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});

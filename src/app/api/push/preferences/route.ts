@@ -1,10 +1,9 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+
 import { prisma } from "@/lib/prisma";
 import type { NotificationType } from "@/lib/notifications";
+import { withApi } from "@/lib/security/guard";
 
 const notificationTypes: NotificationType[] = [
   "OVERDUE_PAYMENT",
@@ -24,17 +23,8 @@ const updatePreferencesSchema = z.object({
  * GET /api/push/preferences
  * Get user's push notification preferences
  */
-export async function GET() {
+export const GET = withApi({ permission: "push-settings.view" }, async (_request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "push-settings.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session || !session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
-
     const userPushPreferences = (
       prisma as { userPushPreferences?: { findUnique: (args: unknown) => Promise<unknown | null> } }
     ).userPushPreferences;
@@ -61,22 +51,14 @@ export async function GET() {
     console.error("Error getting push preferences:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
-}
+});
 
 /**
  * POST /api/push/preferences
  * Update user's push notification preferences
  */
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "push-settings.manage" }, async (request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "push-settings.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session || !session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
     if (!(prisma as { userPushPreferences?: unknown }).userPushPreferences) {
       return NextResponse.json({ error: "Push preferences not available" }, { status: 503 });
     }
@@ -111,4 +93,4 @@ export async function POST(request: NextRequest) {
     console.error("Error updating push preferences:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
-}
+});

@@ -1,22 +1,10 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { prisma } from "@/lib/prisma";
+import { withApi } from "@/lib/security/guard";
 
-export async function PUT(request: NextRequest) {
+export const PUT = withApi({ permission: "profile.edit" }, async (request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "profile.edit")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
-
     const body = await request.json();
     const { first_name, last_name, username, email } = body;
 
@@ -69,4 +57,4 @@ export async function PUT(request: NextRequest) {
     console.error("Profile update error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});

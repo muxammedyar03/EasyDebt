@@ -1,21 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { createRequiredAuditLog } from "@/lib/audit";
-import { getSession, setAuthCookie, signToken } from "@/lib/auth";
+import { setAuthCookie, signToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withApi } from "@/lib/security/guard";
 
 const changeClientSchema = z.object({
   clientId: z.number().int().positive(),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withApi({ permission: null, tenant: false }, async (req, { session }) => {
   try {
-    const session = await getSession();
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     if (session.role !== "SUPER_ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -72,4 +68,4 @@ export async function POST(req: NextRequest) {
     console.error("Change client error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});

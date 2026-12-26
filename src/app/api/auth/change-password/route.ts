@@ -1,20 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
-import { getSession, signToken, setAuthCookie } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+import { signToken, setAuthCookie } from "@/lib/auth";
+
 import { prisma } from "@/lib/prisma";
+import { withApi } from "@/lib/security/guard";
 
-export async function PUT(request: NextRequest) {
+export const PUT = withApi({ permission: null }, async (request, { session }) => {
   try {
-    const session = await getSession();
-
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
-
     const body = await request.json();
     const { current_password, new_password } = body;
 
@@ -59,4 +52,4 @@ export async function PUT(request: NextRequest) {
     console.error("Password change error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});

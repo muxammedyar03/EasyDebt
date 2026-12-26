@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { createRequiredAuditLog } from "@/lib/audit";
-import { getSession, SESSION_TTL_MS, setAuthCookie, signToken } from "@/lib/auth";
+import { SESSION_TTL_MS, setAuthCookie, signToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { requireClientId } from "@/lib/tenant";
+import { withApi } from "@/lib/security/guard";
 
 export const dynamic = "force-dynamic";
 
 /** Devices signed in to the current user's account, newest activity first. */
-export async function GET() {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+export const GET = withApi({ permission: null }, async (_request, { session }) => {
   const since = new Date(Date.now() - SESSION_TTL_MS);
   const rows = await prisma.userSession.findMany({
     where: { user_id: session.userId, revoked_at: null, last_seen_at: { gte: since } },
@@ -30,13 +28,10 @@ export async function GET() {
       current: row.id === session.sessionId,
     })),
   });
-}
+});
 
 /** Sign out every other device, including old tokens that predate device tracking. */
-export async function DELETE() {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const clientId = requireClientId(session);
+export const DELETE = withApi({ permission: null }, async (_request, { session, clientId }) => {
   const now = new Date();
   const revoked = await prisma.$transaction(async (tx) => {
     const result = await tx.userSession.updateMany({
@@ -63,4 +58,4 @@ export async function DELETE() {
   // Keep this device signed in with a fresh token.
   await setAuthCookie(await signToken(session));
   return NextResponse.json({ ok: true, revoked });
-}
+});

@@ -1,9 +1,8 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+
 import { paymentReminderService } from "@/lib/services/payment-reminder.service";
+import { withApi } from "@/lib/security/guard";
 
 const createReminderSchema = z.object({
   debtor_id: z.number().int().positive("Qarzdor ID noto'g'ri"),
@@ -22,17 +21,8 @@ const querySchema = z.object({
  * GET /api/payment-reminders
  * List payment reminders with optional filters
  */
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "reminders.view" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "reminders.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const { searchParams } = new URL(request.url);
     const params = querySchema.parse({
       debtor_id: searchParams.get("debtor_id") ?? undefined,
@@ -58,23 +48,14 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching payment reminders:", error);
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});
 
 /**
  * POST /api/payment-reminders
  * Create a new payment reminder
  */
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "reminders.manage" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "reminders.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const body = await request.json();
     const validatedData = createReminderSchema.parse(body);
 
@@ -94,4 +75,4 @@ export async function POST(request: NextRequest) {
     console.error("Error creating payment reminder:", error);
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});

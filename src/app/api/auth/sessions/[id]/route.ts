@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { createRequiredAuditLog } from "@/lib/audit";
-import { getSession } from "@/lib/auth";
+
 import { prisma } from "@/lib/prisma";
-import { requireClientId } from "@/lib/tenant";
+import { withApi } from "@/lib/security/guard";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Sign one of the current user's devices out. Its next request is rejected. */
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const clientId = requireClientId(session);
+export const DELETE = withApi<{ id: string }>({ permission: null }, async (_request, { session, clientId, params }) => {
   const { id } = await params;
   if (!UUID.test(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (id === session.sessionId)
@@ -36,4 +33,4 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   });
   if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ ok: true });
-}
+});

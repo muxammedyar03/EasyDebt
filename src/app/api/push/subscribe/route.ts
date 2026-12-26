@@ -1,9 +1,8 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+
 import { prisma } from "@/lib/prisma";
+import { withApi } from "@/lib/security/guard";
 
 const subscribeSchema = z.object({
   endpoint: z.string().url(),
@@ -17,16 +16,8 @@ const subscribeSchema = z.object({
  * POST /api/push/subscribe
  * Subscribe user to push notifications
  */
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "push-settings.manage" }, async (request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "push-settings.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session || !session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
     if (!(prisma as { pushSubscription?: unknown }).pushSubscription) {
       return NextResponse.json({ error: "Push notifications not available" }, { status: 503 });
     }
@@ -74,22 +65,14 @@ export async function POST(request: NextRequest) {
     console.error("Error subscribing to push notifications:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
-}
+});
 
 /**
  * DELETE /api/push/subscribe
  * Unsubscribe user from push notifications
  */
-export async function DELETE(request: NextRequest) {
+export const DELETE = withApi({ permission: "push-settings.manage" }, async (request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "push-settings.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session || !session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
     if (!(prisma as { pushSubscription?: unknown }).pushSubscription) {
       return NextResponse.json({ error: "Push notifications not available" }, { status: 503 });
     }
@@ -114,23 +97,14 @@ export async function DELETE(request: NextRequest) {
     console.error("Error unsubscribing from push notifications:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
-}
+});
 
 /**
  * GET /api/push/subscribe
  * Get user's subscription status
  */
-export async function GET() {
+export const GET = withApi({ permission: "push-settings.view" }, async (_request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "push-settings.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session || !session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
-
     // Guard: push models may be missing if migration not run or client stale
     const pushSubscription = (prisma as { pushSubscription?: { findMany: (args: unknown) => Promise<unknown[]> } })
       .pushSubscription;
@@ -175,4 +149,4 @@ export async function GET() {
     console.error("Error getting subscription status:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
-}
+});

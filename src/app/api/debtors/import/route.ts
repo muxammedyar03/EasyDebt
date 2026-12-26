@@ -1,8 +1,6 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { NextRequest, NextResponse } from "next/server";
+import { withApi } from "@/lib/security/guard";
 import { gunzipSync } from "zlib";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 import { PaymentType, Prisma } from "@prisma/client";
@@ -48,21 +46,11 @@ async function parseImportJsonBody(request: NextRequest): Promise<unknown> {
   return JSON.parse(raw.toString("utf8"));
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "debtors.import" }, async (request, { session, clientId }) => {
   let requestBody: DebtorImport | null = null;
   let fileHash = "";
 
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "debtors.import")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     // Faqat SUPER_ADMIN va ADMIN import qila oladi
     if (!["ADMIN", "SUPER_ADMIN"].includes(session.role)) {
       return NextResponse.json({ error: "Faqat admin foydalanuvchilar import qila oladi" }, { status: 403 });
@@ -407,12 +395,11 @@ export async function POST(request: NextRequest) {
 
     // Import history'ga xatolikni yozish (body'ni qayta o'qimaslik)
     try {
-      const session = await getSession();
-      if (session && requestBody && fileHash) {
+      if (requestBody && fileHash) {
         await prisma.importHistory.create({
           data: {
             user_id: session.userId,
-            client_id: requireClientId(session),
+            client_id: clientId,
             file_hash: `${fileHash}:failed:${crypto.randomUUID()}`,
             debtors_count: 0,
             debts_count: 0,
@@ -433,4 +420,4 @@ export async function POST(request: NextRequest) {
       { status: 500 },
     );
   }
-}
+});
