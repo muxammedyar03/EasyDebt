@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, FileDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,8 @@ export interface AuditLogsTableProps {
   cancellableIds: number[];
 }
 
+const amountFormat = new Intl.NumberFormat("en-US");
+
 export function AuditLogsTable({
   logs,
   totalPages,
@@ -48,7 +50,6 @@ export function AuditLogsTable({
   const t = useTranslations("audit");
   const tCommon = useTranslations("common");
   const currencyLabel = useCurrencyLabel();
-  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { getActionBadge, getEntityTypeName, formatDate } = useTableUtils();
@@ -57,7 +58,8 @@ export function AuditLogsTable({
   const [isExporting, setIsExporting] = React.useState(false);
   const undoable = new Set(undoableIds);
   const cancellable = new Set(cancellableIds);
-  const formatAmount = (amount: number) => `${amount.toLocaleString(locale)} ${currencyLabel}`;
+  // en-US grouping is identical on server and client; toLocaleString(locale) differed (3 000 000 vs 3,000,000).
+  const formatAmount = (amount: number) => `${amountFormat.format(amount)} ${currencyLabel}`;
   const actorName = (log: AuditLogTableProps) =>
     log.user
       ? log.user.first_name && log.user.last_name
