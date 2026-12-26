@@ -1,25 +1,14 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { companyDay, parseCompanyDay } from "@/lib/company-report-date";
 import { companyDailySnapshotService } from "@/lib/services/company-daily-snapshot.service";
+import { withApi } from "@/lib/security/guard";
 
 const SORT_KEYS = new Set(["date", "amount", "name"]);
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "company-reports.view" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "company-reports.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const sp = request.nextUrl.searchParams;
     const paymentsPage = Number(sp.get("paymentsPage") || 1);
     const debtsPage = Number(sp.get("debtsPage") || 1);
@@ -61,4 +50,4 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching company period report:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

@@ -1,29 +1,19 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { PaymentConflictError, companyPaymentService } from "@/lib/services/company-payment.service";
 import { companyService } from "@/lib/services/company.service";
 import { createCompanyPaymentApiSchema } from "@/lib/validation/company-payment";
 import { saveCompanyReceipt, deleteCompanyReceiptFile } from "@/lib/companies/receipt-storage";
 import { PaymentTypeDomain } from "@/types/domain/payment.domain";
+import { withApi } from "@/lib/security/guard";
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "company-payments.create" }, async (request, { session, clientId }) => {
   let uploadedPath: string | undefined;
   let paymentCommitted = false;
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "company-payments.create")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Tizimga kirishda xatolik. Iltimos, qaytadan kiring." }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
     const idempotencyKey = z
       .string()
       .uuid()
@@ -106,4 +96,4 @@ export async function POST(request: NextRequest) {
     console.error("Error creating company payment:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

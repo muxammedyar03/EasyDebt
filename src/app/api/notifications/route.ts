@@ -1,26 +1,15 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { markAllNotificationsAsRead } from "@/lib/notifications";
 import { buildHeaderNotificationsWhere, HEADER_NOTIFICATION_TYPES } from "@/lib/notifications/header-query";
 import { NotificationType, Prisma } from "@prisma/client";
 import { debtorRepository } from "@/entities/debtor/api";
 import { notificationRepository } from "@/entities/notification/api";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "notifications.view" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "notifications.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const { searchParams } = new URL(request.url);
     const page = Math.max(parseInt(searchParams.get("page") ?? "1", 10) || 1, 1);
     const pageSize = Math.min(Math.max(parseInt(searchParams.get("pageSize") ?? "10", 10) || 10, 1), 50);
@@ -122,19 +111,10 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching notifications:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "notifications.manage" }, async (request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "notifications.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    requireClientId(session);
-
     const body = await request.json();
     const { action } = body;
 
@@ -148,4 +128,4 @@ export async function POST(request: NextRequest) {
     console.error("Error updating notifications:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

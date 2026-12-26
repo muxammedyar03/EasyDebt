@@ -1,13 +1,11 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { companyService } from "@/lib/services/company.service";
 import type { CompanyFilterStatus, CompanySortBy } from "@/types/domain/company.domain";
+import { withApi } from "@/lib/security/guard";
 
 const createCompanySchema = z.object({
   name: z.string().min(1),
@@ -16,17 +14,8 @@ const createCompanySchema = z.object({
   address: z.string().nullable().optional(),
 });
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "companies.view" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "companies.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const sp = request.nextUrl.searchParams;
     const page = Number(sp.get("page") || 1);
     const limit = Number(sp.get("limit") || 10);
@@ -57,19 +46,10 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching companies:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "companies.create" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "companies.create")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Tizimga kirishda xatolik. Iltimos, qaytadan kiring." }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const body = await request.json();
     const validated = createCompanySchema.parse(body);
 
@@ -91,4 +71,4 @@ export async function POST(request: NextRequest) {
     console.error("Error creating company:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

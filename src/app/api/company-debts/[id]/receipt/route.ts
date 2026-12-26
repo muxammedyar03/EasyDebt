@@ -1,22 +1,14 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { companyDebtService } from "@/lib/services/company-debt.service";
 import { getCompanyReceiptAbsolutePath } from "@/lib/companies/receipt-storage";
 import { buildCompanyDebtReceiptFileName } from "@/lib/companies/receipt-display";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withApi<{ id: string }>({ permission: "companies.view" }, async (request, { clientId, params }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "companies.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-    const clientId = requireClientId(session);
     const { id } = await params;
     const debtId = Number.parseInt(id, 10);
     if (Number.isNaN(debtId)) return NextResponse.json({ error: "Noto'g'ri ID" }, { status: 400 });
@@ -45,4 +37,4 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     console.error("Error reading company debt receipt:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

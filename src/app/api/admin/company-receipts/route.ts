@@ -1,28 +1,16 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { companyPaymentService } from "@/lib/services/company-payment.service";
 import { companyDebtService } from "@/lib/services/company-debt.service";
 import type { Prisma } from "@prisma/client";
+import { withApi } from "@/lib/security/guard";
 
 type PaymentWithCompany = Prisma.CompanyPaymentGetPayload<{ include: { company: true } }>;
 type DebtWithCompany = Prisma.CompanyDebtGetPayload<{ include: { company: true } }>;
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "company-receipts.view" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "company-receipts.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Scoped to the session's shop; open to anyone the shop has given company-receipts.view.
-    const clientId = requireClientId(session);
-
     const sp = request.nextUrl.searchParams;
     const page = Math.max(1, Number(sp.get("page") || 1));
     const limit = Math.min(100, Math.max(1, Number(sp.get("limit") || 20)));
@@ -81,4 +69,4 @@ export async function GET(request: NextRequest) {
     console.error("Error listing company receipts:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

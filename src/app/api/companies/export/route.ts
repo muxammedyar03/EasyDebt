@@ -1,24 +1,13 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { companyService } from "@/lib/services/company.service";
 import type { CompanyFilterStatus } from "@/types/domain/company.domain";
 import type { CompaniesExportApiResponse } from "@/types/api/companies-export";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "companies.export" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "companies.export")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const sp = request.nextUrl.searchParams;
     const search = sp.get("search") || undefined;
     const status = (sp.get("status") as CompanyFilterStatus) || "all";
@@ -52,4 +41,4 @@ export async function GET(request: NextRequest) {
     console.error("Error exporting companies:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

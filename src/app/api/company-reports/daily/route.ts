@@ -1,22 +1,11 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { companyDailySnapshotService } from "@/lib/services/company-daily-snapshot.service";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "company-reports.view" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "company-reports.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const dateParam = request.nextUrl.searchParams.get("date");
     const date = dateParam ? new Date(dateParam) : companyDailySnapshotService.getFirstDayOfPreviousMonth();
 
@@ -30,4 +19,4 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching company daily report:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});
