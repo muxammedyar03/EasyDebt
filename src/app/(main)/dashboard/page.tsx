@@ -12,6 +12,7 @@ import { requireClientId } from "@/lib/tenant";
 import { settingsRepository } from "@/entities/settings/api";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { RatingDonut } from "./_home/rating-donut";
 import { RecentActions } from "./_home/recent-actions";
 import { TodayWidget } from "./_home/today-widget";
 import { getTodayItems } from "@/lib/services/today.service";
@@ -85,7 +86,13 @@ export default async function Page() {
         </div>
 
         {/* Chart */}
-        <ChartAreaInteractive chartData={chartData} />
+        <div className="grid gap-4 [[data-ui=v2]_&]:xl:grid-cols-[1.3fr_1fr]">
+          <ChartAreaInteractive chartData={chartData} />
+          {/* v2 only: rating split of the loaded debtors (ratings are already computed per row) */}
+          <div className="hidden [[data-ui=v2]_&]:block">
+            <RatingDonut ratings={debtorViews.map((d) => d.rating)} total={debtorsRaw.total} />
+          </div>
+        </div>
 
         {/* v2 only, below xl (POS width): recent actions as the last block instead of a side panel */}
         {canViewAudit && (

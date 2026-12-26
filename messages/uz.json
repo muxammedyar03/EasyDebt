@@ -318,7 +318,13 @@
     "description": "Qarz va to'lovlar hisobini bir joyda kuzating",
     "mobileSearchHint": "Ism, telefon yoki manzil bo'yicha qidirib qarzdorni toping",
     "searchNoResults": "Mos keladigan qarzdor topilmadi",
-    "chartRange": "Vaqt oralig'i"
+    "chartRange": "Vaqt oralig'i",
+    "ratingTitle": "Mijozlar reytingi",
+    "ratingHigh": "Yaxshi",
+    "ratingMedium": "O'rtacha",
+    "ratingCritical": "Yomon",
+    "ratingAll": "Jami qarzdorlar: {total}",
+    "ratingPartial": "{total} ta qarzdordan {shown} tasi bo'yicha"
   },
   "myDebts": {
     "title": "Mening qarzlarim",
