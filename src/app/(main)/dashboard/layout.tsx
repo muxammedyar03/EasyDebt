@@ -35,6 +35,7 @@ import PinGate from "../_components/PinGate.client";
 import { ThemeSwitcher } from "./_components/sidebar/theme-switcher";
 import { UiVersionSwitcher } from "@/components/ui-version-switcher";
 import { MobileTabBar } from "@/components/mobile/mobile-tab-bar";
+import { RecentActionsDrawer } from "./_components/recent-actions-drawer";
 import {
   UI_VERSION_COOKIE,
   UI_VERSION_VALUES,
@@ -117,6 +118,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                     <DesktopSyncBar />
                   </div>
                   <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                    {uiVersion === "v2" && allowedPermissions.includes("audit.view") ? <RecentActionsDrawer /> : null}
                     {/* Going back to classic must work on every width; opting in stays on desktop. */}
                     <UiVersionSwitcher
                       current={uiVersion}

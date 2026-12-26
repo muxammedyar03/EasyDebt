@@ -94,9 +94,9 @@ export default async function Page() {
           </div>
         </div>
 
-        {/* v2 only, below xl (POS width): recent actions as the last block instead of a side panel */}
+        {/* v2 only, phones (below md): recent actions as the last block. From md up the header drawer or side panel shows them. */}
         {canViewAudit && (
-          <div className="hidden [[data-ui=v2]_&]:block [[data-ui=v2]_&]:xl:hidden">
+          <div className="hidden [[data-ui=v2]_&]:block [[data-ui=v2]_&]:md:hidden">
             <RecentActions />
           </div>
         )}
