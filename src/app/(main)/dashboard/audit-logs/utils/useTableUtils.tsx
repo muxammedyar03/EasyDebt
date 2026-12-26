@@ -3,9 +3,11 @@
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "next-intl";
 import { formatDayMonthYearTime } from "@/lib/date-format";
+import { useShopLocale } from "@/lib/shop-locale-context";
 
 export function useTableUtils() {
   const t = useTranslations("audit");
+  const { timeZone } = useShopLocale();
 
   const getActionBadge = (action: string, entity_type: string) => {
     if (action === "UNDO") return <Badge variant="outline">{t("actionUndo")}</Badge>;
@@ -195,7 +197,7 @@ export function useTableUtils() {
     }
   };
 
-  const formatDate = (date: Date) => formatDayMonthYearTime(date);
+  const formatDate = (date: Date) => formatDayMonthYearTime(date, timeZone);
 
   return { getActionBadge, getEntityTypeName, formatDate };
 }
