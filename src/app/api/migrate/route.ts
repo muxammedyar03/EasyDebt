@@ -1,44 +1,19 @@
 import { NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { runCustomMigrations } from "@/lib/migrations";
+import { withSecret } from "@/lib/security/guard";
 
 /**
  * Migration API Endpoint
  *
- * Security: Requires MIGRATION_SECRET in production (Authorization header, timing-safe)
+ * Security: both GET and POST require MIGRATION_SECRET (Authorization: Bearer, timing-safe).
+ * Skipped only when NODE_ENV=development (see withSecret).
  *
  * Usage:
  *   curl -X POST https://your-domain.com/api/migrate \
  *     -H "Authorization: Bearer your-secret"
  */
-export async function POST(request: Request) {
-  // Security check for production
-  if (process.env.NODE_ENV === "production") {
-    const migrationSecret = process.env.MIGRATION_SECRET;
-    if (!migrationSecret) {
-      console.error("[api/migrate] MIGRATION_SECRET is not set");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
-    }
-
-    const authHeader = request.headers.get("authorization");
-    if (!authHeader) {
-      return NextResponse.json({ error: "Unauthorized - Missing authorization header" }, { status: 401 });
-    }
-
-    try {
-      const token = authHeader.replace("Bearer ", "");
-      const tokenBuffer = Buffer.from(token);
-      const secretBuffer = Buffer.from(migrationSecret);
-      const isValid = tokenBuffer.length === secretBuffer.length && timingSafeEqual(tokenBuffer, secretBuffer);
-      if (!isValid) {
-        return NextResponse.json({ error: "Unauthorized - Invalid migration secret" }, { status: 401 });
-      }
-    } catch {
-      return NextResponse.json({ error: "Unauthorized - Invalid authorization header" }, { status: 401 });
-    }
-  }
-
+export const POST = withSecret("MIGRATION_SECRET", async () => {
   try {
     console.log("🚀 Running migrations via API...");
     await runCustomMigrations(prisma);
@@ -60,15 +35,15 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-}
+});
 
 // GET endpoint to check migration status
-export async function GET() {
+export const GET = withSecret("MIGRATION_SECRET", async () => {
   try {
     const migrations = await prisma.$queryRaw<Array<{ id: number; name: string; created_at: Date }>>`
-      SELECT id, name, created_at 
-      FROM _custom_migrations 
-      ORDER BY created_at DESC 
+      SELECT id, name, created_at
+      FROM _custom_migrations
+      ORDER BY created_at DESC
       LIMIT 10
     `;
 
@@ -87,4 +62,4 @@ export async function GET() {
       { status: 500 },
     );
   }
-}
+});
