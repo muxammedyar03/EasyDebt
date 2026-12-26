@@ -1,8 +1,7 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
+
 import { prisma } from "@/lib/prisma";
 import { can } from "@/lib/security/permissions";
 import { takeSensitiveAttempt } from "@/lib/security/rate-limit";
@@ -14,6 +13,7 @@ import {
   sealBackup,
 } from "@/lib/tenant-backup/archive";
 import { exportTenant, previewTenant, restoreTenant, validateSnapshot } from "@/lib/tenant-backup/service";
+import { withApi } from "@/lib/security/guard";
 
 export const runtime = "nodejs";
 const requestSchema = z.discriminatedUnion("action", [
@@ -45,12 +45,8 @@ async function limitedJson(request: NextRequest) {
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "tenant.backup" }, async (request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "tenant.backup")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (!can(session, "tenant.backup")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     assertBackupConfigured();
     const body = requestSchema.parse(await limitedJson(request));
@@ -84,4 +80,4 @@ export async function POST(request: NextRequest) {
     console.error("Tenant backup failed", error instanceof Error ? error.name : "unknown");
     return NextResponse.json({ error: "Backup operation failed; database changes were not applied" }, { status: 409 });
   }
-}
+});

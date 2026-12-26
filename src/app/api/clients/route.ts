@@ -1,22 +1,18 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { getSession } from "@/lib/auth";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { seedClientSettings, slugifyClientName } from "@/lib/clients/seed-client-settings";
+import { withApi } from "@/lib/security/guard";
 
 const createClientSchema = z.object({
   name: z.string().min(2).max(120),
   slug: z.string().min(2).max(48).optional(),
 });
 
-export async function GET() {
+export const GET = withApi({ permission: "clients.view" }, async (_request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "clients.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
     if (!session || session.role !== "SUPER_ADMIN") {
       return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
     }
@@ -38,13 +34,10 @@ export async function GET() {
     console.error("List clients error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});
 
-export async function POST(req: NextRequest) {
+export const POST = withApi({ permission: "clients.manage" }, async (req, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "clients.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
     if (!session || session.role !== "SUPER_ADMIN") {
       return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
     }
@@ -87,4 +80,4 @@ export async function POST(req: NextRequest) {
     console.error("Create client error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});

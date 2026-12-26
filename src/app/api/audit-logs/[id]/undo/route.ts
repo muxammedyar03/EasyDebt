@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
-import { hasPermission } from "@/lib/security/permission-access";
-import { AuditUndoError, undoAuditAction } from "@/lib/audit-undo";
 
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!(await hasPermission(session, "audit.undo")))
-    return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
+import { requireClientId } from "@/lib/tenant";
+
+import { AuditUndoError, undoAuditAction } from "@/lib/audit-undo";
+import { withApi } from "@/lib/security/guard";
+
+export const POST = withApi<{ id: string }>({ permission: "audit.undo" }, async (_request, { session, params }) => {
   const { id } = await params;
   const auditId = Number(id);
   if (!Number.isSafeInteger(auditId) || auditId <= 0)
@@ -27,4 +24,4 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     console.error("Audit undo failed:", error);
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});

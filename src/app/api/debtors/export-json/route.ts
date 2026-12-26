@@ -1,18 +1,14 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+
 import { requireClientId } from "@/lib/tenant";
 import { assertBackupConfigured, BackupError } from "@/lib/tenant-backup/archive";
 import { ExportDiagnosticError, exportTenant } from "@/lib/tenant-backup/service";
 import { exportJson } from "@/lib/tenant-backup/json-transfer";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET() {
+export const GET = withApi({ permission: "debtors.export" }, async (_request, { session }) => {
   let stage = "authorization";
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "debtors.export")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (!["ADMIN", "SUPER_ADMIN"].includes(session.role))
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     assertBackupConfigured();
@@ -35,4 +31,4 @@ export async function GET() {
       { status: 500 },
     );
   }
-}
+});

@@ -1,13 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
+
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { hasPermission } from "@/lib/security/permission-access";
 import { isPermissionKey, PERMISSION_KEYS } from "@/lib/security/permission-catalog";
 import { settingsRepository } from "@/entities/settings/api";
 import { DEBTOR_ENTRY_MODES, DEBTOR_ENTRY_MODE_SETTING_KEY, DEFAULT_DEBTOR_ENTRY_MODE } from "@/lib/debtor-entry-mode";
+import { withApi } from "@/lib/security/guard";
 
 const updateSchema = z
   .object({
@@ -24,9 +25,8 @@ const updateSchema = z
   .strict()
   .refine((data) => data.changes.length > 0 || data.debtorEntryMode !== undefined, "Kamida bitta o‘zgarish kerak");
 
-export async function GET(request: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "SUPER_ADMIN" || !(await hasPermission(session, "permissions.view"))) {
+export const GET = withApi({ permission: "permissions.view", tenant: false }, async (request, { session }) => {
+  if (session.role !== "SUPER_ADMIN") {
     return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
   }
   const selected = Number(new URL(request.url).searchParams.get("clientId") || session.clientId);
@@ -73,12 +73,10 @@ export async function GET(request: NextRequest) {
       (session.role === "ADMIN" && (await hasPermission(session, "permissions.manage"))),
     canManageClient: session.role === "SUPER_ADMIN",
   });
-}
+});
 
-export async function PATCH(request: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "SUPER_ADMIN" || !(await hasPermission(session, "permissions.manage")))
-    return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
+export const PATCH = withApi({ permission: "permissions.manage", tenant: false }, async (request, { session }) => {
+  if (session.role !== "SUPER_ADMIN") return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
   let parsed: z.infer<typeof updateSchema>;
   try {
     parsed = updateSchema.parse(await request.json());
@@ -209,4 +207,4 @@ export async function PATCH(request: NextRequest) {
     console.error("Permission update failed", error);
     return NextResponse.json({ error: "Saqlashda xatolik" }, { status: 500 });
   }
-}
+});

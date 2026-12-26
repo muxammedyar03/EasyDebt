@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import { POST } from "../route";
 import { getSession } from "@/lib/auth";
 import { hasPermission } from "@/lib/security/permission-access";
@@ -10,7 +11,7 @@ jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 
 const context = { params: Promise.resolve({ id: "41" }) };
 function request(reason = "Xato kiritilgan") {
-  return new Request("http://localhost/api/audit-logs/41/cancel", {
+  return new NextRequest("http://localhost/api/audit-logs/41/cancel", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ reason }),

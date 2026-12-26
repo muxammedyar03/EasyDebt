@@ -1,26 +1,21 @@
 import { hasPermission } from "@/lib/security/permission-access";
 import { takePinAttempt } from "@/lib/security/rate-limit";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { getSession, setAuthCookie, signToken } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+import { setAuthCookie, signToken } from "@/lib/auth";
+
 import { Prisma } from "@prisma/client";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { userAuditFields } from "@/lib/user-audit";
 import { serializableTransaction } from "@/lib/security/serializable";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withApi<{ id: string }>({ permission: null }, async (_request, { session, clientId, params }) => {
   try {
     const { id } = await params;
-    const session = await getSession();
-    if (session && session.userId !== Number(id) && !(await hasPermission(session, "users.view")))
+    if (session.userId !== Number(id) && !(await hasPermission(session, "users.view")))
       return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
     const userId = parseInt(id);
     const user = await prisma.user.findFirst({
       where: { id: userId, client_id: clientId },
@@ -39,18 +34,14 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     console.error("User GET error:", error);
     return NextResponse.json({ error: "Server xatosi" }, { status: 500 });
   }
-}
+});
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const PATCH = withApi<{ id: string }>({ permission: null }, async (request, { session, clientId, params }) => {
   try {
     const { id } = await params;
-    const session = await getSession();
-
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const userId = parseInt(id);
     const body = await request.json();
-    const clientId = requireClientId(session);
     if (!Number.isSafeInteger(userId) || userId <= 0)
       return NextResponse.json({ error: "Invalid user" }, { status: 400 });
 
@@ -300,64 +291,60 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
     return NextResponse.json({ error: "Foydalanuvchini yangilashda xatolik" }, { status: 500 });
   }
-}
+});
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-): Promise<NextResponse> {
-  try {
-    const { id } = await params;
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "users.delete")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
+export const DELETE = withApi<{ id: string }>(
+  { permission: "users.delete" },
+  async (request, { session, clientId, params }) => {
+    try {
+      const { id } = await params;
 
-    if (!session || session.role !== "SUPER_ADMIN") {
-      return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
-    }
+      if (!session || session.role !== "SUPER_ADMIN") {
+        return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
+      }
 
-    const userId = parseInt(id, 10);
+      const userId = parseInt(id, 10);
 
-    // Prevent deleting yourself
-    if (session.userId === userId) {
-      return NextResponse.json({ error: "O'zingizni o'chira olmaysiz" }, { status: 400 });
-    }
+      // Prevent deleting yourself
+      if (session.userId === userId) {
+        return NextResponse.json({ error: "O'zingizni o'chira olmaysiz" }, { status: 400 });
+      }
 
-    const clientId = requireClientId(session);
-    await prisma.$transaction(async (tx) => {
-      const before = await tx.user.findFirstOrThrow({ where: { id: userId, client_id: clientId } });
-      await tx.user.delete({ where: { id: userId, client_id: clientId } });
-      await createRequiredAuditLog(tx, {
-        clientId,
-        userId: session.userId,
-        action: "DELETE",
-        entityType: "USER",
-        entityId: userId,
-        oldValue: userAuditFields(before),
-        description: `Xodim ${before.username} o‘chirildi`,
+      await prisma.$transaction(async (tx) => {
+        const before = await tx.user.findFirstOrThrow({ where: { id: userId, client_id: clientId } });
+        await tx.user.delete({ where: { id: userId, client_id: clientId } });
+        await createRequiredAuditLog(tx, {
+          clientId,
+          userId: session.userId,
+          action: "DELETE",
+          entityType: "USER",
+          entityId: userId,
+          oldValue: userAuditFields(before),
+          description: `Xodim ${before.username} o‘chirildi`,
+        });
       });
-    });
 
-    return NextResponse.json({ message: "Foydalanuvchi muvaffaqiyatli o'chirildi" }, { status: 200 });
-  } catch (error) {
-    console.error("Error deleting user:", error);
+      return NextResponse.json({ message: "Foydalanuvchi muvaffaqiyatli o'chirildi" }, { status: 200 });
+    } catch (error) {
+      console.error("Error deleting user:", error);
 
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2025") {
-        return NextResponse.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === "P2025") {
+          return NextResponse.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
+        }
+        // Foreign key constraint: user has related debtors, debts, payments, reminders, etc.
+        if (error.code === "P2003") {
+          return NextResponse.json(
+            {
+              error:
+                "Foydalanuvchini o'chirib bo'lmaydi: unga bog'liq ma'lumotlar (qarzdorlar, qarzlar, to'lovlar yoki eslatmalar) mavjud.",
+            },
+            { status: 409 },
+          );
+        }
       }
-      // Foreign key constraint: user has related debtors, debts, payments, reminders, etc.
-      if (error.code === "P2003") {
-        return NextResponse.json(
-          {
-            error:
-              "Foydalanuvchini o'chirib bo'lmaydi: unga bog'liq ma'lumotlar (qarzdorlar, qarzlar, to'lovlar yoki eslatmalar) mavjud.",
-          },
-          { status: 409 },
-        );
-      }
+
+      return NextResponse.json({ error: "Foydalanuvchini o'chirishda xatolik yuz berdi" }, { status: 500 });
     }
-
-    return NextResponse.json({ error: "Foydalanuvchini o'chirishda xatolik yuz berdi" }, { status: 500 });
-  }
-}
+  },
+);

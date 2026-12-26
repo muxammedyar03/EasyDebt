@@ -1,10 +1,10 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { createRequiredAuditLog } from "@/lib/audit";
-import { getSession } from "@/lib/auth";
+
 import { prisma } from "@/lib/prisma";
+import { withApi } from "@/lib/security/guard";
 
 const updateClientSchema = z.object({
   name: z.string().min(2).max(120).optional(),
@@ -17,11 +17,8 @@ const updateClientSchema = z.object({
     .optional(),
 });
 
-export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const PATCH = withApi<{ id: string }>({ permission: "clients.manage" }, async (req, { session, params }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "clients.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
     if (!session || session.role !== "SUPER_ADMIN") {
       return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
     }
@@ -79,4 +76,4 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     console.error("Update client error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});

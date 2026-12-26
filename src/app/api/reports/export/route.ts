@@ -1,30 +1,17 @@
 import { settingsRepository } from "@/entities/settings/api/settings.repository";
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { requireClientId, TenantError } from "@/lib/tenant";
+
+import { NextResponse } from "next/server";
+
 import { parseReportQuery } from "@/lib/report-query";
 import * as ExcelJS from "exceljs";
 import { getLocale, getTranslations } from "next-intl/server";
 import { reportsService } from "@/lib/services/reports.service";
+import { withApi } from "@/lib/security/guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
-  const session = await getSession();
-  if (session && !(await hasPermission(session, "reports.export")))
-    return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  let clientId;
-  try {
-    clientId = requireClientId(session);
-  } catch (error) {
-    return NextResponse.json(
-      { error: "Client context required" },
-      { status: error instanceof TenantError ? error.status : 403 },
-    );
-  }
+export const GET = withApi({ permission: "reports.export" }, async (request, { clientId }) => {
   const timeZone = await settingsRepository.getTimeZone(clientId);
   let query;
   try {
@@ -83,4 +70,4 @@ export async function GET(request: NextRequest) {
       "X-Content-Type-Options": "nosniff",
     },
   });
-}
+});

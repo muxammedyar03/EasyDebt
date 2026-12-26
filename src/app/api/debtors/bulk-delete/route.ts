@@ -1,6 +1,5 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { can } from "@/lib/security/permissions";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getApiErrorMessage } from "@/lib/errors";
 import {
@@ -10,20 +9,11 @@ import {
   RecordDeletionError,
   verifyForceDeleteActor,
 } from "@/lib/security/delete-records";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+import { withApi } from "@/lib/security/guard";
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "debtors.delete" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "debtors.delete")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     if (!can(session, "records.delete")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    const clientId = requireClientId(session);
-
     const body = (await request.json()) as {
       ids?: unknown;
       force?: unknown;
@@ -72,4 +62,4 @@ export async function POST(request: NextRequest) {
     console.error("Error deleting debtors:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

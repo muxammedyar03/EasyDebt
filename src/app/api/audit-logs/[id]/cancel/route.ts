@@ -2,19 +2,16 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { getSession } from "@/lib/auth";
+
 import { requireClientId } from "@/lib/tenant";
-import { hasPermission } from "@/lib/security/permission-access";
+
 import { AuditUndoError } from "@/lib/audit-undo";
 import { cancelAuditAction } from "@/lib/audit-cancel";
+import { withApi } from "@/lib/security/guard";
 
 const bodySchema = z.object({ reason: z.string().trim().min(3).max(200) });
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!(await hasPermission(session, "audit.cancel")))
-    return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
+export const POST = withApi<{ id: string }>({ permission: "audit.cancel" }, async (request, { session, params }) => {
   const { id } = await params;
   const auditId = Number(id);
   if (!Number.isSafeInteger(auditId) || auditId <= 0)
@@ -39,4 +36,4 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     console.error("Audit cancellation failed:", error);
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});

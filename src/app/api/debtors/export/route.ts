@@ -1,12 +1,10 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getApiErrorMessage } from "@/lib/errors";
 import { Prisma } from "@prisma/client";
 import { debtorRepository } from "@/entities/debtor/api";
 import { settingsRepository } from "@/entities/settings/api";
+import { withApi } from "@/lib/security/guard";
 
 /** Safely convert Prisma Decimal or number to number (works in all build/runtime envs). */
 function toNum(value: unknown): number {
@@ -42,18 +40,8 @@ type ExportData = {
   created_at: string;
 };
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "debtors.export" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "debtors.export")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     // Get query parameters
     const searchParams = request.nextUrl.searchParams;
     const search = searchParams.get("search") || "";
@@ -134,4 +122,4 @@ export async function GET(request: NextRequest) {
     console.error("Export error:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

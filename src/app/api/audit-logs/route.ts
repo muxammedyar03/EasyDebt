@@ -1,21 +1,10 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { getAuditLogs } from "@/lib/audit";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "audit.view" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "audit.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     // Only admins can view audit logs
     if (session.role !== "ADMIN" && session.role !== "SUPER_ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -39,4 +28,4 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching audit logs:", error);
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});

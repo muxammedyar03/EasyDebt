@@ -1,19 +1,16 @@
 import { isRoleTemplate, templateDenials } from "@/lib/security/permission-catalog";
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+
+import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+
 import { requireClientId } from "@/lib/tenant";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { userAuditFields } from "@/lib/user-audit";
+import { withApi } from "@/lib/security/guard";
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "users.create" }, async (request, { session }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "users.create")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-
     if (!session || !["SUPER_ADMIN", "ADMIN"].includes(session.role)) {
       return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
     }
@@ -118,19 +115,14 @@ export async function POST(request: NextRequest) {
     console.error("User creation error:", error);
     return NextResponse.json({ error: "Foydalanuvchi yaratishda xatolik" }, { status: 500 });
   }
-}
+});
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "users.view" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "users.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-
     if (!session || !["SUPER_ADMIN", "ADMIN"].includes(session.role)) {
       return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
     }
 
-    const clientId = requireClientId(session);
     const { searchParams } = new URL(request.url);
     const filterClientId = searchParams.get("client_id");
     const where =
@@ -161,4 +153,4 @@ export async function GET(request: NextRequest) {
     console.error("Fetch users error:", error);
     return NextResponse.json({ error: "Foydalanuvchilarni yuklashda xatolik" }, { status: 500 });
   }
-}
+});

@@ -1,17 +1,16 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { can } from "@/lib/security/permissions";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createRequiredAuditLog } from "@/lib/audit";
 import { serializableTransaction } from "@/lib/security/serializable";
 import { settingsRepository } from "@/entities/settings/api";
 import { getApiErrorMessage } from "@/lib/errors";
 import { reEvaluateOverdueDebtors } from "@/lib/overdue-checker";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+
 import { STORE_NAME_MAX_LENGTH, STORE_NAME_SETTING_KEY } from "@/lib/store-name";
 import { CURRENCY_SETTING_KEY, TIME_ZONE_SETTING_KEY, isCurrency, isTimeZone } from "@/lib/shop-locale";
 import { isValidShopProfileValue, RECEIPT_LOGO_SETTING_KEY } from "@/lib/shop-profile";
+import { withApi } from "@/lib/security/guard";
 
 const SHOP_PROFILE_LABELS: Record<string, string> = {
   country: "Mamlakat",
@@ -23,17 +22,9 @@ const SHOP_PROFILE_LABELS: Record<string, string> = {
   shop_phone: "Magazin telefoni",
 };
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "settings.manage" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "settings.manage")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     if (!can(session, "settings.manage")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    const clientId = requireClientId(session);
     const { key, value: rawValue } = await request.json();
     const value = key === STORE_NAME_SETTING_KEY && typeof rawValue === "string" ? rawValue.trim() : rawValue;
 
@@ -107,18 +98,10 @@ export async function POST(request: NextRequest) {
     console.error("Error saving setting:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "settings.view" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "settings.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const clientId = requireClientId(session);
-
     const { searchParams } = new URL(request.url);
     const key = searchParams.get("key");
 
@@ -133,4 +116,4 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching settings:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

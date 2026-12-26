@@ -1,22 +1,11 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+import { NextResponse } from "next/server";
+
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
+import { withApi } from "@/lib/security/guard";
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "audit.export" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "audit.export")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     // Faqat SUPER_ADMIN va ADMIN export qila oladi
     if (session.role === "USER") {
       return NextResponse.json({ error: "Faqat admin foydalanuvchilar export qila oladi" }, { status: 403 });
@@ -111,4 +100,4 @@ export async function GET(request: NextRequest) {
     console.error("Export error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});

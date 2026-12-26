@@ -1,14 +1,15 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { createRequiredAuditLog } from "@/lib/audit";
-import { getSession } from "@/lib/auth";
+
 import { normalizeTags } from "@/lib/debtors/tags";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/security/permission-access";
 import { signShareToken } from "@/lib/share-token";
-import { requireClientId } from "@/lib/tenant";
+
+import { withApi } from "@/lib/security/guard";
 
 const ids = z.array(z.number().int().positive()).min(1).max(200);
 const bodySchema = z.discriminatedUnion("action", [
@@ -29,15 +30,12 @@ const NEEDS = {
 } as const;
 
 /** One action on many debtors of the current shop: tag, set a reminder, or make share links. */
-export async function POST(request: NextRequest) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+export const POST = withApi({ permission: "debtors.bulk" }, async (request, { session, clientId }) => {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Ma'lumotlar noto'g'ri" }, { status: 400 });
   const body = parsed.data;
-  if (!(await hasPermission(session, "debtors.bulk")) || !(await hasPermission(session, NEEDS[body.action])))
+  if (!(await hasPermission(session, NEEDS[body.action])))
     return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-  const clientId = requireClientId(session);
 
   // Only this shop's debtors are touched; ids from another shop are silently left out.
   const debtors = await prisma.debtor.findMany({
@@ -117,4 +115,4 @@ export async function POST(request: NextRequest) {
   revalidatePath("/dashboard/debtors");
   revalidatePath("/dashboard");
   return NextResponse.json({ ok: true, count: debtors.length });
-}
+});

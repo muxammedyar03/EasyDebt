@@ -54,9 +54,9 @@ export interface GuardedRouteContext<P> {
  */
 export function withApi<P = Record<string, string>>(
   options: { permission: PermissionKey | null; tenant?: boolean },
-  handler: (req: NextRequest, ctx: GuardedRouteContext<P>) => Promise<NextResponse>,
+  handler: (req: NextRequest, ctx: GuardedRouteContext<P>) => Promise<Response>,
 ) {
-  return async (req: NextRequest, routeCtx?: { params: Promise<P> }): Promise<NextResponse> => {
+  return async (req: NextRequest, routeCtx?: { params: Promise<P> }): Promise<Response> => {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Tizimga kirishda xatolik. Iltimos, qaytadan kiring." }, { status: 401 });
@@ -71,7 +71,7 @@ export function withApi<P = Record<string, string>>(
         clientId = requireClientId(session);
       } catch (error) {
         if (error instanceof TenantError) {
-          return NextResponse.json({ error: "Client context required" }, { status: 400 });
+          return NextResponse.json({ error: error.message }, { status: error.status });
         }
         throw error;
       }

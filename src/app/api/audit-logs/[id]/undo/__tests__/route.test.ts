@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import { POST } from "../route";
 import { getSession } from "@/lib/auth";
 import { hasPermission } from "@/lib/security/permission-access";
@@ -8,7 +9,7 @@ jest.mock("@/lib/security/permission-access", () => ({ hasPermission: jest.fn() 
 jest.mock("@/lib/audit-undo", () => ({ undoAuditAction: jest.fn() }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 
-const request = new Request("http://localhost/api/audit-logs/51/undo", { method: "POST" });
+const request = new NextRequest("http://localhost/api/audit-logs/51/undo", { method: "POST" });
 const context = { params: Promise.resolve({ id: "51" }) };
 
 describe("audit undo endpoint", () => {

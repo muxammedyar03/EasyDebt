@@ -1,15 +1,15 @@
 import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
-import { hasPermission } from "@/lib/security/permission-access";
-import { NextRequest, NextResponse } from "next/server";
+
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+
 import { getApiErrorMessage } from "@/lib/errors";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { debtorService } from "@/lib/services/debtor.service";
 
 import type { Prisma } from "@prisma/client";
+import { withApi } from "@/lib/security/guard";
 
 const createDebtorDebtItemSchema = z.object({
   amount: z.number().positive(),
@@ -137,17 +137,8 @@ function domainToApiRow(domain: {
   };
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withApi({ permission: "debtors.view" }, async (request, { clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "debtors.view")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const search = request.nextUrl.searchParams.get("search")?.trim();
     if (search) {
       const result = await debtorService.findMany(clientId, { search }, { page: 1, limit: 250 });
@@ -161,20 +152,11 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching debtors:", error);
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "debtors.create" }, async (request, { session, clientId }) => {
   try {
     // Get user session
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "debtors.create")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Tizimga kirishda xatolik. Iltimos, qaytadan kiring." }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const body = await request.json();
     const parsedBody = postDebtorBodySchema.parse(body);
 
@@ -223,4 +205,4 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ error: getApiErrorMessage(error) }, { status: 500 });
   }
-}
+});

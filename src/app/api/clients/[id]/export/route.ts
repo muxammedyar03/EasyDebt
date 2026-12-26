@@ -1,12 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { Zip, ZipPassThrough } from "fflate";
 
 import { createRequiredAuditLog } from "@/lib/audit";
-import { getSession } from "@/lib/auth";
+
 import { prisma } from "@/lib/prisma";
 import { can } from "@/lib/security/permissions";
 import { csvLine, CSV_BOM, EXPORT_TABLES, isExportTable, type ExportTable } from "@/lib/shop-export/csv";
 import { EXPORT_COLUMNS, readShopRows } from "@/lib/shop-export/queries";
+import { withApi } from "@/lib/security/guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,71 +67,72 @@ function zipStream(clientId: number): ReadableStream<Uint8Array> {
  * GET /api/clients/:id/export?table=all      (every table, as one ZIP)
  * SUPER_ADMIN only. Streams the data and records the export in that shop's audit log.
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (session.role !== "SUPER_ADMIN" || !can(session, "tenant.backup")) {
-    return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
-  }
+export const GET = withApi<{ id: string }>(
+  { permission: null, tenant: false },
+  async (request, { session, params }) => {
+    if (session.role !== "SUPER_ADMIN" || !can(session, "tenant.backup")) {
+      return NextResponse.json({ error: "Ruxsat yo'q" }, { status: 403 });
+    }
 
-  const { id: idParam } = await params;
-  const clientId = Number(idParam);
-  const table = request.nextUrl.searchParams.get("table") ?? "";
-  if (!Number.isInteger(clientId) || clientId <= 0 || (table !== ALL && !isExportTable(table))) {
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  }
+    const { id: idParam } = await params;
+    const clientId = Number(idParam);
+    const table = request.nextUrl.searchParams.get("table") ?? "";
+    if (!Number.isInteger(clientId) || clientId <= 0 || (table !== ALL && !isExportTable(table))) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
 
-  const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true, slug: true } });
-  if (!client) return NextResponse.json({ error: "Topilmadi" }, { status: 404 });
+    const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true, slug: true } });
+    if (!client) return NextResponse.json({ error: "Topilmadi" }, { status: 404 });
 
-  await prisma.$transaction((tx) =>
-    createRequiredAuditLog(tx, {
-      userId: session.userId,
-      clientId: client.id,
-      action: "EXPORT",
-      entityType: "CLIENT",
-      entityId: client.id,
-      description: `${table === ALL ? "Barcha jadvallar" : table} CSV eksport`,
-      ipAddress: request.headers.get("cf-connecting-ip") || "",
-      userAgent: request.headers.get("user-agent") || "",
-    }),
-  );
+    await prisma.$transaction((tx) =>
+      createRequiredAuditLog(tx, {
+        userId: session.userId,
+        clientId: client.id,
+        action: "EXPORT",
+        entityType: "CLIENT",
+        entityId: client.id,
+        description: `${table === ALL ? "Barcha jadvallar" : table} CSV eksport`,
+        ipAddress: request.headers.get("cf-connecting-ip") || "",
+        userAgent: request.headers.get("user-agent") || "",
+      }),
+    );
 
-  const safeSlug = client.slug.replace(/[^a-zA-Z0-9_-]/g, "") || `client-${client.id}`;
-  const date = new Date().toISOString().slice(0, 10);
-  const filename = `${safeSlug}-${table === ALL ? "all-tables" : table}-${date}`;
+    const safeSlug = client.slug.replace(/[^a-zA-Z0-9_-]/g, "") || `client-${client.id}`;
+    const date = new Date().toISOString().slice(0, 10);
+    const filename = `${safeSlug}-${table === ALL ? "all-tables" : table}-${date}`;
 
-  if (table === ALL) {
-    return new Response(zipStream(client.id), {
+    if (table === ALL) {
+      return new Response(zipStream(client.id), {
+        headers: {
+          "Content-Type": "application/zip",
+          "Content-Disposition": `attachment; filename="${filename}.zip"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    const rows = csvChunks(client.id, table);
+    const body = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        try {
+          const next = await rows.next();
+          if (next.done) controller.close();
+          else controller.enqueue(next.value);
+        } catch (error) {
+          console.error("CSV export failed:", error);
+          controller.error(new Error("Export failed"));
+        }
+      },
+      async cancel() {
+        await rows.return(undefined);
+      },
+    });
+    return new Response(body, {
       headers: {
-        "Content-Type": "application/zip",
-        "Content-Disposition": `attachment; filename="${filename}.zip"`,
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}.csv"`,
         "Cache-Control": "no-store",
       },
     });
-  }
-
-  const rows = csvChunks(client.id, table);
-  const body = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      try {
-        const next = await rows.next();
-        if (next.done) controller.close();
-        else controller.enqueue(next.value);
-      } catch (error) {
-        console.error("CSV export failed:", error);
-        controller.error(new Error("Export failed"));
-      }
-    },
-    async cancel() {
-      await rows.return(undefined);
-    },
-  });
-  return new Response(body, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}.csv"`,
-      "Cache-Control": "no-store",
-    },
-  });
-}
+  },
+);

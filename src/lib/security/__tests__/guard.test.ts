@@ -7,7 +7,10 @@ import { requireClientId, TenantError } from "@/lib/tenant";
 jest.mock("next/navigation");
 jest.mock("@/lib/auth");
 jest.mock("@/lib/security/permission-access");
-jest.mock("@/lib/tenant");
+jest.mock("@/lib/tenant", () => ({
+  ...jest.requireActual("@/lib/tenant"),
+  requireClientId: jest.fn(),
+}));
 
 const session = { userId: 1, username: "u", role: "ADMIN", clientId: 7 };
 
@@ -35,13 +38,13 @@ describe("Guard — withApi", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it("returns 400 when the session has no tenant", async () => {
+  it("returns the tenant error status (403) when the session has no tenant", async () => {
     jest.mocked(requireClientId).mockImplementation(() => {
       throw new TenantError();
     });
     const handler = jest.fn();
     const res = await withApi({ permission: null }, handler)(new NextRequest("http://x/api"));
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(403);
     expect(handler).not.toHaveBeenCalled();
   });
 
