@@ -116,6 +116,12 @@ export const PERMISSION_GROUPS = [
         ],
       },
       {
+        key: "shops.view",
+        label: "Mening magazinlarim (filiallar)",
+        route: "/dashboard/shops",
+        actions: [{ key: "shops.manage", label: "Magazin qo‘shish va o‘zgartirish" }],
+      },
+      {
         key: "clients.view",
         label: "Magazinlar",
         route: "/dashboard/clients",
@@ -141,6 +147,12 @@ export const PERMISSION_GROUPS = [
         label: "Obuna va to‘lov",
         route: "/dashboard/billing",
         actions: [{ key: "billing.manage", label: "Obunani to‘lash" }],
+      },
+      {
+        key: "plans.view",
+        label: "Tariflar (platforma)",
+        route: "/dashboard/plans",
+        actions: [{ key: "plans.manage", label: "Tarif narxi va cheklovlarini o‘zgartirish" }],
       },
       {
         key: "push-settings.view",
@@ -176,7 +188,8 @@ export function roleDefault(role: string, key: PermissionKey): boolean {
     key === "clients.view" ||
     key === "clients.manage" ||
     key === "tenant.backup" ||
-    key.startsWith("company-receipts.")
+    key.startsWith("company-receipts.") ||
+    key.startsWith("plans.")
   )
     return false;
   if (role === "ADMIN") return true;
@@ -185,6 +198,7 @@ export function roleDefault(role: string, key: PermissionKey): boolean {
     key.startsWith("users.") ||
     key.startsWith("permissions.") ||
     key.startsWith("billing.") ||
+    key.startsWith("shops.") ||
     key === "settings.manage" ||
     key === "audit.undo" ||
     key === "audit.cancel"
@@ -202,9 +216,19 @@ export function effectivePermission(
   client: boolean | undefined,
   user: boolean | undefined,
 ): boolean {
-  if (key === "clients.view" || key === "clients.manage" || key === "tenant.backup" || key === "company-receipts.view")
+  if (
+    key === "clients.view" ||
+    key === "clients.manage" ||
+    key === "tenant.backup" ||
+    key === "company-receipts.view" ||
+    key.startsWith("plans.")
+  )
     return role === "SUPER_ADMIN" && platform !== false;
-  if ((key.startsWith("users.") || key.startsWith("permissions.")) && role !== "ADMIN" && role !== "SUPER_ADMIN")
+  if (
+    (key.startsWith("users.") || key.startsWith("permissions.") || key.startsWith("shops.")) &&
+    role !== "ADMIN" &&
+    role !== "SUPER_ADMIN"
+  )
     return false;
   if (role === "SUPER_ADMIN" && (key === "permissions.view" || key === "permissions.manage")) return platform !== false;
   return platform !== false && client !== false && (user ?? roleDefault(role, key));

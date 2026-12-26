@@ -3,8 +3,18 @@ import { z } from "zod";
 
 import { settingsRepository } from "@/entities/settings/api/settings.repository";
 import { getSession } from "@/lib/auth";
-import { BILLING_PERIODS, PLAN_IDS, planPrice, type BillingMonths } from "@/lib/billing/plans";
+import { getAccountUsage } from "@/lib/billing/account";
+import {
+  appBaseUrl,
+  canManageAccountBilling,
+  hasLiveRecurringSubscription,
+  loadAccountSubscription,
+  toRecurringAccount,
+} from "@/lib/billing/account-billing";
+import { getPlanCatalog } from "@/lib/billing/plan-catalog";
+import { BILLING_PERIODS, isPlanActive, PLAN_IDS, planPrice, type BillingMonths } from "@/lib/billing/plans";
 import { getActivePaymentProvider } from "@/lib/billing/providers";
+import { limitsExceeded } from "@/lib/billing/subscription-state";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/security/permission-access";
 
@@ -16,11 +26,11 @@ const checkoutSchema = z.object({
     .refine((m) => BILLING_PERIODS.some((p) => p.months === m)),
 });
 
-function appBaseUrl(req: NextRequest): string {
-  return process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || req.nextUrl.origin;
-}
-
-/** Starts paying for a plan: creates a pending invoice and returns where to send the owner to pay it. */
+/**
+ * Starts paying for a plan. A recurring provider (Stripe) gets a subscription checkout; a one-off
+ * provider gets a pending invoice for a prepaid period. Either way the answer says where to send the
+ * owner to pay.
+ */
 export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
@@ -31,22 +41,44 @@ export async function POST(req: NextRequest) {
     const input = checkoutSchema.parse(await req.json());
     const months = input.months as BillingMonths;
 
-    const subscription = await prisma.subscription.findUnique({ where: { client_id: session.clientId } });
-    if (!subscription) {
+    const { rootId, row, shopName } = await loadAccountSubscription(session.clientId);
+    if (!(await canManageAccountBilling(session, rootId)))
+      return NextResponse.json({ error: "mainShopOnly" }, { status: 403 });
+    if (!row) {
       // Shops from before subscriptions keep their individual terms; the super admin assigns a plan.
       return NextResponse.json({ error: "legacyShop" }, { status: 409 });
     }
 
+    const catalog = await getPlanCatalog();
+    if (!isPlanActive(catalog[input.plan])) return NextResponse.json({ error: "planUnavailable" }, { status: 409 });
+    const over = limitsExceeded(await getAccountUsage(rootId), catalog[input.plan].limits);
+    if (over.length > 0) return NextResponse.json({ error: "overLimit", limits: over }, { status: 409 });
+
     const provider = getActivePaymentProvider();
     if (!provider) return NextResponse.json({ error: "paymentsUnavailable" }, { status: 503 });
+    const baseUrl = appBaseUrl(req.nextUrl.origin);
 
-    const currency = await settingsRepository.getCurrency(session.clientId);
-    const amount = planPrice(input.plan, months, currency);
+    if (provider.recurring) {
+      if (hasLiveRecurringSubscription(row)) return NextResponse.json({ error: "alreadySubscribed" }, { status: 409 });
+      const account = await toRecurringAccount(row, shopName, session.userId);
+      const checkout = await provider.recurring.startCheckout({
+        account,
+        plan: input.plan,
+        months,
+        baseUrl,
+        returnPath: "/dashboard/billing",
+      });
+      return NextResponse.json({ redirectUrl: checkout.redirectUrl }, { status: 201 });
+    }
+
+    if (!provider.createCheckout) return NextResponse.json({ error: "paymentsUnavailable" }, { status: 503 });
+    const currency = await settingsRepository.getCurrency(rootId);
+    const amount = planPrice(input.plan, months, currency, catalog);
 
     const invoice = await prisma.billingInvoice.create({
       data: {
-        client_id: session.clientId,
-        subscription_id: subscription.id,
+        client_id: rootId,
+        subscription_id: row.id,
         plan: input.plan,
         months,
         amount,
@@ -62,7 +94,7 @@ export async function POST(req: NextRequest) {
         amount,
         currency,
         description: `EasyDebt ${input.plan}, ${months}`,
-        baseUrl: appBaseUrl(req),
+        baseUrl,
         returnPath: "/dashboard/billing",
       });
       if (checkout.providerRef) {

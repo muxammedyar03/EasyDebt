@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { applyPaidInvoice } from "@/lib/billing/subscription";
 import { getPaymentProvider } from "@/lib/billing/providers";
+import { getAccountRootId } from "@/lib/billing/account";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/security/permission-access";
 
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ inv
     const { invoiceId } = await params;
     const { outcome } = bodySchema.parse(await req.json());
     const invoice = await prisma.billingInvoice.findFirst({
-      where: { external_id: invoiceId, client_id: session.clientId, provider: "mock" },
+      where: { external_id: invoiceId, client_id: await getAccountRootId(session.clientId), provider: "mock" },
     });
     if (!invoice) return NextResponse.json({ error: "notFound" }, { status: 404 });
     if (invoice.status !== "PENDING" && !(outcome === "paid" && invoice.status === "PAID"))

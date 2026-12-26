@@ -9,6 +9,8 @@ import {
   Store,
   ShieldCheck,
   CreditCard,
+  Tags,
+  Network,
   type LucideIcon,
 } from "lucide-react";
 
@@ -119,6 +121,13 @@ export const sidebarItems: NavGroup[] = [
         permission: "users.view",
       },
       {
+        title: "nav.shops",
+        url: "/dashboard/shops",
+        icon: Network,
+        roles: ["SUPER_ADMIN", "ADMIN"],
+        permission: "shops.view",
+      },
+      {
         title: "nav.clients",
         url: "/dashboard/clients",
         icon: Store,
@@ -130,6 +139,13 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/billing",
         icon: CreditCard,
         permission: "billing.view",
+      },
+      {
+        title: "nav.plans",
+        url: "/dashboard/plans",
+        icon: Tags,
+        roles: ["SUPER_ADMIN"],
+        permission: "plans.view",
       },
       {
         title: "nav.permissions",

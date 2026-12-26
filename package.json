@@ -33,7 +33,8 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "desktop:standalone": "node scripts/start-tauri-standalone.mjs"
+    "desktop:standalone": "node scripts/start-tauri-standalone.mjs",
+    "stripe:setup": "tsx scripts/stripe-setup.ts"
   },
   "lint-staged": {
     "*.{js,ts,jsx,tsx}": [
@@ -80,6 +81,7 @@
     "recharts": "^2.15.4",
     "simple-icons": "^15.16.0",
     "sonner": "^2.0.7",
+    "stripe": "^23.4.0",
     "tailwind-merge": "^3.3.1",
     "tsx": "^4.7.0",
     "vaul": "^1.1.2",

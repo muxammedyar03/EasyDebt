@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { createRequiredAuditLog } from "@/lib/audit";
 import { getSession, setAuthCookie, signToken } from "@/lib/auth";
+import { accountShopsWhere, getManagedAccountRoot } from "@/lib/billing/account";
 import { prisma } from "@/lib/prisma";
 
 const changeClientSchema = z.object({
@@ -16,15 +17,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (session.role !== "SUPER_ADMIN") {
+    // The super admin may open any shop; a main-shop admin may move between the account's own shops.
+    const accountRoot = session.role === "SUPER_ADMIN" ? null : await getManagedAccountRoot(session.userId);
+    if (session.role !== "SUPER_ADMIN" && accountRoot === null) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await req.json();
     const { clientId } = changeClientSchema.parse(body);
 
-    const client = await prisma.client.findUnique({
-      where: { id: clientId },
+    const client = await prisma.client.findFirst({
+      where: accountRoot === null ? { id: clientId } : { AND: [{ id: clientId }, accountShopsWhere(accountRoot)] },
       select: { id: true, name: true, slug: true, is_active: true },
     });
 

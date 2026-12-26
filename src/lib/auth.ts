@@ -24,6 +24,21 @@ function authState(user: { password: string; role: string; client_id: number; up
     .digest("hex");
 }
 
+/**
+ * The shop the session will run in, or null when the user may not open it: their own shop; for an
+ * ADMIN of a main shop, also that account's extra shops (branches); for the super admin, any shop.
+ */
+async function allowedTenant(user: { role: string; client_id: number }, clientId: number) {
+  if (user.role !== "SUPER_ADMIN" && user.role !== "ADMIN" && clientId !== user.client_id) return null;
+  const tenant = await prisma.client.findFirst({
+    where: { id: clientId, is_active: true },
+    select: { id: true, parent_client_id: true },
+  });
+  if (!tenant || tenant.id !== clientId) return null;
+  if (user.role === "SUPER_ADMIN" || tenant.id === user.client_id) return tenant;
+  return tenant.parent_client_id === user.client_id ? tenant : null;
+}
+
 export interface JWTPayload {
   userId: number;
   username: string;
@@ -35,12 +50,8 @@ export interface JWTPayload {
 export async function signToken(payload: JWTPayload): Promise<string> {
   const user = await prisma.user.findUnique({ where: { id: payload.userId }, select: authUserSelect });
   if (!user?.is_active || !user.client.is_active) throw new Error("Account unavailable");
-  if (user.role !== "SUPER_ADMIN" && payload.clientId !== user.client_id) throw new Error("Forbidden tenant");
-  const tenant = await prisma.client.findFirst({
-    where: { id: payload.clientId, is_active: true },
-    select: { id: true },
-  });
-  if (!tenant) throw new Error("Tenant unavailable");
+  const tenant = await allowedTenant(user, payload.clientId);
+  if (!tenant) throw new Error("Forbidden tenant");
   return new SignJWT({
     userId: user.id,
     username: user.username,
@@ -69,11 +80,7 @@ export async function verifyToken(token: string): Promise<JWTPayload | null> {
       return null;
     const user = await prisma.user.findUnique({ where: { id: payload.userId as number }, select: authUserSelect });
     if (!user?.is_active || !user.client.is_active || authState(user) !== payload.authState) return null;
-    if (user.role !== "SUPER_ADMIN" && payload.clientId !== user.client_id) return null;
-    const tenant = await prisma.client.findFirst({
-      where: { id: payload.clientId as number, is_active: true },
-      select: { id: true },
-    });
+    const tenant = await allowedTenant(user, payload.clientId as number);
     if (!tenant) return null;
     return { userId: user.id, username: user.username, email: user.email, role: user.role, clientId: tenant.id };
   } catch {

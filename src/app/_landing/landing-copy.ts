@@ -50,6 +50,7 @@ type Copy = {
     title: string;
     subtitle: string;
     perMonth: string;
+    shops: (n: number | null) => string;
     users: (n: number | null) => string;
     debtors: (n: number | null) => string;
     everything: string;
@@ -137,6 +138,7 @@ export const LANDING_COPY: Record<AppLocale, Copy> = {
       title: "Narxlar",
       subtitle: "Har bir tarifda 14 kunlik bepul sinov. Istalgan payt tarifni almashtirish mumkin.",
       perMonth: "/ oy",
+      shops: (n) => (n === null ? "Cheksiz magazin va filial" : n === 1 ? "1 ta magazin" : `${n} tagacha magazin`),
       users: (n) => (n === null ? "Cheksiz xodim" : `${n} tagacha xodim`),
       debtors: (n) => (n === null ? "Cheksiz qarzdor" : `${n.toLocaleString("ru-RU")} tagacha qarzdor`),
       everything: "Barcha imkoniyatlar",
@@ -241,6 +243,7 @@ export const LANDING_COPY: Record<AppLocale, Copy> = {
       title: "Цены",
       subtitle: "На каждом тарифе 14 дней бесплатно. Тариф можно сменить в любой момент.",
       perMonth: "/ мес",
+      shops: (n) => (n === null ? "Без лимита магазинов и филиалов" : n === 1 ? "1 магазин" : `До ${n} магазинов`),
       users: (n) => (n === null ? "Без лимита сотрудников" : `До ${n} сотрудников`),
       debtors: (n) => (n === null ? "Без лимита должников" : `До ${n.toLocaleString("ru-RU")} должников`),
       everything: "Все возможности",

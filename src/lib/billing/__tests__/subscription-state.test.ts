@@ -1,5 +1,5 @@
-import { planPrice } from "../plans";
-import { extendPeriod, subscriptionState, withinLimit } from "../subscription-state";
+import { PLANS, planPrice } from "../plans";
+import { extendPeriod, limitsExceeded, subscriptionState, withinLimit } from "../subscription-state";
 
 const NOW = new Date("2026-12-21T12:00:00.000Z");
 const days = (n: number) => new Date(NOW.getTime() + n * 24 * 60 * 60 * 1000);
@@ -9,7 +9,7 @@ describe("subscriptionState", () => {
     const state = subscriptionState(null, NOW);
     expect(state.kind).toBe("legacy");
     expect(state.canWrite).toBe(true);
-    expect(state.limits).toEqual({ maxUsers: null, maxDebtors: null });
+    expect(state.limits).toEqual({ maxUsers: null, maxDebtors: null, maxShops: 1 });
   });
 
   it("counts trial days and blocks writes right after the trial ends", () => {
@@ -35,7 +35,7 @@ describe("subscriptionState", () => {
 
   it("uses the plan's limits", () => {
     const row = { plan: "start", status: "ACTIVE" as const, trial_ends_at: null, current_period_end: days(10) };
-    expect(subscriptionState(row, NOW).limits).toEqual({ maxUsers: 2, maxDebtors: 300 });
+    expect(subscriptionState(row, NOW).limits).toEqual({ maxUsers: 2, maxDebtors: 300, maxShops: 1 });
   });
 });
 
@@ -60,5 +60,32 @@ describe("limits and prices", () => {
   });
   it("charges 10 months for a year", () => {
     expect(planPrice("start", 12, "UZS")).toBe(planPrice("start", 1, "UZS") * 10);
+  });
+});
+
+describe("account plans", () => {
+  it("uses the super admin's catalog and reports a scheduled cancel", () => {
+    const catalog = { ...PLANS, start: { ...PLANS.start, limits: { maxUsers: 9, maxDebtors: 9, maxShops: 2 } } };
+    const row = {
+      plan: "start",
+      status: "ACTIVE" as const,
+      trial_ends_at: null,
+      current_period_end: days(10),
+      cancel_at_period_end: true,
+      provider: "stripe",
+    };
+    expect(subscriptionState(row, NOW, catalog)).toMatchObject({
+      kind: "active",
+      limits: { maxShops: 2 },
+      cancelAtPeriodEnd: true,
+      recurringProvider: "stripe",
+    });
+  });
+
+  it("refuses a plan smaller than what the account already uses", () => {
+    const usage = { shops: 2, maxDebtorsInShop: 500, maxUsersInShop: 2 };
+    expect(limitsExceeded(usage, PLANS.start.limits)).toEqual(["shops", "debtors"]);
+    expect(limitsExceeded(usage, PLANS.business.limits)).toEqual([]);
+    expect(limitsExceeded(usage, PLANS.pro.limits)).toEqual([]);
   });
 });

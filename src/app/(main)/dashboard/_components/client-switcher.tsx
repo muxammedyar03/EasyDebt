@@ -26,12 +26,14 @@ export function ClientSwitcher({ role, currentClient, clients, className }: Clie
   const t = useTranslations("clients");
   const [switching, setSwitching] = React.useState(false);
   const isSuperAdmin = role === "SUPER_ADMIN";
+  // A shop owner with several shops gets the same switcher, limited to the account's shops.
+  const canSwitch = isSuperAdmin || clients.length > 1;
 
   if (!currentClient && !isSuperAdmin) {
     return null;
   }
 
-  if (!isSuperAdmin) {
+  if (!canSwitch) {
     return (
       <div
         className={cn(

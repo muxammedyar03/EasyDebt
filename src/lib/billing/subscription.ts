@@ -3,6 +3,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { PermissionKey } from "@/lib/security/permission-catalog";
 
+import { countActiveAccountShops, getAccountRootId } from "./account";
+import { getPlanCatalog } from "./plan-catalog";
 import { TRIAL_DAYS, TRIAL_PLAN } from "./plans";
 import { extendPeriod, subscriptionState, withinLimit, type SubscriptionState } from "./subscription-state";
 
@@ -36,11 +38,23 @@ export const WRITE_PERMISSION_KEYS: ReadonlySet<PermissionKey> = new Set<Permiss
   "audit.cancel",
 ]);
 
-const SUBSCRIPTION_SELECT = { plan: true, status: true, trial_ends_at: true, current_period_end: true } as const;
+export const SUBSCRIPTION_SELECT = {
+  plan: true,
+  status: true,
+  trial_ends_at: true,
+  current_period_end: true,
+  cancel_at_period_end: true,
+  provider: true,
+} as const;
 
+/** Subscription state of the shop's account (a branch shares its main shop's subscription). */
 export async function getSubscriptionState(clientId: number, db: Db = prisma): Promise<SubscriptionState> {
-  const row = await db.subscription.findUnique({ where: { client_id: clientId }, select: SUBSCRIPTION_SELECT });
-  return subscriptionState(row);
+  const rootId = await getAccountRootId(clientId, db);
+  const [row, catalog] = await Promise.all([
+    db.subscription.findUnique({ where: { client_id: rootId }, select: SUBSCRIPTION_SELECT }),
+    getPlanCatalog(),
+  ]);
+  return subscriptionState(row, new Date(), catalog);
 }
 
 export async function isClientWritable(clientId: number, db: Db = prisma): Promise<boolean> {
@@ -55,17 +69,22 @@ export async function createTrialSubscription(tx: Prisma.TransactionClient, clie
   });
 }
 
-export type LimitKind = "debtors" | "users";
+export type LimitKind = "debtors" | "users" | "shops";
 
-/** Whether `adding` more debtors or staff accounts fit in the shop's plan. */
+/**
+ * Whether `adding` more debtors or staff accounts fit in the shop (limits are per shop), or more
+ * shops fit in its account.
+ */
 export async function fitsPlanLimit(clientId: number, kind: LimitKind, adding = 1, db: Db = prisma): Promise<boolean> {
   const state = await getSubscriptionState(clientId, db);
-  const limit = kind === "debtors" ? state.limits.maxDebtors : state.limits.maxUsers;
+  const limit =
+    kind === "debtors" ? state.limits.maxDebtors : kind === "users" ? state.limits.maxUsers : state.limits.maxShops;
   if (limit === null) return true;
-  const count =
-    kind === "debtors"
-      ? await db.debtor.count({ where: { client_id: clientId } })
-      : await db.user.count({ where: { client_id: clientId, role: { not: "SUPER_ADMIN" } } });
+  let count: number;
+  if (kind === "debtors") count = await db.debtor.count({ where: { client_id: clientId } });
+  else if (kind === "users")
+    count = await db.user.count({ where: { client_id: clientId, role: { not: "SUPER_ADMIN" } } });
+  else count = await countActiveAccountShops(await getAccountRootId(clientId, db), db);
   return withinLimit(limit, count, adding);
 }
 

@@ -22,7 +22,7 @@ import { LoginLocaleSwitch } from "@/app/(main)/auth/_components/login-locale-sw
 import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app-config";
 import type { AppLocale } from "@/i18n/config";
-import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing/plans";
+import { isPlanActive, PLAN_IDS, PLANS, TRIAL_DAYS, type PlanCatalog } from "@/lib/billing/plans";
 import { CURRENCIES, formatMoney, type CurrencyCode } from "@/lib/shop-locale";
 import { cn } from "@/lib/utils";
 
@@ -45,9 +45,11 @@ type LandingPageProps = {
   locale: AppLocale;
   currency: CurrencyCode;
   registrationOpen: boolean;
+  /** Plans as the super admin set them (defaults when left out). */
+  plans?: PlanCatalog;
 };
 
-export function LandingPage({ locale, currency, registrationOpen }: LandingPageProps) {
+export function LandingPage({ locale, currency, registrationOpen, plans = PLANS }: LandingPageProps) {
   const t = LANDING_COPY[locale];
   const startHref = registrationOpen ? "/auth/register" : "/auth/login";
   const stats = [`${TRIAL_DAYS}`, "2", `${LANDING_CURRENCIES.length}`];
@@ -215,8 +217,8 @@ export function LandingPage({ locale, currency, registrationOpen }: LandingPageP
               ))}
             </div>
             <div className="mt-12 grid items-stretch gap-6 md:grid-cols-3">
-              {PLAN_IDS.map((id) => {
-                const plan = PLANS[id];
+              {PLAN_IDS.filter((id) => isPlanActive(plans[id])).map((id) => {
+                const plan = plans[id];
                 const name = t.pricing.plans[id];
                 const hot = Boolean(plan.highlighted);
                 return (
@@ -249,6 +251,7 @@ export function LandingPage({ locale, currency, registrationOpen }: LandingPageP
                     </p>
                     <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                       {[
+                        t.pricing.shops(plan.limits.maxShops),
                         t.pricing.users(plan.limits.maxUsers),
                         t.pricing.debtors(plan.limits.maxDebtors),
                         t.pricing.everything,

@@ -1,5 +1,6 @@
 import type { NotificationType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { accountShopsWhere, getManagedAccountRoot } from "@/lib/billing/account";
 import { getSession } from "@/lib/auth";
 import { requireClientId } from "@/lib/tenant";
 import { settingsRepository } from "@/entities/settings/api";
@@ -58,6 +59,18 @@ const DEFAULT_ACTIVE_USER: DashboardLayoutUser = {
   role: "SUPER_ADMIN",
 };
 
+/** The shops a main-shop admin can switch between (empty when the account has only one shop). */
+async function listOwnAccountShops(userId: number): Promise<DashboardLayoutClient[]> {
+  const rootId = await getManagedAccountRoot(userId);
+  if (rootId === null) return [];
+  const shops = await prisma.client.findMany({
+    where: accountShopsWhere(rootId),
+    orderBy: [{ parent_client_id: { sort: "asc", nulls: "first" } }, { name: "asc" }],
+    select: { id: true, name: true, slug: true, is_active: true },
+  });
+  return shops.length > 1 ? shops : [];
+}
+
 /**
  * Single data fetch for dashboard layout: session, settings, user, notifications with debtor external IDs.
  */
@@ -98,7 +111,9 @@ export async function getDashboardLayoutData(): Promise<DashboardLayoutData> {
           orderBy: { name: "asc" },
           select: { id: true, name: true, slug: true, is_active: true },
         })
-      : Promise.resolve([]),
+      : session?.role === "ADMIN"
+        ? listOwnAccountShops(session.userId)
+        : Promise.resolve([]),
   ]);
 
   if (!session || !clientId) {

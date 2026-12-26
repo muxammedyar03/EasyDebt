@@ -28,6 +28,7 @@ export default async function ClientsPage() {
       is_active: true,
       created_at: true,
       _count: { select: { users: true, debtors: true } },
+      parent_client: { select: { name: true } },
       subscription: { select: { plan: true, status: true, trial_ends_at: true, current_period_end: true } },
     },
   });
@@ -40,6 +41,7 @@ export default async function ClientsPage() {
     created_at: c.created_at.toISOString(),
     users_count: c._count.users,
     debtors_count: c._count.debtors,
+    parent_name: c.parent_client?.name ?? null,
     subscription: c.subscription
       ? {
           plan: c.subscription.plan,

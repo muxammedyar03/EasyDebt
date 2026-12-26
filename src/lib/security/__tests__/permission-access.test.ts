@@ -7,6 +7,8 @@ jest.mock("@/lib/prisma", () => ({
     clientPermission: { findUnique: jest.fn() },
     userPermission: { findUnique: jest.fn() },
     subscription: { findUnique: jest.fn() },
+    client: { findUnique: jest.fn() },
+    billingPlan: { findMany: jest.fn() },
   },
 }));
 
@@ -18,6 +20,8 @@ beforeEach(() => {
   (prisma.clientPermission.findUnique as jest.Mock).mockResolvedValue(null);
   (prisma.userPermission.findUnique as jest.Mock).mockResolvedValue(null);
   (prisma.subscription.findUnique as jest.Mock).mockResolvedValue(null);
+  (prisma.client.findUnique as jest.Mock).mockResolvedValue({ parent_client_id: null });
+  (prisma.billingPlan.findMany as jest.Mock).mockResolvedValue([]);
 });
 
 it("requires a page grant for its action", async () => {

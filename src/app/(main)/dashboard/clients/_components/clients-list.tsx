@@ -42,6 +42,8 @@ export type ClientRow = {
   created_at: string;
   users_count: number;
   debtors_count: number;
+  /** Main shop's name when this shop is a branch (it has no subscription of its own). */
+  parent_name: string | null;
   subscription: {
     plan: string;
     status: "TRIAL" | "ACTIVE" | "EXPIRED" | "CANCELED";
@@ -164,7 +166,9 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  {client.subscription ? (
+                  {client.parent_name ? (
+                    <Badge variant="outline">{tb("branchOf", { name: client.parent_name })}</Badge>
+                  ) : client.subscription ? (
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5">
                         <span>
@@ -220,7 +224,7 @@ export function ClientsList({ clients, currentClientId }: ClientsListProps) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setEditingClient(client)}>
+                      <DropdownMenuItem disabled={client.parent_name !== null} onClick={() => setEditingClient(client)}>
                         <Pencil className="mr-2 h-4 w-4" />
                         {t("edit")}
                       </DropdownMenuItem>

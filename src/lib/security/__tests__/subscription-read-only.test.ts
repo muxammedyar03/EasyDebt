@@ -9,6 +9,8 @@ jest.mock("@/lib/prisma", () => ({
     clientPermission: { findUnique: jest.fn(), findMany: jest.fn() },
     userPermission: { findUnique: jest.fn(), findMany: jest.fn() },
     subscription: { findUnique: jest.fn() },
+    client: { findUnique: jest.fn() },
+    billingPlan: { findMany: jest.fn() },
   },
 }));
 
@@ -17,6 +19,8 @@ const db = prisma as unknown as {
   clientPermission: { findUnique: jest.Mock; findMany: jest.Mock };
   userPermission: { findUnique: jest.Mock; findMany: jest.Mock };
   subscription: { findUnique: jest.Mock };
+  client: { findUnique: jest.Mock };
+  billingPlan: { findMany: jest.Mock };
 };
 
 const admin = { userId: 1, username: "owner", role: "ADMIN", clientId: 7 };
@@ -28,9 +32,21 @@ beforeEach(() => {
     table.findUnique.mockResolvedValue(null);
     table.findMany.mockResolvedValue([]);
   }
+  // A main shop (no parent) with the default plans.
+  db.client.findUnique.mockResolvedValue({ parent_client_id: null });
+  db.billingPlan.findMany.mockResolvedValue([]);
 });
 
 describe("read-only shop after the subscription runs out", () => {
+  it("makes a branch follow its main shop's subscription", async () => {
+    db.client.findUnique.mockResolvedValue({ parent_client_id: 3 });
+    db.subscription.findUnique.mockImplementation(({ where }) =>
+      Promise.resolve(where.client_id === 3 ? expired : null),
+    );
+    await expect(hasPermission(admin, "payments.create")).resolves.toBe(false);
+    expect(db.subscription.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { client_id: 3 } }));
+  });
+
   it("refuses changes but keeps reading", async () => {
     db.subscription.findUnique.mockResolvedValue(expired);
     await expect(hasPermission(admin, "payments.create")).resolves.toBe(false);

@@ -16,7 +16,7 @@ const initial = {
 const claims = { userId: 1, username: "owner", role: "ADMIN", clientId: 1 };
 beforeEach(() => {
   jest.mocked(prisma.user.findUnique).mockResolvedValue({ ...initial } as never);
-  jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 1 } as never);
+  jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 1, parent_client_id: null } as never);
 });
 it("accepts an active current session", async () => {
   expect(await verifyToken(await signToken(claims))).toEqual({ ...claims, email: null });
@@ -43,9 +43,21 @@ it("does not let normal users sign for another tenant", async () => {
 });
 it("allows a current superadmin to select an active tenant", async () => {
   jest.mocked(prisma.user.findUnique).mockResolvedValue({ ...initial, role: "SUPER_ADMIN" } as never);
-  jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 2 } as never);
+  jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 2, parent_client_id: null } as never);
   const token = await signToken({ ...claims, clientId: 2 });
   expect(await verifyToken(token)).toMatchObject({ clientId: 2, role: "SUPER_ADMIN" });
+});
+it("lets a main-shop admin open the account's own extra shops", async () => {
+  jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 2, parent_client_id: 1 } as never);
+  const token = await signToken({ ...claims, clientId: 2 });
+  expect(await verifyToken(token)).toMatchObject({ clientId: 2, role: "ADMIN" });
+});
+it("keeps admins out of other accounts' shops and staff out of branches", async () => {
+  jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 2, parent_client_id: 9 } as never);
+  await expect(signToken({ ...claims, clientId: 2 })).rejects.toThrow("Forbidden tenant");
+  jest.mocked(prisma.user.findUnique).mockResolvedValue({ ...initial, role: "USER" } as never);
+  jest.mocked(prisma.client.findFirst).mockResolvedValue({ id: 2, parent_client_id: 1 } as never);
+  await expect(signToken({ ...claims, role: "USER", clientId: 2 })).rejects.toThrow("Forbidden tenant");
 });
 it("rejects missing/default secrets and derives a distinct share key", async () => {
   const original = process.env.JWT_SECRET;

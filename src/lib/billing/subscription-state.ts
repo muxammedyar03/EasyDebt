@@ -1,11 +1,14 @@
 /** Pure subscription rules (no database access), shared by the server and the UI. */
-import { GRACE_DAYS, getPlan, type PlanId, type PlanLimits } from "./plans";
+import type { AccountUsage } from "./account";
+import { GRACE_DAYS, getPlan, PLANS, type PlanCatalog, type PlanId, type PlanLimits } from "./plans";
 
 export type SubscriptionRow = {
   plan: string;
   status: "TRIAL" | "ACTIVE" | "EXPIRED" | "CANCELED";
   trial_ends_at: Date | string | null;
   current_period_end: Date | string | null;
+  cancel_at_period_end?: boolean | null;
+  provider?: string | null;
 };
 
 export type SubscriptionKind = "legacy" | "trial" | "active" | "grace" | "expired";
@@ -20,10 +23,19 @@ export type SubscriptionState = {
   /** False once the shop is read-only. */
   canWrite: boolean;
   limits: PlanLimits;
+  /** The owner canceled: the subscription will not renew after endsAt. */
+  cancelAtPeriodEnd: boolean;
+  /** Renews by itself through this provider (e.g. "stripe"), or null for prepaid periods. */
+  recurringProvider: string | null;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const UNLIMITED: PlanLimits = { maxUsers: null, maxDebtors: null };
+/**
+ * Shops from before subscriptions: no limits on their own shop, but extra shops need a plan, so an old
+ * free shop cannot open any number of free branches.
+ */
+const LEGACY_LIMITS: PlanLimits = { maxUsers: null, maxDebtors: null, maxShops: 1 };
+const UNKNOWN_PLAN_LIMITS: PlanLimits = { maxUsers: null, maxDebtors: null, maxShops: 1 };
 
 function toDate(value: Date | string | null): Date | null {
   if (!value) return null;
@@ -35,14 +47,35 @@ function toDate(value: Date | string | null): Date | null {
  * Shops created before subscriptions existed have no row: they keep working with no limits
  * until a super admin gives them a plan, so deploying this never locks an existing shop.
  */
-export function subscriptionState(row: SubscriptionRow | null, now: Date = new Date()): SubscriptionState {
-  if (!row) return { kind: "legacy", plan: null, endsAt: null, daysLeft: null, canWrite: true, limits: UNLIMITED };
+export function subscriptionState(
+  row: SubscriptionRow | null,
+  now: Date = new Date(),
+  catalog: PlanCatalog = PLANS,
+): SubscriptionState {
+  if (!row)
+    return {
+      kind: "legacy",
+      plan: null,
+      endsAt: null,
+      daysLeft: null,
+      canWrite: true,
+      limits: LEGACY_LIMITS,
+      cancelAtPeriodEnd: false,
+      recurringProvider: null,
+    };
 
-  const plan = getPlan(row.plan);
-  const limits = plan?.limits ?? UNLIMITED;
+  const plan = getPlan(row.plan, catalog);
+  const limits = plan?.limits ?? UNKNOWN_PLAN_LIMITS;
   const endsAt = row.status === "TRIAL" ? toDate(row.trial_ends_at) : toDate(row.current_period_end);
   const daysLeft = endsAt ? Math.max(0, Math.ceil((endsAt.getTime() - now.getTime()) / DAY_MS)) : 0;
-  const base = { plan: plan?.id ?? null, endsAt, daysLeft, limits };
+  const base = {
+    plan: plan?.id ?? null,
+    endsAt,
+    daysLeft,
+    limits,
+    cancelAtPeriodEnd: row.status === "CANCELED" || Boolean(row.cancel_at_period_end),
+    recurringProvider: row.provider ?? null,
+  };
 
   if (row.status === "EXPIRED" || !endsAt) return { ...base, kind: "expired", canWrite: false };
   if (now.getTime() <= endsAt.getTime()) {
@@ -73,4 +106,13 @@ export function extendPeriod(currentEnd: Date | null, months: number, now: Date 
 /** Whether one more record fits under a limit (null means unlimited). */
 export function withinLimit(limit: number | null, currentCount: number, adding = 1): boolean {
   return limit === null || currentCount + adding <= limit;
+}
+
+/** Which limits of `limits` the account's current usage would break (empty when it fits). */
+export function limitsExceeded(usage: AccountUsage, limits: PlanLimits): Array<"shops" | "debtors" | "users"> {
+  const over: Array<"shops" | "debtors" | "users"> = [];
+  if (limits.maxShops !== null && usage.shops > limits.maxShops) over.push("shops");
+  if (limits.maxDebtors !== null && usage.maxDebtorsInShop > limits.maxDebtors) over.push("debtors");
+  if (limits.maxUsers !== null && usage.maxUsersInShop > limits.maxUsers) over.push("users");
+  return over;
 }

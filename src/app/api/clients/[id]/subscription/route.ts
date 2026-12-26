@@ -33,8 +33,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         : { current_period_end: input.ends_at };
 
     const result = await prisma.$transaction(async (tx) => {
-      const client = await tx.client.findUnique({ where: { id: clientId }, select: { id: true, name: true } });
+      const client = await tx.client.findUnique({
+        where: { id: clientId },
+        select: { id: true, name: true, parent_client_id: true },
+      });
       if (!client) return null;
+      // A branch has no subscription of its own: it uses its main shop's.
+      if (client.parent_client_id !== null) return "branch" as const;
       const before = await tx.subscription.findUnique({ where: { client_id: clientId } });
       const saved = await tx.subscription.upsert({
         where: { client_id: clientId },
@@ -63,6 +68,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return saved;
     });
     if (!result) return NextResponse.json({ error: "Topilmadi" }, { status: 404 });
+    if (result === "branch")
+      return NextResponse.json({ error: "Filial obunasi asosiy magazin orqali boshqariladi" }, { status: 409 });
     return NextResponse.json({ subscription: result });
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: "Validation error" }, { status: 400 });

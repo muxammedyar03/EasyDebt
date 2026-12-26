@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { getSession } from "@/lib/auth";
 import { getPaymentProvider } from "@/lib/billing/providers";
+import { getAccountRootId } from "@/lib/billing/account";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/security/permission-access";
 import { formatMoney, parseCurrency } from "@/lib/shop-locale";
@@ -18,7 +19,7 @@ export default async function MockCheckoutPage({ params }: { params: Promise<{ i
 
   const { invoiceId } = await params;
   const invoice = await prisma.billingInvoice.findFirst({
-    where: { external_id: invoiceId, client_id: session.clientId, provider: "mock" },
+    where: { external_id: invoiceId, client_id: await getAccountRootId(session.clientId), provider: "mock" },
   });
   if (!invoice) notFound();
 

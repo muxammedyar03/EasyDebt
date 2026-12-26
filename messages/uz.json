@@ -76,7 +76,9 @@
     "addDebtor": "Qarzdor qo'shish",
     "addDebt": "Qarz qo'shish",
     "addPayment": "To'lov qo'shish",
-    "billing": "Obuna va to'lov"
+    "billing": "Obuna va to'lov",
+    "shops": "Mening magazinlarim",
+    "plans": "Tariflar"
   },
   "dashboard": {
     "index": "№",
@@ -1111,7 +1113,17 @@
     "errors": {
       "paymentsUnavailable": "Onlayn to'lov hozircha ulanmagan. To'lov uchun administrator bilan bog'laning.",
       "legacyShop": "Magaziningiz maxsus shartlarda. Tarif uchun administrator bilan bog'laning.",
-      "serverError": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring."
+      "serverError": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring.",
+      "overLimit": "Bu tarif hozirgi foydalanishingizga sig'maydi: {limits}. Avval ortiqchasini kamaytiring yoki boshqa tarifni tanlang.",
+      "limitNames": {
+        "shops": "magazinlar",
+        "debtors": "qarzdorlar",
+        "users": "xodimlar"
+      },
+      "planUnavailable": "Bu tarif hozir sotuvda yo'q.",
+      "alreadySubscribed": "Obunangiz bor. Tarifni pastdagi \"Obunani boshqarish\" bo'limida almashtiring.",
+      "mainShopOnly": "Obunani faqat asosiy magazin administratori boshqaradi.",
+      "noRecurringSubscription": "Avtomatik to'lanadigan obuna topilmadi."
     },
     "plans": {
       "start": "Start",
@@ -1135,7 +1147,30 @@
       "back": "Obuna sahifasiga qaytish",
       "notPending": "Bu hisob allaqachon yopilgan"
     },
-    "statusColumn": "Holat"
+    "statusColumn": "Holat",
+    "shops": "{count} tagacha magazin",
+    "unlimitedShops": "Cheksiz magazin",
+    "oneShop": "1 ta magazin",
+    "shopsUsage": "Magazinlar: {used} / {limit}",
+    "renewsOn": "Keyingi to'lov: {date}",
+    "cancelsOn": "Obuna {date} da to'xtaydi, keyin magazin faqat ko'rish rejimiga o'tadi",
+    "autoRenew": "Har {months} oyda avtomatik to'lanadi",
+    "manageTitle": "Obunani boshqarish",
+    "changePlan": "Tarifni almashtirish",
+    "changing": "Saqlanmoqda...",
+    "upgradeNote": "Yuqoriroq tarifga o'tsangiz, farq hozir kartadan yechiladi. Pastroq tarifga o'tsangiz, ortib qolgan summa keyingi to'lovdan chegiriladi.",
+    "cancel": "Obunani to'xtatish",
+    "resume": "To'xtatishni bekor qilish",
+    "portal": "Karta va hisoblar (Stripe)",
+    "cancelConfirm": "Obuna joriy davr oxirida to'xtaydi. Davom etamizmi?",
+    "changed": "Tarif o'zgartirildi",
+    "canceled": "Obuna davr oxirida to'xtatiladi",
+    "resumed": "Obuna davom etadi",
+    "checkoutSuccess": "To'lov qabul qilindi. Obuna bir necha soniyada yangilanadi.",
+    "checkoutCanceled": "To'lov bekor qilindi",
+    "branchNote": "Bu magazin \"{name}\" hisobiga ulangan filial. Obunani asosiy magazindan boshqarasiz.",
+    "stripeNote": "To'lov Stripe orqali xavfsiz amalga oshiriladi, karta ma'lumotlari EasyDebt'da saqlanmaydi.",
+    "planInactive": "Yangi xaridlar uchun yopiq"
   },
   "clientsBilling": {
     "plan": "Tarif",
@@ -1155,6 +1190,72 @@
       "ACTIVE": "Faol (to'langan)",
       "EXPIRED": "Muddati tugagan",
       "CANCELED": "Bekor qilingan"
+    },
+    "branchOf": "Filial: {name}"
+  },
+  "shops": {
+    "pageTitle": "Mening magazinlarim",
+    "pageSubtitle": "Bitta hisobdan bir nechta magazin yoki filialni boshqaring. Har bir magazinning qarzdorlari, xodimlari va sozlamalari alohida.",
+    "add": "Magazin qo'shish",
+    "name": "Nomi",
+    "currency": "Valyuta",
+    "create": "Yaratish",
+    "creating": "Yaratilmoqda...",
+    "main": "Asosiy",
+    "current": "Hozir ochiq",
+    "inactive": "O'chirilgan",
+    "debtors": "Qarzdorlar",
+    "users": "Xodimlar",
+    "status": "Holat",
+    "open": "O'tish",
+    "rename": "Nomini o'zgartirish",
+    "save": "Saqlash",
+    "deactivate": "O'chirish",
+    "activate": "Yoqish",
+    "limit": "Tarifingizda {used} / {limit} ta magazin",
+    "limitUnlimited": "Tarifingizda magazinlar soni cheklanmagan",
+    "limitReached": "Tarifdagi magazinlar soni tugadi. Ko'proq magazin uchun tarifni oshiring.",
+    "upgrade": "Tarifni oshirish",
+    "created": "Magazin yaratildi",
+    "saved": "Saqlandi",
+    "switched": "{name} magaziniga o'tildi",
+    "deactivateConfirm": "Magazin o'chiriladi: uning xodimlari kira olmaydi, ma'lumotlar saqlanib qoladi. Davom etamizmi?",
+    "errors": {
+      "limitReached": "Tarifdagi magazinlar soni tugadi.",
+      "readOnly": "Obuna muddati tugagan: yangi magazin qo'shib bo'lmaydi.",
+      "notOwner": "Magazinlarni faqat asosiy magazin administratori boshqaradi.",
+      "currentShop": "Hozir ochiq magazinni o'chirib bo'lmaydi.",
+      "mainShop": "Asosiy magazinni o'chirib bo'lmaydi.",
+      "invalid": "Nomini kiriting (2–100 belgi).",
+      "serverError": "Xatolik yuz berdi. Qayta urinib ko'ring."
+    }
+  },
+  "plansAdmin": {
+    "pageTitle": "Tariflar",
+    "pageSubtitle": "Narxlar, cheklovlar va tariflarning sotuvda bo'lishi. O'zgarishlar landing va obuna sahifasida darhol ko'rinadi.",
+    "monthlyPrice": "Oylik narx",
+    "limits": "Cheklovlar",
+    "maxUsers": "Xodimlar (magazinga)",
+    "maxDebtors": "Qarzdorlar (magazinga)",
+    "maxShops": "Magazinlar (hisobga)",
+    "unlimitedHint": "Bo'sh qoldirilsa, cheksiz",
+    "active": "Sotuvda",
+    "highlighted": "Tavsiya etilgan",
+    "subscribers": "Shu tarifdagi hisoblar: {count}",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda...",
+    "saved": "Tarif saqlandi",
+    "stripeTitle": "Stripe narxlari",
+    "stripeText": "Stripe {currency} da to'lov oladi. Narxni o'zgartirgandan keyin Stripe'dagi narxlarni yangilang. Hozirgi obunachilar eski narxda qoladi, tarifini almashtirganda yangisiga o'tadi.",
+    "stripeSync": "Stripe narxlarini yangilash",
+    "stripeSyncing": "Yangilanmoqda...",
+    "stripeSynced": "Stripe: {created} ta yangi narx, {unchanged} ta o'zgarmadi",
+    "stripeOff": "Stripe kalitlari sozlanmagan (STRIPE_SECRET_KEY).",
+    "stripeLiveWarning": "Diqqat: bu LIVE kalit. Narxlar haqiqiy Stripe hisobida o'zgaradi.",
+    "errors": {
+      "invalid": "Qiymatlarni tekshiring.",
+      "serverError": "Saqlab bo'lmadi.",
+      "stripe": "Stripe bilan ishlashda xatolik: {message}"
     }
   }
 }
