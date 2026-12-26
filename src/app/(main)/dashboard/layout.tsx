@@ -116,7 +116,11 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                     <DesktopSyncBar />
                   </div>
                   <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                    <UiVersionSwitcher current={uiVersion} className="hidden lg:inline-flex" />
+                    {/* Going back to classic must work on every width; opting in stays on desktop. */}
+                    <UiVersionSwitcher
+                      current={uiVersion}
+                      className={uiVersion === "v2" ? "" : "hidden lg:inline-flex"}
+                    />
                     <ClientSwitcher role={session.role} currentClient={currentClient} clients={clients} />
                     <NotificationsDropdown notifications={notifications} unreadCount={unreadCount} />
                     <div className="shrink-0">{session?.userId && <HeaderLockButton />}</div>

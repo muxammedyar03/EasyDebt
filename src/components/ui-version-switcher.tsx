@@ -27,10 +27,20 @@ export function UiVersionSwitcher({ current, className }: { current: UiVersion; 
       router.refresh();
     });
 
+  const label = current === "v2" ? t("backToClassic") : t("tryNew");
+
+  // Icon-only under sm so the header keeps room on phones; the label stays in aria-label.
   return (
-    <Button variant="outline" className={cn("h-10 gap-2", className)} onClick={onClick} disabled={pending}>
+    <Button
+      variant="outline"
+      className={cn("h-10 gap-2", className)}
+      onClick={onClick}
+      disabled={pending}
+      aria-label={label}
+      title={label}
+    >
       <Sparkles className="size-4" aria-hidden="true" />
-      {current === "v2" ? t("backToClassic") : t("tryNew")}
+      <span className="hidden sm:inline">{label}</span>
     </Button>
   );
 }
