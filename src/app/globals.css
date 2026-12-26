@@ -240,7 +240,6 @@ html[data-ui="v2"] {
   --v2-neg-bg: rgb(185 28 28 / 10%);
   --v2-info-bg: rgb(79 95 232 / 12%);
   --v2-warn-bg: rgb(217 119 6 / 14%);
-  --font-v2: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
 }
 
 html[data-ui="v2"].dark {
@@ -284,8 +283,10 @@ html[data-ui="v2"].dark {
   --v2-warn-bg: rgb(245 184 74 / 16%);
 }
 
+/* --font-manrope is set on <body> (layout.tsx), so reference it here, not from html.
+ * No var() for an undefined name: one missing var() makes the whole declaration invalid. */
 html[data-ui="v2"] body {
-  font-family: var(--font-v2);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
