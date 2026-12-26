@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { checkPaymentReminders } from "@/lib/crons";
-import { verifyCronAuth } from "@/lib/cron-auth";
+import { withSecret } from "@/lib/security/guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,15 +11,9 @@ export const fetchCache = "force-no-store";
  * GET /api/cron/payment-reminders
  * Cron job to check and process due payment reminders
  *
- * Auth: CRON_SECRET (header yoki query param)
+ * Auth: Authorization: Bearer CRON_SECRET
  */
-export async function GET(request: NextRequest) {
-  // Auth tekshirish
-  const auth = verifyCronAuth(request);
-  if (!auth.authorized) {
-    return auth.error;
-  }
-
+export const GET = withSecret("CRON_SECRET", async () => {
   try {
     const count = await checkPaymentReminders();
 
@@ -33,4 +27,4 @@ export async function GET(request: NextRequest) {
     console.error("Error checking payment reminders:", error);
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});

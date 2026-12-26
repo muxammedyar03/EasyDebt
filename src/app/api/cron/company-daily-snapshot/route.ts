@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
-import { verifyCronAuth } from "@/lib/cron-auth";
+import { NextResponse } from "next/server";
+import { withSecret } from "@/lib/security/guard";
 import { prisma } from "@/lib/prisma";
 import { companyDailySnapshotService } from "@/lib/services/company-daily-snapshot.service";
 import { companyService } from "@/lib/services/company.service";
@@ -13,12 +13,7 @@ export const fetchCache = "force-no-store";
  * GET /api/cron/company-daily-snapshot
  * Refresh today's company daily snapshot + sync overdue flags.
  */
-export async function GET(request: NextRequest) {
-  const auth = verifyCronAuth(request);
-  if (!auth.authorized) {
-    return auth.error;
-  }
-
+export const GET = withSecret("CRON_SECRET", async () => {
   try {
     const clients = await prisma.client.findMany({ where: { is_active: true }, select: { id: true } });
     const results = [];
@@ -38,4 +33,4 @@ export async function GET(request: NextRequest) {
     console.error("Error refreshing company daily snapshot:", error);
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});

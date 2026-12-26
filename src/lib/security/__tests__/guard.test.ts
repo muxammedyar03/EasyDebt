@@ -1,10 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withSecret } from "@/lib/security/guard";
+import { withApi, withSecret } from "@/lib/security/guard";
+import { getSession } from "@/lib/auth";
+import { hasPermission } from "@/lib/security/permission-access";
+import { requireClientId, TenantError } from "@/lib/tenant";
 
 jest.mock("next/navigation");
 jest.mock("@/lib/auth");
 jest.mock("@/lib/security/permission-access");
 jest.mock("@/lib/tenant");
+
+const session = { userId: 1, username: "u", role: "ADMIN", clientId: 7 };
+
+describe("Guard — withApi", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(getSession).mockResolvedValue(session as never);
+    jest.mocked(hasPermission).mockResolvedValue(true);
+    jest.mocked(requireClientId).mockReturnValue(7);
+  });
+
+  it("returns 401 without a session and never runs the handler", async () => {
+    jest.mocked(getSession).mockResolvedValue(null);
+    const handler = jest.fn();
+    const res = await withApi({ permission: "debts.edit" }, handler)(new NextRequest("http://x/api"));
+    expect(res.status).toBe(401);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("returns 403 when the permission is missing", async () => {
+    jest.mocked(hasPermission).mockResolvedValue(false);
+    const handler = jest.fn();
+    const res = await withApi({ permission: "debts.edit" }, handler)(new NextRequest("http://x/api"));
+    expect(res.status).toBe(403);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 when the session has no tenant", async () => {
+    jest.mocked(requireClientId).mockImplementation(() => {
+      throw new TenantError();
+    });
+    const handler = jest.fn();
+    const res = await withApi({ permission: null }, handler)(new NextRequest("http://x/api"));
+    expect(res.status).toBe(400);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("passes session, clientId and the route params promise to the handler", async () => {
+    const params = Promise.resolve({ id: "5" });
+    const handler = jest.fn().mockResolvedValue(new NextResponse("ok", { status: 201 }));
+    const req = new NextRequest("http://x/api");
+    const res = await withApi<{ id: string }>({ permission: "debts.edit" }, handler)(req, { params });
+    expect(res.status).toBe(201);
+    expect(handler).toHaveBeenCalledWith(req, { session, clientId: 7, params });
+  });
+
+  it("skips the permission check when permission is null", async () => {
+    await withApi(
+      { permission: null },
+      jest.fn().mockResolvedValue(new NextResponse("ok")),
+    )(new NextRequest("http://x/api"));
+    expect(hasPermission).not.toHaveBeenCalled();
+  });
+});
 
 describe("Guard — withSecret", () => {
   const originalNodeEnv = process.env.NODE_ENV;
@@ -148,12 +205,12 @@ describe("Guard — withSecret", () => {
       const headers = new Headers();
       headers.set("authorization", "Bearer my-cron-secret-key-must-be-long");
       const req = new NextRequest("http://localhost:3000/api/cron", { method: "GET", headers });
-      const params = { jobId: "123" };
+      const routeCtx = { params: Promise.resolve({ jobId: "123" }) };
 
       const wrapped = withSecret("CRON_SECRET", handler);
-      await wrapped(req, { params });
+      await wrapped(req, routeCtx);
 
-      expect(handler).toHaveBeenCalledWith(req, { params });
+      expect(handler).toHaveBeenCalledWith(req, routeCtx);
     });
 
     it("returns 401 on malformed authorization header", async () => {

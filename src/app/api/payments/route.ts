@@ -1,13 +1,11 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { refreshDebtorStatus } from "@/lib/security/refresh-debtor-status";
 import { serializableTransaction } from "@/lib/security/serializable";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
+import { withApi } from "@/lib/security/guard";
 import { prisma } from "@/lib/prisma";
 import {
   debtorPaymentRequestId,
@@ -24,17 +22,8 @@ const createPaymentSchema = z.object({
   created_at: z.string().optional(), // Dev mode: custom date
 });
 
-export async function POST(request: NextRequest) {
+export const POST = withApi({ permission: "payments.create" }, async (request, { session, clientId }) => {
   try {
-    const session = await getSession();
-    if (session && !(await hasPermission(session, "payments.create")))
-      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
-    if (!session) {
-      return NextResponse.json({ error: "Tizimga kirishda xatolik. Iltimos, qaytadan kiring." }, { status: 401 });
-    }
-
-    const clientId = requireClientId(session);
-
     const body = await request.json();
     const validatedData = createPaymentSchema.parse(body);
     const userId = session.userId;
@@ -203,4 +192,4 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ error: "Serverda xatolik yuz berdi" }, { status: 500 });
   }
-}
+});
