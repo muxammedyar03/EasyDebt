@@ -1,4 +1,3 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { ChartAreaInteractive } from "./_home/chart-area-interactive";
 import { DataTable } from "./_home/data-table";
 import { SectionCards } from "./_home/section-cards";
@@ -7,14 +6,13 @@ import { debtService } from "@/lib/services/debt.service";
 import { paymentService } from "@/lib/services/payment.service";
 import { paymentReminderService } from "@/lib/services/payment-reminder.service";
 import { domainToViewDebtor } from "@/lib/mappers";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { settingsRepository } from "@/entities/settings/api";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RecentActions } from "./_home/recent-actions";
 import { TodayWidget } from "./_home/today-widget";
 import { getTodayItems } from "@/lib/services/today.service";
+import { requirePageAccess } from "@/lib/security/guard";
+import { hasPermission } from "@/lib/security/permission-access";
 
 // Ensure this page is always rendered dynamically so changes to is_overdue are reflected immediately
 export const dynamic = "force-dynamic";
@@ -24,10 +22,7 @@ export const revalidate = 0;
 const DASHBOARD_DEFAULT_DEBTOR_LIMIT = 100;
 
 export default async function Page() {
-  const session = await getSession();
-  if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "dashboard.view"))) redirect("/unauthorized?need=dashboard.view");
-  const clientId = requireClientId(session);
+  const { session, clientId } = await requirePageAccess("dashboard.view");
   const canViewAudit = await hasPermission(session, "audit.view");
   const tHome = await getTranslations("home");
 

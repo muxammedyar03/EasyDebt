@@ -1,4 +1,3 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { DebtorsTable } from "./_components/debtors-table";
 import { SectionCard } from "../_components/section-card";
 import { BadgeDollarSign, HandCoinsIcon, Users } from "lucide-react";
@@ -8,9 +7,8 @@ import { domainToViewDebtor } from "@/lib/mappers";
 import { parseDebtorListParams } from "@/lib/debtors/list-params";
 import type { DebtorView } from "@/types/view";
 import { debtService } from "@/lib/services/debt.service";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
-import { redirect } from "next/navigation";
+import { requirePageAccess } from "@/lib/security/guard";
+import { hasPermission } from "@/lib/security/permission-access";
 import { RecentActions } from "../_home/recent-actions";
 import { prisma } from "@/lib/prisma";
 import { DebtorsViewTabs } from "./_components/debtors-view-tabs";
@@ -26,10 +24,7 @@ export default async function DebtorsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const t = await getTranslations("debtorsPage");
-  const session = await getSession();
-  if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "debtors.view"))) redirect("/unauthorized?need=debtors.view");
-  const clientId = requireClientId(session);
+  const { session, clientId } = await requirePageAccess("debtors.view");
   const params = await searchParams;
   const canRatings = await hasPermission(session, "customers.view");
   const view = params.view === "ratings" && canRatings ? "ratings" : "list";

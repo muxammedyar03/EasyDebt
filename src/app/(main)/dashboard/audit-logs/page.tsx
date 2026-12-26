@@ -1,4 +1,3 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { undoableAuditIds } from "@/lib/audit-undo";
 import { cancellableAuditIds } from "@/lib/audit-cancel";
 import { prisma } from "@/lib/prisma";
@@ -6,9 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { AuditLogsTable } from "./_components/audit-logs-table";
 import { AuditLog, Prisma } from "@prisma/client";
 import { AuditLogTableProps } from "@/types/types";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
-import { redirect } from "next/navigation";
+import { requirePageAccess } from "@/lib/security/guard";
+import { hasPermission } from "@/lib/security/permission-access";
 import Link from "next/link";
 import { auditLogService } from "@/lib/services/audit-log.service";
 
@@ -20,10 +18,7 @@ export default async function AuditLogsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const session = await getSession();
-  if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "audit.view"))) redirect("/unauthorized?need=audit.view");
-  const clientId = requireClientId(session);
+  const { session, clientId } = await requirePageAccess("audit.view");
 
   const t = await getTranslations("audit");
   const params = await searchParams;

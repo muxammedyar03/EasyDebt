@@ -1,12 +1,10 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { BadgeDollarSign, Building2, CalendarPlus, HandCoinsIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { SectionCard } from "../_components/section-card";
 import { companyService } from "@/lib/services/company.service";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
-import { redirect } from "next/navigation";
+import { requirePageAccess } from "@/lib/security/guard";
+import { hasPermission } from "@/lib/security/permission-access";
 import { domainToViewCompany } from "@/lib/mappers/company.mapper";
 import type { CompanyFilterStatus, CompanySortBy } from "@/types/domain/company.domain";
 import { CompaniesClient } from "./_components/companies-client";
@@ -20,10 +18,7 @@ export default async function MyDebtsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const session = await getSession();
-  if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "companies.view"))) redirect("/unauthorized?need=companies.view");
-  const clientId = requireClientId(session);
+  const { session, clientId } = await requirePageAccess("companies.view");
   const t = await getTranslations("myDebts");
   const params = await searchParams;
   const page = Number(params.page) || 1;

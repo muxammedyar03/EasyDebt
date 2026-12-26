@@ -1,8 +1,6 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { settingsRepository } from "@/entities/settings/api/settings.repository";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { redirect, notFound } from "next/navigation";
+import { requirePageAccess } from "@/lib/security/guard";
 import { getTranslations } from "next-intl/server";
 import { reportsService } from "@/lib/services/reports.service";
 import { debtorReportService } from "@/lib/services/debtor-report.service";
@@ -21,10 +19,7 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const session = await getSession();
-  if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "reports.view"))) redirect("/unauthorized?need=reports.view");
-  const clientId = requireClientId(session);
+  const { session, clientId } = await requirePageAccess("reports.view");
   const { currency, timeZone } = await settingsRepository.getShopLocale(clientId);
   let query;
   try {

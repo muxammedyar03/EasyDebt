@@ -1,20 +1,14 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { CardTitle } from "@/components/ui/card";
-import { getSession } from "@/lib/auth";
 import { CreateUserForm } from "./_components/create-user-form";
 import { UsersList } from "./_components/users-list";
 import { prisma } from "@/lib/prisma";
+import { requirePageAccess } from "@/lib/security/guard";
 
 export default async function UsersPage() {
   const t = await getTranslations("users");
-  const session = await getSession();
-
-  if (!session || !(await hasPermission(session, "users.view"))) {
-    redirect("/unauthorized?need=users.view");
-  }
+  const { session } = await requirePageAccess("users.view");
 
   const isSuperAdmin = session.role === "SUPER_ADMIN";
 

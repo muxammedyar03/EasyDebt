@@ -1,22 +1,16 @@
-import { hasPermission } from "@/lib/security/permission-access";
 import { TenantBackupPanel } from "./_components/tenant-backup-panel";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { CreateClientDialog } from "@/app/(main)/dashboard/users/_components/create-client-dialog";
 import { CardTitle } from "@/components/ui/card";
-import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 import { ClientsList } from "./_components/clients-list";
+import { requirePageAccess } from "@/lib/security/guard";
 
 export default async function ClientsPage() {
   const t = await getTranslations("clients");
-  const session = await getSession();
-
-  if (!session || !(await hasPermission(session, "clients.view"))) {
-    redirect("/unauthorized?need=clients.view");
-  }
+  const { session } = await requirePageAccess("clients.view");
 
   const clients = await prisma.client.findMany({
     orderBy: { created_at: "asc" },
