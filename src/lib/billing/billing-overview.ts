@@ -34,6 +34,8 @@ export type BillingOverview = {
   usage: { users: number; debtors: number; shops: number };
   plans: PlanCatalog;
   invoices: BillingInvoiceView[];
+  /** A subscription request waiting for the platform owner's approval (manual provider). */
+  pendingRequest: BillingInvoiceView | null;
 };
 
 /** Everything the billing page shows for one shop (a branch sees its account's subscription). */
@@ -58,6 +60,17 @@ export async function getBillingOverview(clientId: number): Promise<BillingOverv
   ]);
   const state = subscriptionState(row, new Date(), catalog);
   const months = row?.billing_months;
+  const views = invoices.map((inv) => ({
+    id: inv.external_id,
+    plan: inv.plan,
+    months: inv.months,
+    amount: Number(inv.amount),
+    currency: inv.currency,
+    provider: inv.provider,
+    status: inv.status,
+    created_at: inv.created_at.toISOString(),
+    paid_at: inv.paid_at?.toISOString() ?? null,
+  }));
   return {
     state: { ...state, endsAt: state.endsAt?.toISOString() ?? null },
     billingMonths: months === 1 || months === 3 || months === 12 ? months : null,
@@ -69,16 +82,7 @@ export async function getBillingOverview(clientId: number): Promise<BillingOverv
     currency,
     usage: { users, debtors, shops: account.shops },
     plans: catalog,
-    invoices: invoices.map((inv) => ({
-      id: inv.external_id,
-      plan: inv.plan,
-      months: inv.months,
-      amount: Number(inv.amount),
-      currency: inv.currency,
-      provider: inv.provider,
-      status: inv.status,
-      created_at: inv.created_at.toISOString(),
-      paid_at: inv.paid_at?.toISOString() ?? null,
-    })),
+    invoices: views.filter((inv) => !(inv.provider === "manual" && inv.status === "PENDING")),
+    pendingRequest: views.find((inv) => inv.provider === "manual" && inv.status === "PENDING") ?? null,
   };
 }

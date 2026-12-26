@@ -11,6 +11,7 @@ import {
   CreditCard,
   Tags,
   Network,
+  Inbox,
   type LucideIcon,
 } from "lucide-react";
 
@@ -139,6 +140,13 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/billing",
         icon: CreditCard,
         permission: "billing.view",
+      },
+      {
+        title: "nav.subscriptionRequests",
+        url: "/dashboard/subscription-requests",
+        icon: Inbox,
+        roles: ["SUPER_ADMIN"],
+        permission: "plans.view",
       },
       {
         title: "nav.plans",

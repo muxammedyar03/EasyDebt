@@ -71,6 +71,9 @@ model User {
   push_subscriptions       PushSubscription[]
   user_push_preferences    UserPushPreferences?
   permission_overrides     UserPermission[]
+  telegram_link            TelegramLink?
+  telegram_link_tokens     TelegramLinkToken[]
+  telegram_messages        TelegramMessage[]
 
   @@unique([id, client_id])
   @@index([client_id])
@@ -284,6 +287,7 @@ enum NotificationType {
   DEBT_LIMIT_EXCEEDED
   HOSTING_REMINDER
   PAYMENT_REMINDER
+  SUBSCRIPTION
 }
 
 model PaymentReminder {
@@ -581,6 +585,8 @@ model Subscription {
   billing_months           Int?
   /// The owner asked to stop renewing: access continues until current_period_end.
   cancel_at_period_end     Boolean            @default(false)
+  /// Last "subscription ends soon" reminder sent (period end + stage), so each stage goes out once.
+  last_reminder_key        String?
   created_at               DateTime           @default(now())
   updated_at               DateTime           @updatedAt
 
@@ -603,6 +609,10 @@ model BillingInvoice {
   provider_ref    String?
   status          BillingInvoiceStatus @default(PENDING)
   created_by      Int?
+  /// Super admin's note when approving or rejecting a subscription request.
+  review_note     String?
+  reviewed_by     Int?
+  reviewed_at     DateTime?
   paid_at         DateTime?
   created_at      DateTime             @default(now())
   updated_at      DateTime             @updatedAt
@@ -631,4 +641,67 @@ model BillingPlan {
   updated_at    DateTime @updatedAt
 
   @@map("billing_plans")
+}
+
+/// A user's Telegram chat, linked from the app through the bot's /start deep link (no chat id typed by hand).
+model TelegramLink {
+  id            Int      @id @default(autoincrement())
+  user_id       Int      @unique
+  chat_id       String
+  tg_username   String?
+  tg_first_name String?
+  linked_at     DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([chat_id])
+  @@map("telegram_links")
+}
+
+/// One-time token inside the bot's deep link (t.me/<bot>?start=<token>). Only its hash is stored.
+model TelegramLinkToken {
+  id         Int       @id @default(autoincrement())
+  token_hash String    @unique
+  user_id    Int
+  expires_at DateTime
+  used_at    DateTime?
+  created_at DateTime  @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("telegram_link_tokens")
+}
+
+/// Outbox of Telegram messages, sent by the cron worker with retries.
+model TelegramMessage {
+  id           Int       @id @default(autoincrement())
+  client_id    Int
+  user_id      Int
+  chat_id      String
+  text         String    @db.Text
+  dedupe_key   String
+  status       String    @default("PENDING")
+  attempts     Int       @default(0)
+  available_at DateTime  @default(now())
+  lease_token  String?   @db.Uuid
+  locked_until DateTime?
+  last_error   String?
+  created_at   DateTime  @default(now())
+  sent_at      DateTime?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, dedupe_key])
+  @@index([status, available_at, locked_until])
+  @@map("telegram_messages")
+}
+
+/// Bot state for polling mode (getUpdates offset). One row, id = 1.
+model TelegramBotState {
+  id            Int      @id @default(1)
+  update_offset BigInt   @default(0)
+  updated_at    DateTime @updatedAt
+
+  @@map("telegram_bot_state")
 }

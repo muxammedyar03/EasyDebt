@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { TelegramConnectCard } from "@/components/telegram/telegram-connect-card";
 import { CURRENT_USER_QUERY_KEY, useCurrentUser } from "@/hooks/use-current-user";
 
 export default function ProfilePage() {
@@ -315,6 +316,8 @@ export default function ProfilePage() {
           </div>
         </CardContent>
       </Card>
+
+      <TelegramConnectCard />
     </div>
   );
 }

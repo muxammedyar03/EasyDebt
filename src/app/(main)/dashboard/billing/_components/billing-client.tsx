@@ -47,6 +47,7 @@ const KNOWN_ERRORS = [
   "alreadySubscribed",
   "mainShopOnly",
   "noRecurringSubscription",
+  "requestPending",
 ] as const;
 
 function PlanCard({
@@ -126,9 +127,11 @@ export function BillingClient({ overview, canPay, paymentsAvailable, providerId,
 
   React.useEffect(() => {
     const checkout = searchParams.get("checkout");
+    const request = searchParams.get("request");
     if (checkout === "success") toast.success(t("checkoutSuccess"));
     if (checkout === "canceled") toast.info(t("checkoutCanceled"));
-    if (checkout) {
+    if (request === "sent") toast.success(t("requestSent"));
+    if (checkout || request) {
       router.replace("/dashboard/billing");
       // Stripe's webhook may land a moment after the owner comes back.
       if (checkout === "success") setTimeout(() => router.refresh(), 4000);
@@ -188,6 +191,24 @@ export function BillingClient({ overview, canPay, paymentsAvailable, providerId,
       setPending(false);
     }
   };
+
+  const cancelRequest = async () => {
+    if (!window.confirm(t("cancelRequestConfirm"))) return;
+    setPending(true);
+    try {
+      const response = await fetch("/api/billing/request", { method: "DELETE" });
+      if (!response.ok) return showError(await response.json().catch(() => ({})));
+      toast.success(t("requestCanceled"));
+      router.refresh();
+    } catch {
+      toast.error(t("errors.serverError"));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const isManual = providerId === "manual";
+  const request = overview.pendingRequest;
 
   const openPortal = async () => {
     setPending(true);
@@ -323,17 +344,39 @@ export function BillingClient({ overview, canPay, paymentsAvailable, providerId,
         </Card>
       ) : null}
 
-      {!isLegacy && canPay && !hasRecurring ? (
+      {request ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("requestTitle")}</CardTitle>
+            <CardDescription>{t("requestWaiting")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              {PLAN_IDS.includes(request.plan as PlanId) ? t(`plans.${request.plan}`) : request.plan},{" "}
+              {t("months", { count: request.months })} · {formatMoney(request.amount, parseCurrency(request.currency))}{" "}
+              · {formatDate(request.created_at)}
+            </p>
+            {canPay ? (
+              <Button variant="outline" onClick={cancelRequest} disabled={pending}>
+                {t("cancelRequest")}
+              </Button>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!isLegacy && canPay && !hasRecurring && !request ? (
         <Card>
           <CardHeader>
             <CardTitle>{t("choosePlan")}</CardTitle>
+            {isManual ? <CardDescription>{t("manualNote")}</CardDescription> : null}
           </CardHeader>
           <CardContent className="space-y-6">
             {planPicker}
             <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-lg font-semibold">{t("total", { amount: total })}</p>
               <Button onClick={pay} disabled={pending || !paymentsAvailable}>
-                {pending ? t("paying") : t("pay")}
+                {pending ? t("paying") : isManual ? t("sendRequest") : t("pay")}
               </Button>
             </div>
             {!paymentsAvailable ? (

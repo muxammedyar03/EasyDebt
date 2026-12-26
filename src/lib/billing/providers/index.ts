@@ -1,3 +1,4 @@
+import { manualProvider } from "./manual";
 import { mockProvider } from "./mock";
 import { stripeProvider } from "./stripe";
 import type {
@@ -19,6 +20,7 @@ export type {
 };
 
 const PROVIDERS: Record<string, PaymentProvider> = {
+  [manualProvider.id]: manualProvider,
   [mockProvider.id]: mockProvider,
   [stripeProvider.id]: stripeProvider,
   // click: clickProvider,
@@ -26,9 +28,12 @@ const PROVIDERS: Record<string, PaymentProvider> = {
   // kaspi: kaspiProvider,
 };
 
-/** The provider named in BILLING_PROVIDER ("mock" by default, or "stripe"), or null when it cannot take payments here. */
+/**
+ * The provider named in BILLING_PROVIDER, or null when it cannot take payments here:
+ * "manual" (default: request + approval by the super admin), "stripe", or "mock" (test page).
+ */
 export function getActivePaymentProvider(): PaymentProvider | null {
-  const id = process.env.BILLING_PROVIDER?.trim() || mockProvider.id;
+  const id = process.env.BILLING_PROVIDER?.trim() || manualProvider.id;
   const provider = PROVIDERS[id];
   return provider && provider.isAvailable() ? provider : null;
 }

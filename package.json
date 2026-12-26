@@ -34,7 +34,8 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "desktop:standalone": "node scripts/start-tauri-standalone.mjs",
-    "stripe:setup": "tsx scripts/stripe-setup.ts"
+    "stripe:setup": "tsx scripts/stripe-setup.ts",
+    "telegram:webhook": "tsx scripts/telegram-webhook.ts"
   },
   "lint-staged": {
     "*.{js,ts,jsx,tsx}": [

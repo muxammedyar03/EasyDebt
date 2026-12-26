@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { enqueueNotificationPush } from "@/lib/push/outbox";
+import { enqueueNotificationTelegram } from "@/lib/telegram/outbox";
 
 export type NotificationType =
   | "OVERDUE_PAYMENT"
@@ -8,7 +9,8 @@ export type NotificationType =
   | "DEBT_ADDED"
   | "DEBT_LIMIT_EXCEEDED"
   | "HOSTING_REMINDER"
-  | "PAYMENT_REMINDER";
+  | "PAYMENT_REMINDER"
+  | "SUBSCRIPTION";
 
 interface CreateNotificationData {
   userId?: number;
@@ -50,6 +52,7 @@ export async function createNotificationInTransaction(tx: Prisma.TransactionClie
     },
   });
   await enqueueNotificationPush(tx, notification);
+  await enqueueNotificationTelegram(tx, notification);
   return notification;
 }
 

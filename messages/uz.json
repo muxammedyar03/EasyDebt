@@ -78,7 +78,8 @@
     "addPayment": "To'lov qo'shish",
     "billing": "Obuna va to'lov",
     "shops": "Mening magazinlarim",
-    "plans": "Tariflar"
+    "plans": "Tariflar",
+    "subscriptionRequests": "Obuna arizalari"
   },
   "dashboard": {
     "index": "№",
@@ -1123,7 +1124,8 @@
       "planUnavailable": "Bu tarif hozir sotuvda yo'q.",
       "alreadySubscribed": "Obunangiz bor. Tarifni pastdagi \"Obunani boshqarish\" bo'limida almashtiring.",
       "mainShopOnly": "Obunani faqat asosiy magazin administratori boshqaradi.",
-      "noRecurringSubscription": "Avtomatik to'lanadigan obuna topilmadi."
+      "noRecurringSubscription": "Avtomatik to'lanadigan obuna topilmadi.",
+      "requestPending": "Sizda ko'rib chiqilayotgan ariza bor."
     },
     "plans": {
       "start": "Start",
@@ -1170,7 +1172,15 @@
     "checkoutCanceled": "To'lov bekor qilindi",
     "branchNote": "Bu magazin \"{name}\" hisobiga ulangan filial. Obunani asosiy magazindan boshqarasiz.",
     "stripeNote": "To'lov Stripe orqali xavfsiz amalga oshiriladi, karta ma'lumotlari EasyDebt'da saqlanmaydi.",
-    "planInactive": "Yangi xaridlar uchun yopiq"
+    "planInactive": "Yangi xaridlar uchun yopiq",
+    "sendRequest": "Ariza yuborish",
+    "manualNote": "Tarifni tanlab ariza yuboring. Biz siz bilan bog'lanib, to'lovni qabul qilamiz va obunani faollashtiramiz. Hisob-faktura ilovada va Telegram'da keladi.",
+    "requestSent": "Ariza yuborildi. Tez orada siz bilan bog'lanamiz.",
+    "requestTitle": "Arizangiz ko'rib chiqilmoqda",
+    "requestWaiting": "To'lov qabul qilingach obuna faollashadi va sizga hisob-faktura yuboriladi.",
+    "cancelRequest": "Arizani bekor qilish",
+    "cancelRequestConfirm": "Ariza bekor qilinsinmi?",
+    "requestCanceled": "Ariza bekor qilindi"
   },
   "clientsBilling": {
     "plan": "Tarif",
@@ -1256,6 +1266,49 @@
       "invalid": "Qiymatlarni tekshiring.",
       "serverError": "Saqlab bo'lmadi.",
       "stripe": "Stripe bilan ishlashda xatolik: {message}"
+    }
+  },
+  "telegram": {
+    "title": "Telegram bildirishnomalari",
+    "description": "Obuna, to'lov eslatmalari va magazin xabarlari Telegram'ga keladi. Har kimga o'z roli va magaziniga tegishli xabarlar boradi.",
+    "connect": "Telegram'ni ulash",
+    "waiting": "Telegram ochildi. Botda «Start» tugmasini bosing, ulanish o'zi aniqlanadi.",
+    "linked": "Ulangan: {who}",
+    "disconnect": "Uzish",
+    "linkedToast": "Telegram ulandi",
+    "unlinkedToast": "Telegram uzildi",
+    "notConfigured": "Telegram bot hali sozlanmagan. Administrator TELEGRAM_BOT_TOKEN ni o'rnatishi kerak.",
+    "error": "Havolani yaratib bo'lmadi. Qayta urinib ko'ring."
+  },
+  "subscriptionRequests": {
+    "pageTitle": "Obuna arizalari",
+    "pageSubtitle": "Egasi bilan gaplashib, to'lovni olgach arizani tasdiqlang: obuna faollashadi va egasiga hisob-faktura boradi.",
+    "empty": "Hozircha ariza yo'q",
+    "number": "№",
+    "shop": "Magazin",
+    "owner": "Egasi",
+    "plan": "Tarif",
+    "amount": "Summa",
+    "date": "Sana",
+    "statusColumn": "Holat",
+    "status": {
+      "PENDING": "Kutilmoqda",
+      "PAID": "Tasdiqlangan",
+      "CANCELED": "Rad etilgan / bekor"
+    },
+    "approve": "Tasdiqlash",
+    "reject": "Rad etish",
+    "approveTitle": "Arizani tasdiqlash",
+    "rejectTitle": "Arizani rad etish",
+    "approveText": "To'lovni qabul qilganingizdan keyin tasdiqlang. Obuna faollashadi yoki uzayadi va egasiga hisob-faktura yuboriladi.",
+    "rejectText": "Egasiga sabab bilan xabar boradi.",
+    "approveNote": "Izoh (masalan: naqd, karta orqali)",
+    "rejectNote": "Sabab",
+    "approved": "Ariza tasdiqlandi, hisob-faktura yuborildi",
+    "rejected": "Ariza rad etildi",
+    "errors": {
+      "notPending": "Bu ariza allaqachon ko'rib chiqilgan.",
+      "serverError": "Xatolik yuz berdi."
     }
   }
 }

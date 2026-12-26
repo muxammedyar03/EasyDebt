@@ -72,6 +72,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (!provider.createCheckout) return NextResponse.json({ error: "paymentsUnavailable" }, { status: 503 });
+    if (provider.id === "manual") {
+      const pending = await prisma.billingInvoice.findFirst({
+        where: { client_id: rootId, provider: "manual", status: "PENDING" },
+        select: { id: true },
+      });
+      if (pending) return NextResponse.json({ error: "requestPending" }, { status: 409 });
+    }
     const currency = await settingsRepository.getCurrency(rootId);
     const amount = planPrice(input.plan, months, currency, catalog);
 

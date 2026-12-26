@@ -9,6 +9,7 @@ import { getBillingOverview } from "@/lib/billing/billing-overview";
 import { getActivePaymentProvider } from "@/lib/billing/providers";
 import { stripeCurrency } from "@/lib/billing/stripe/client";
 import { hasPermission } from "@/lib/security/permission-access";
+import { TelegramConnectCard } from "@/components/telegram/telegram-connect-card";
 
 import { BillingClient } from "./_components/billing-client";
 
@@ -40,6 +41,7 @@ export default async function BillingPage() {
           provider?.id === "stripe" || overview.state.recurringProvider === "stripe" ? stripeCurrency() : null
         }
       />
+      <TelegramConnectCard />
     </div>
   );
 }

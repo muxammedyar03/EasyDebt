@@ -7,4 +7,5 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
   DEBT_LIMIT_EXCEEDED: "Qarz limiti oshdi",
   HOSTING_REMINDER: "Hosting eslatmasi",
   PAYMENT_REMINDER: "To'lov eslatmasi",
+  SUBSCRIPTION: "Obuna va to'lov",
 } as const;

@@ -37,6 +37,7 @@ const textColorByType: Record<NotificationType, string> = {
   OVERDUE_PAYMENT: "text-red-600",
   PAYMENT_RECEIVED: "text-green-600",
   DEBT_ADDED: "text-blue-600",
+  SUBSCRIPTION: "text-violet-600",
 };
 
 export function NotificationsDropdown({ notifications, unreadCount: initialUnreadCount }: NotificationsDropdownProps) {

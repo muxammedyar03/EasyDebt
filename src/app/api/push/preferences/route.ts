@@ -13,6 +13,7 @@ const notificationTypes: NotificationType[] = [
   "DEBT_LIMIT_EXCEEDED",
   "HOSTING_REMINDER",
   "PAYMENT_REMINDER",
+  "SUBSCRIPTION",
 ];
 
 const updatePreferencesSchema = z.object({

@@ -23,6 +23,7 @@ export function NotificationCardDesktop({
     OVERDUE_PAYMENT: "text-red-700",
     PAYMENT_RECEIVED: "text-green-700",
     DEBT_ADDED: "text-blue-700",
+    SUBSCRIPTION: "text-violet-700",
   };
 
   async function markAsRead(id: number) {

@@ -12,12 +12,16 @@
  * - /api/cron/check-overdue - Every hour
  * - /api/cron/hosting-reminder - Every hour
  * - /api/cron/debtor-daily-snapshot - Hourly or daily; idempotent, each shop is handled in its own time zone
+ * - /api/cron/telegram - Every minute: sends queued Telegram messages (and reads bot updates in polling mode)
+ * - /api/cron/subscription-reminders - Hourly: "subscription ends in 3 days / 1 day / has ended" notices
  *
  * Example crontab entries (with authentication):
  *   *\/5 * * * * curl -s "https://yoursite.com/api/cron/payment-reminders?key=YOUR_CRON_SECRET" > /dev/null
  *   0 * * * * curl -s "https://yoursite.com/api/cron/check-overdue?key=YOUR_CRON_SECRET" > /dev/null
  *   0 * * * * curl -s "https://yoursite.com/api/cron/hosting-reminder?key=YOUR_CRON_SECRET" > /dev/null
  *   10 * * * * curl -s "https://yoursite.com/api/cron/debtor-daily-snapshot?key=YOUR_CRON_SECRET" > /dev/null
+ *   * * * * * curl -s "https://yoursite.com/api/cron/telegram?key=YOUR_CRON_SECRET" > /dev/null
+ *   20 * * * * curl -s "https://yoursite.com/api/cron/subscription-reminders?key=YOUR_CRON_SECRET" > /dev/null
  */
 
 import { paymentReminderRepository } from "@/entities/payment-reminder/api";

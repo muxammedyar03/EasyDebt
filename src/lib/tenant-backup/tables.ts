@@ -23,9 +23,9 @@ export const TENANT_BACKUP_TABLES = [
 export type BackupTable = (typeof TENANT_BACKUP_TABLES)[number];
 /**
  * Tables with client_id that are deliberately NOT in a shop backup: billing is platform data, and
- * restoring an old backup must never change what a shop has paid for.
+ * restoring an old backup must never change what a shop has paid for. The Telegram outbox is transient.
  */
-export const NOT_BACKED_UP_TABLES = ["subscriptions", "billing_invoices"] as const;
+export const NOT_BACKED_UP_TABLES = ["subscriptions", "billing_invoices", "telegram_messages"] as const;
 export const USER_SCOPED = new Set<BackupTable>(["push_subscriptions", "user_push_preferences"]);
 export const APPEND_ONLY = new Set<BackupTable>(["audit_logs", "import_history"]);
 export const MONEY_COLUMNS: Partial<Record<BackupTable, string[]>> = {
