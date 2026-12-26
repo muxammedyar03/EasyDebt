@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { timingSafeEqual } from "crypto";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getSession as getSessionUncached } from "@/lib/auth";
+import { getSession as getSessionUncached, type JWTPayload } from "@/lib/auth";
 import { requireClientId, TenantError } from "@/lib/tenant";
 import { hasPermission, PermissionDenied, type PermissionKey } from "./permission-access";
 
@@ -13,7 +13,7 @@ export const getSession = cache(getSessionUncached);
 
 /** Permission check context. */
 export interface GuardContext {
-  session: Awaited<ReturnType<typeof getSession>>;
+  session: JWTPayload;
   clientId: number;
 }
 

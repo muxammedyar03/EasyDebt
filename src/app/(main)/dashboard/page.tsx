@@ -7,7 +7,6 @@ import { paymentService } from "@/lib/services/payment.service";
 import { paymentReminderService } from "@/lib/services/payment-reminder.service";
 import { domainToViewDebtor } from "@/lib/mappers";
 import { settingsRepository } from "@/entities/settings/api";
-import { getTranslations } from "next-intl/server";
 import { RecentActions } from "./_home/recent-actions";
 import { TodayWidget } from "./_home/today-widget";
 import { getTodayItems } from "@/lib/services/today.service";
@@ -24,7 +23,6 @@ const DASHBOARD_DEFAULT_DEBTOR_LIMIT = 100;
 export default async function Page() {
   const { session, clientId } = await requirePageAccess("dashboard.view");
   const canViewAudit = await hasPermission(session, "audit.view");
-  const tHome = await getTranslations("home");
 
   const canSeeDebtors = await hasPermission(session, "debtors.view");
   const [debtorsRaw, stats, debtLimit, chartData, remindersMap, debtorEntryMode, today] = await Promise.all([

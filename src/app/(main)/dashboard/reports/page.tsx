@@ -1,5 +1,5 @@
 import { settingsRepository } from "@/entities/settings/api/settings.repository";
-import { redirect, notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import { requirePageAccess } from "@/lib/security/guard";
 import { getTranslations } from "next-intl/server";
 import { reportsService } from "@/lib/services/reports.service";
@@ -19,7 +19,7 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { session, clientId } = await requirePageAccess("reports.view");
+  const { clientId } = await requirePageAccess("reports.view");
   const { currency, timeZone } = await settingsRepository.getShopLocale(clientId);
   let query;
   try {
