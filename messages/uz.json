@@ -1232,7 +1232,7 @@
   },
   "plansAdmin": {
     "pageTitle": "Tariflar",
-    "pageSubtitle": "Narxlar, cheklovlar va tariflarning sotuvda bo'lishi. O'zgarishlar landing va obuna sahifasida darhol ko'rinadi.",
+    "pageSubtitle": "Narxlar, cheklovlar va tariflarning sotuvda bo'lishi. O'zgarishlar landing va obuna sahifasida bir necha soniyada ko'rinadi.",
     "monthlyPrice": "Oylik narx",
     "limits": "Cheklovlar",
     "maxUsers": "Xodimlar (magazinga)",

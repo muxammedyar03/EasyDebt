@@ -9,7 +9,8 @@ import { CURRENCY_CODES, type CurrencyCode } from "@/lib/shop-locale";
 
 import { PLAN_IDS, PLANS, type Plan, type PlanCatalog, type PlanId } from "./plans";
 
-const CACHE_MS = 30_000;
+// Short, because each route bundle keeps its own copy of this cache: an edit reaches every page within it.
+const CACHE_MS = 10_000;
 let cached: { at: number; catalog: PlanCatalog } | null = null;
 
 type PlanRow = {
