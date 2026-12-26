@@ -1,10 +1,8 @@
-import { hasPermission } from "@/lib/security/permission-access";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { DebtorDetailClient } from "./_components/debtor-detail-client";
 import { debtorService } from "@/lib/services/debtor.service";
-import { getSession } from "@/lib/auth";
-import { requireClientId } from "@/lib/tenant";
 import { computeViewValueSync } from "@/features/view-debtor/model";
+import { requirePageAccess } from "@/lib/security/guard";
 
 interface PageProps {
   params: Promise<{
@@ -15,10 +13,7 @@ interface PageProps {
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function DebtorDetailPage({ params }: PageProps) {
-  const session = await getSession();
-  if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "debtors.view"))) redirect("/unauthorized?need=debtors.view");
-  const clientId = requireClientId(session);
+  const { clientId } = await requirePageAccess("debtors.view");
   const { id } = await params;
 
   if (!id || !UUID_REGEX.test(id)) {

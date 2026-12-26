@@ -1,8 +1,6 @@
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { hasPermission } from "@/lib/security/permission-access";
+import { requirePageAccess } from "@/lib/security/guard";
 
 export default async function ProfileLayout({ children }: { children: React.ReactNode }) {
-  if (!(await hasPermission(await getSession(), "profile.view"))) redirect("/unauthorized?need=profile.view");
+  await requirePageAccess("profile.view");
   return children;
 }

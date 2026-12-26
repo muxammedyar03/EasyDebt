@@ -1,9 +1,7 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { companyService } from "@/lib/services/company.service";
-import { getSession } from "@/lib/auth";
-import { hasPermission } from "@/lib/security/permission-access";
-import { requireClientId } from "@/lib/tenant";
 import { CompanyDetailClient } from "./_components/company-detail-client";
+import { requirePageAccess } from "@/lib/security/guard";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -15,10 +13,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function CompanyDetailPage({ params }: PageProps) {
-  const session = await getSession();
-  if (!session) redirect("/auth/login");
-  if (!(await hasPermission(session, "companies.view"))) redirect("/unauthorized?need=companies.view");
-  const clientId = requireClientId(session);
+  const { clientId } = await requirePageAccess("companies.view");
   const { id } = await params;
 
   if (!id || !UUID_REGEX.test(id)) {
