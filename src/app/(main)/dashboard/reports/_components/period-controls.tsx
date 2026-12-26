@@ -2,25 +2,23 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { companyDay } from "@/lib/company-report-date";
+import { formatDayMonthYear } from "@/lib/date-format";
 import { reportPeriod, type ReportRange } from "@/lib/report-query";
 
 /** Range switch and previous/next period. Sits under the page header and moves the period in the URL. */
 export function PeriodControls({ date, range, timeZone }: { date: string; range: ReportRange; timeZone: string }) {
   const t = useTranslations("reports");
   const common = useTranslations("common");
-  const locale = useLocale();
-  const dateLocale = locale === "ru" ? "ru-RU" : "uz-UZ";
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const today = companyDay(new Date(), timeZone).toISOString().slice(0, 10);
   const period = reportPeriod({ date, range }, timeZone);
-  const labelDate = (value: string) =>
-    new Date(`${value}T00:00:00Z`).toLocaleDateString(dateLocale, { timeZone: "UTC" });
+  const labelDate = (value: string) => formatDayMonthYear(`${value}T00:00:00Z`, "UTC");
   const dateText =
     period.from === period.to ? labelDate(period.from) : `${labelDate(period.from)} — ${labelDate(period.to)}`;
   const canGoNext = period.to < today;

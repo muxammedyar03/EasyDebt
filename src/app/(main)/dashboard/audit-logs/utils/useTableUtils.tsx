@@ -1,12 +1,11 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { formatDayMonthYearTime } from "@/lib/date-format";
 
 export function useTableUtils() {
   const t = useTranslations("audit");
-  const locale = useLocale();
-  const dateLocale = locale === "ru" ? "ru-RU" : "uz-UZ";
 
   const getActionBadge = (action: string, entity_type: string) => {
     if (action === "UNDO") return <Badge variant="outline">{t("actionUndo")}</Badge>;
@@ -196,15 +195,7 @@ export function useTableUtils() {
     }
   };
 
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleString(dateLocale, {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const formatDate = (date: Date) => formatDayMonthYearTime(date);
 
   return { getActionBadge, getEntityTypeName, formatDate };
 }
