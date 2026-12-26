@@ -1323,5 +1323,13 @@
   "uiVersion": {
     "tryNew": "Yangi dizayn",
     "backToClassic": "Klassik ko'rinish"
+  },
+  "mobileTabs": {
+    "home": "Bosh sahifa",
+    "debtors": "Qarzdorlar",
+    "quickAdd": "Qo'shish",
+    "notifications": "Bildirishnomalar",
+    "more": "Yana",
+    "quickAddHint": "Qarzdor qidirish"
   }
 }

@@ -1323,5 +1323,13 @@
   "uiVersion": {
     "tryNew": "Новый дизайн",
     "backToClassic": "Классический вид"
+  },
+  "mobileTabs": {
+    "home": "Главная",
+    "debtors": "Должники",
+    "quickAdd": "Добавить",
+    "notifications": "Уведомления",
+    "more": "Ещё",
+    "quickAddHint": "Поиск должника"
   }
 }

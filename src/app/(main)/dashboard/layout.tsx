@@ -34,6 +34,7 @@ import HeaderLockButton from "../_components/HeaderLockButton.client";
 import PinGate from "../_components/PinGate.client";
 import { ThemeSwitcher } from "./_components/sidebar/theme-switcher";
 import { UiVersionSwitcher } from "@/components/ui-version-switcher";
+import { MobileTabBar } from "@/components/mobile/mobile-tab-bar";
 import {
   UI_VERSION_COOKIE,
   UI_VERSION_VALUES,
@@ -136,6 +137,9 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                 </div>
               </header>
               <div className="h-full p-4 xl:p-6">{children}</div>
+              {/* Keeps the last content above the phone tab bar (v2 only, hidden from md up). */}
+              {uiVersion === "v2" ? <div className="h-16 md:hidden" /> : null}
+              <MobileTabBar uiVersion={uiVersion} unreadCount={unreadCount} />
               {session?.userId ? <PinGate userId={session.userId} pinLength={4} /> : null}
             </SidebarInset>
           </SidebarProviderWithWidth>

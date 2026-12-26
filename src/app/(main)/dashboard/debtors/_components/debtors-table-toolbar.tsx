@@ -3,6 +3,7 @@
 import type { Table } from "@tanstack/react-table";
 import { Search, Trash2, FileDown, Download, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 
 import { DataTableViewOptions } from "@/components/data-table/data-table-view-options";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ export function DebtorsTableToolbar({
   table,
 }: DebtorsTableToolbarProps) {
   const translate = useTranslations();
+  const searchParams = useSearchParams();
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -41,6 +43,7 @@ export function DebtorsTableToolbar({
           <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
           <Input
             placeholder={translate("home.searchPlaceholder")}
+            autoFocus={searchParams.get("focus") === "search"}
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             className="h-9 w-full pr-10 pl-8"

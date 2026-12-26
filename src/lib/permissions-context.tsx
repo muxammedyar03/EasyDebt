@@ -22,3 +22,8 @@ export function PermissionsProvider({
 export function useCan(key: string): boolean {
   return useContext(PermissionsContext).has(key);
 }
+
+/** The whole permission set, for components that filter several items at once. */
+export function usePermissionSet(): ReadonlySet<string> {
+  return useContext(PermissionsContext);
+}
