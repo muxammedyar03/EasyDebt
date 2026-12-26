@@ -318,7 +318,13 @@
     "description": "Учёт долгов и платежей в одном месте",
     "mobileSearchHint": "Введите имя, телефон или адрес, чтобы найти должника",
     "searchNoResults": "Подходящих должников не найдено",
-    "chartRange": "Период"
+    "chartRange": "Период",
+    "ratingTitle": "Рейтинг клиентов",
+    "ratingHigh": "Хороший",
+    "ratingMedium": "Средний",
+    "ratingCritical": "Плохой",
+    "ratingAll": "Всего должников: {total}",
+    "ratingPartial": "По {shown} из {total} должников"
   },
   "myDebts": {
     "title": "Мои долги",
