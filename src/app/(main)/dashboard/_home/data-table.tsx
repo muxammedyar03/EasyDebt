@@ -35,6 +35,7 @@ type ApiDebtorRow = {
   created_at: string | Date;
   updated_at: string | Date;
   created_by: number;
+  rating?: "high" | "medium" | "critical";
 };
 
 function parseDebtorsFromApi(json: ApiDebtorRow[], debtLimit: number): DebtorView[] {

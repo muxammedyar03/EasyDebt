@@ -357,6 +357,7 @@ export function rowToViewDebtor(
     created_at: Date;
     updated_at: Date;
     created_by: number;
+    rating?: "high" | "medium" | "critical";
   },
   options?: {
     currency?: string;
@@ -410,6 +411,7 @@ export function rowToViewDebtor(
     riskStatusBadge,
     status,
     statusBadge,
+    rating: row.rating,
     daysOverdue: null,
     daysOverdueDisplay: null,
     isHighRisk: riskStatus === "high" || riskStatus === "critical",

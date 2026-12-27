@@ -11,6 +11,15 @@ import { userAuditFields } from "@/lib/user-audit";
 import { serializableTransaction } from "@/lib/security/serializable";
 import { withApi } from "@/lib/security/guard";
 
+/**
+ * Tenant filter for a user record. A SUPER_ADMIN looking at their own account may have
+ * switched to another shop, so their own record is found by id regardless of the active client.
+ */
+function userTenantWhere(session: { userId: number; role: string }, clientId: number, userId: number) {
+  if (session.role === "SUPER_ADMIN" && session.userId === userId) return { id: userId };
+  return { id: userId, client_id: clientId };
+}
+
 export const GET = withApi<{ id: string }>({ permission: null }, async (_request, { session, clientId, params }) => {
   try {
     const { id } = await params;
@@ -18,7 +27,7 @@ export const GET = withApi<{ id: string }>({ permission: null }, async (_request
       return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
     const userId = parseInt(id);
     const user = await prisma.user.findFirst({
-      where: { id: userId, client_id: clientId },
+      where: userTenantWhere(session, clientId, userId),
       select: { id: true, username: true, email: true, pin: true, role: true },
     });
 
@@ -59,7 +68,7 @@ export const PATCH = withApi<{ id: string }>({ permission: null }, async (reques
 
       // Load target user
       const targetUser = await prisma.user.findFirst({
-        where: { id: userId, client_id: clientId, is_active: true },
+        where: { ...userTenantWhere(session, clientId, userId), is_active: true },
         select: { id: true, pin: true, role: true },
       });
       if (!targetUser) {

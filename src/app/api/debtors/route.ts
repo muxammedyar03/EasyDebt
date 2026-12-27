@@ -121,6 +121,7 @@ function domainToApiRow(domain: {
   createdAt: Date;
   updatedAt: Date;
   createdBy: number;
+  rating?: "high" | "medium" | "critical";
 }) {
   return {
     id: domain.id,
@@ -134,6 +135,7 @@ function domainToApiRow(domain: {
     created_at: domain.createdAt,
     updated_at: domain.updatedAt,
     created_by: domain.createdBy,
+    rating: domain.rating,
   };
 }
 
