@@ -18,9 +18,13 @@ import {
 } from "@/lib/desktop/tauri-bridge";
 import type { SyncStatusReport } from "@/lib/sync/sync-engine";
 
+const SERVER_PING_TIMEOUT_MS = 5000;
+
 export function DesktopSyncBar() {
   const router = useRouter();
   const [status, setStatus] = React.useState<SyncStatusReport | null>(null);
+  const [serverReachable, setServerReachable] = React.useState(true);
+  const previousReachableRef = React.useRef<boolean | null>(null);
   const [runtimeInfo, setRuntimeInfo] = React.useState<DesktopRuntimeInfo | null>(null);
   const [isSyncing, setIsSyncing] = React.useState(false);
   const [browserOnline, setBrowserOnline] = React.useState(true);
@@ -73,15 +77,37 @@ export function DesktopSyncBar() {
 
   const fetchStatus = React.useCallback(async () => {
     if (typeof window !== "undefined" && !navigator.onLine) return;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), SERVER_PING_TIMEOUT_MS);
     try {
-      const res = await fetch("/api/sync", { cache: "no-store" });
-      if (!res.ok) return;
+      const res = await fetch("/api/sync", { cache: "no-store", signal: controller.signal });
+      if (!res.ok) {
+        setServerReachable(false);
+        return;
+      }
       const data = (await res.json()) as SyncStatusReport;
       setStatus(data);
+      setServerReachable(true);
     } catch {
-      // ignore transient error
+      // Network error, timeout, or non-JSON (e.g. proxy 502 page): server is not answering
+      setServerReachable(false);
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   }, []);
+
+  React.useEffect(() => {
+    if (serverReachable === previousReachableRef.current) return;
+    const wasReachable = previousReachableRef.current;
+    previousReachableRef.current = serverReachable;
+    if (!serverReachable && wasReachable !== null) {
+      toast.warning("Server javob bermayapti — lokal (offlayn) rejimga o'tildi", {
+        description: "Ma'lumotlar qurilmada saqlanadi va server qaytgach sinxronlanadi.",
+      });
+    } else if (serverReachable && wasReachable === false) {
+      toast.success("Server bilan aloqa tiklandi");
+    }
+  }, [serverReachable]);
 
   const statusRef = React.useRef<SyncStatusReport | null>(null);
   statusRef.current = status;
@@ -193,7 +219,7 @@ export function DesktopSyncBar() {
     };
   }, [fetchStatus, handleCheckUpdate, handleSyncNow]);
 
-  const isOffline = !browserOnline || Boolean(status?.offlineModeForced);
+  const isOffline = !browserOnline || !serverReachable || Boolean(status?.offlineModeForced);
   const pendingCount = (status?.pendingCount ?? 0) + localPendingCount;
   const statusLabel =
     pendingCount > 0
