@@ -55,7 +55,7 @@ export function MobileTabBar({ uiVersion, unreadCount }: { uiVersion: UiVersion;
       className="bg-card/95 border-border fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="grid h-16 grid-cols-5">
+      <ul className="grid h-16 auto-cols-fr grid-flow-col">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const label = t(tab.key);

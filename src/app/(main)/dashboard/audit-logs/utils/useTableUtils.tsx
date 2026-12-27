@@ -13,19 +13,35 @@ export function useTableUtils() {
     if (action === "UNDO") return <Badge variant="outline">{t("actionUndo")}</Badge>;
     if (action === "CANCEL") return <Badge variant="outline">{t("actionCancel")}</Badge>;
     if (action === "DEBT_ADDED") {
-      return <Badge className="bg-blue-500">{t("badgeDebtAdded")}</Badge>;
+      return (
+        <Badge data-money="debt" className="bg-blue-500">
+          {t("badgeDebtAdded")}
+        </Badge>
+      );
     }
 
     if (action === "PAYMENT_ADDED") {
-      return <Badge className="bg-green-500">{t("badgePaymentAdded")}</Badge>;
+      return (
+        <Badge data-money="payment" className="bg-green-500">
+          {t("badgePaymentAdded")}
+        </Badge>
+      );
     }
 
     if (action === "DEBT_UPDATED") {
-      return <Badge className="bg-blue-500">{t("badgeDebtUpdated")}</Badge>;
+      return (
+        <Badge data-money="debt" className="bg-blue-500">
+          {t("badgeDebtUpdated")}
+        </Badge>
+      );
     }
 
     if (action === "PAYMENT_UPDATED") {
-      return <Badge className="bg-blue-500">{t("badgePaymentUpdated")}</Badge>;
+      return (
+        <Badge data-money="payment" className="bg-blue-500">
+          {t("badgePaymentUpdated")}
+        </Badge>
+      );
     }
 
     if (action === "IMPORT") {
@@ -52,9 +68,17 @@ export function useTableUtils() {
     if (entity_type === "DEBT") {
       switch (action) {
         case "CREATE":
-          return <Badge className="bg-blue-500">{t("badgeDebtAdded")}</Badge>;
+          return (
+            <Badge data-money="debt" className="bg-blue-500">
+              {t("badgeDebtAdded")}
+            </Badge>
+          );
         case "UPDATE":
-          return <Badge className="bg-blue-500">{t("badgeDebtUpdated")}</Badge>;
+          return (
+            <Badge data-money="debt" className="bg-blue-500">
+              {t("badgeDebtUpdated")}
+            </Badge>
+          );
         case "DELETE":
           return <Badge variant="destructive">{t("badgeDebtDeleted")}</Badge>;
         default:
@@ -65,9 +89,17 @@ export function useTableUtils() {
     if (entity_type === "PAYMENT") {
       switch (action) {
         case "CREATE":
-          return <Badge className="bg-green-500">{t("badgePaymentAdded")}</Badge>;
+          return (
+            <Badge data-money="payment" className="bg-green-500">
+              {t("badgePaymentAdded")}
+            </Badge>
+          );
         case "UPDATE":
-          return <Badge className="bg-blue-500">{t("badgePaymentUpdated")}</Badge>;
+          return (
+            <Badge data-money="payment" className="bg-blue-500">
+              {t("badgePaymentUpdated")}
+            </Badge>
+          );
         case "DELETE":
           return <Badge variant="destructive">{t("badgePaymentDeleted")}</Badge>;
         default:
@@ -91,9 +123,17 @@ export function useTableUtils() {
     if (entity_type === "COMPANY_DEBT") {
       switch (action) {
         case "CREATE":
-          return <Badge className="bg-blue-500">{t("badgeCompanyDebtAdded")}</Badge>;
+          return (
+            <Badge data-money="debt" className="bg-blue-500">
+              {t("badgeCompanyDebtAdded")}
+            </Badge>
+          );
         case "UPDATE":
-          return <Badge className="bg-blue-500">{t("badgeCompanyDebtUpdated")}</Badge>;
+          return (
+            <Badge data-money="debt" className="bg-blue-500">
+              {t("badgeCompanyDebtUpdated")}
+            </Badge>
+          );
         case "DELETE":
           return <Badge variant="destructive">{t("badgeCompanyDebtDeleted")}</Badge>;
         default:
@@ -104,9 +144,17 @@ export function useTableUtils() {
     if (entity_type === "COMPANY_PAYMENT") {
       switch (action) {
         case "CREATE":
-          return <Badge className="bg-green-500">{t("badgeCompanyPaymentAdded")}</Badge>;
+          return (
+            <Badge data-money="payment" className="bg-green-500">
+              {t("badgeCompanyPaymentAdded")}
+            </Badge>
+          );
         case "UPDATE":
-          return <Badge className="bg-blue-500">{t("badgeCompanyPaymentUpdated")}</Badge>;
+          return (
+            <Badge data-money="payment" className="bg-blue-500">
+              {t("badgeCompanyPaymentUpdated")}
+            </Badge>
+          );
         case "DELETE":
           return <Badge variant="destructive">{t("badgeCompanyPaymentDeleted")}</Badge>;
         default:

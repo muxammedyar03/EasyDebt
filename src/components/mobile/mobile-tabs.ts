@@ -1,4 +1,4 @@
-import { Bell, LayoutDashboard, Menu, Plus, UserCog, type LucideIcon } from "lucide-react";
+import { Bell, LayoutDashboard, Menu, Plus, Users, type LucideIcon } from "lucide-react";
 
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 
@@ -29,7 +29,7 @@ export const MOBILE_TABS: MobileTab[] = [
   { key: "home", icon: LayoutDashboard, href: "/dashboard", permission: permissionForUrl("/dashboard") },
   {
     key: "debtors",
-    icon: UserCog,
+    icon: Users,
     href: "/dashboard/debtors",
     permission: permissionForUrl("/dashboard/debtors"),
   },
